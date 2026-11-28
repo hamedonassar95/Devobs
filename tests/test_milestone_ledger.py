@@ -21,14 +21,39 @@ class MilestoneLedgerTests(unittest.TestCase):
         self.data = copy.deepcopy(self.record)
 
     def assert_current_summary(self, summary):
-        self.assertEqual(summary["merged_milestones"], 320)
-        self.assertEqual(summary["latest_pr"], 790)
+        self.assertEqual(summary["merged_milestones"], 324)
+        self.assertEqual(summary["latest_pr"], 796)
 
     def test_current_merged_evidence_and_gates_validate(self):
         result = validate(self.data)
         self.assertGreaterEqual(result["merged_milestones"], 3)
         self.assertGreaterEqual(result["open_gates"], 2)
         self.assertEqual(result["latest_pr"], self.data["milestones"][-1]["pr_number"])
+
+    def test_recent_merged_knowledge_prs_have_exact_evidence_and_preserved_gates(self):
+        result = validate(self.data)
+        records = {entry["pr_number"]: entry for entry in self.data["milestones"]}
+        expected = {
+            792: ("fe8de369a723ba9af716e1418c34600358e49508", "2bffbadc266e05af48371218621310f784b9d2a0", 46159896438, "CodeQL 46159893282 SUCCESS"),
+            794: ("24107026677a3ab437e3aaff262c4ba16696c9a6", "8b3c2e0197739990eaf6c38f3343da37a1d04940", 46192870612, "CodeQL 46192867237 SUCCESS"),
+            795: ("cfc0f6cedf282c6140483a6b10be5006db799dca", "24107026677a3ab437e3aaff262c4ba16696c9a6", 46192527430, "CodeQL run was not listed on the PR #795 head"),
+            796: ("8eeee4fa4e1bba57e5080bb8cf2fad640e3c01f6", "d86373afdea243b0b8620ca40b197868fa57371b", 46197056418, "CodeQL 46197053490 SUCCESS"),
+        }
+        for pr, (head, merge, run, evidence) in expected.items():
+            with self.subTest(pr=pr):
+                entry = records[pr]
+                self.assertEqual(entry["pr_head_sha"], head)
+                self.assertEqual(entry["merge_sha"], merge)
+                self.assertEqual(entry["ci_run_id"], run)
+                self.assertIn(evidence, entry["verification"])
+                self.assertIn("P01 BLOCKED / NO-GO", entry["limitations"])
+                self.assertIn("AI-9 BLOCKED", entry["limitations"])
+                self.assertIn("Codex runtime OPEN", entry["limitations"])
+        self.assert_current_summary(result)
+        self.assertEqual(
+            {gate["id"]: gate["status"] for gate in self.data["gates"]},
+            {"ai9-detection-quality": "BLOCKED", "p01-managed-saas": "BLOCKED", "codex-agent-runtime-acceptance": "OPEN"},
+        )
 
     def test_pr784_merge_is_recorded_with_exact_ci_and_gates_preserved(self):
         result = validate(self.data)

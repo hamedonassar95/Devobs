@@ -1,0 +1,385 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Devobs Offline Synthetic RAG Evaluation Report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "evaluator_version", "dataset", "retrieval_engine",
+    "runtime", "evaluation_protocol", "counts", "index_partitions", "overall_metrics",
+    "breakdowns", "isolation", "quality_targets", "quality_gates",
+    "failed_quality_gates", "failed_queries", "per_query", "generation_metrics",
+    "research_reference", "limitations", "acceptance_status", "execution_status",
+    "volatile_timing"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "evaluator_version": { "const": "devobs-rag-evaluator-v1" },
+    "dataset": { "$ref": "#/$defs/dataset" },
+    "retrieval_engine": { "$ref": "#/$defs/engine" },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["python_version"],
+      "properties": { "python_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" } }
+    },
+    "evaluation_protocol": { "$ref": "#/$defs/protocol" },
+    "counts": { "$ref": "#/$defs/counts" },
+    "index_partitions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": { "$ref": "#/$defs/index_partition" }
+    },
+    "overall_metrics": { "$ref": "#/$defs/aggregate" },
+    "breakdowns": { "$ref": "#/$defs/breakdowns" },
+    "isolation": { "$ref": "#/$defs/isolation" },
+    "quality_targets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recall_at_5", "precision_at_5", "mrr", "ndcg_at_5"],
+      "properties": {
+        "recall_at_5": { "const": 0.9 },
+        "precision_at_5": { "const": 0.8 },
+        "mrr": { "const": 0.95 },
+        "ndcg_at_5": { "const": 0.9 }
+      }
+    },
+    "quality_gates": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": { "$ref": "#/$defs/quality_gate" }
+    },
+    "failed_quality_gates": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "failed_queries": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/failed_query" }
+    },
+    "per_query": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2000,
+      "items": { "$ref": "#/$defs/query_result" }
+    },
+    "generation_metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["faithfulness", "answer_relevance", "citation_accuracy"],
+      "properties": {
+        "faithfulness": { "const": "NOT_MEASURED" },
+        "answer_relevance": { "const": "NOT_MEASURED" },
+        "citation_accuracy": { "const": "NOT_MEASURED" }
+      }
+    },
+    "research_reference": { "$ref": "#/$defs/research_reference" },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "acceptance_status": { "enum": ["PASS", "BELOW_TARGET", "BLOCKED"] },
+    "execution_status": { "const": "COMPLETE" },
+    "volatile_timing": { "const": "NOT_RECORDED_IN_DETERMINISTIC_REPORT" }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "metric_value": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+    "retrieval_metric_set": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "precision_at_1", "precision_at_3", "precision_at_5", "precision_at_10",
+        "recall_at_1", "recall_at_3", "recall_at_5", "recall_at_10",
+        "hit_rate_at_1", "hit_rate_at_3", "hit_rate_at_5", "hit_rate_at_10",
+        "mrr", "ndcg_at_5"
+      ],
+      "properties": {
+        "precision_at_1": { "$ref": "#/$defs/metric_value" },
+        "precision_at_3": { "$ref": "#/$defs/metric_value" },
+        "precision_at_5": { "$ref": "#/$defs/metric_value" },
+        "precision_at_10": { "$ref": "#/$defs/metric_value" },
+        "recall_at_1": { "$ref": "#/$defs/metric_value" },
+        "recall_at_3": { "$ref": "#/$defs/metric_value" },
+        "recall_at_5": { "$ref": "#/$defs/metric_value" },
+        "recall_at_10": { "$ref": "#/$defs/metric_value" },
+        "hit_rate_at_1": { "$ref": "#/$defs/metric_value" },
+        "hit_rate_at_3": { "$ref": "#/$defs/metric_value" },
+        "hit_rate_at_5": { "$ref": "#/$defs/metric_value" },
+        "hit_rate_at_10": { "$ref": "#/$defs/metric_value" },
+        "mrr": { "$ref": "#/$defs/metric_value" },
+        "ndcg_at_5": { "$ref": "#/$defs/metric_value" },
+        "retrieval_coverage_at_10": { "$ref": "#/$defs/metric_value" },
+        "unanswerable_empty_result_rate": { "$ref": "#/$defs/metric_value" }
+      }
+    },
+    "aggregate_metric_set": {
+      "allOf": [
+        { "$ref": "#/$defs/retrieval_metric_set" },
+        { "type": "object", "required": ["retrieval_coverage_at_10", "unanswerable_empty_result_rate"] }
+      ]
+    },
+    "aggregate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "query_count", "answerable_query_count", "unanswerable_query_count",
+        "retrieval_failure_count", "invalid_result_evidence_count",
+        "duplicate_result_count", "authorized_result_count", "metrics"
+      ],
+      "properties": {
+        "query_count": { "type": "integer", "minimum": 0 },
+        "answerable_query_count": { "type": "integer", "minimum": 0 },
+        "unanswerable_query_count": { "type": "integer", "minimum": 0 },
+        "retrieval_failure_count": { "type": "integer", "minimum": 0 },
+        "invalid_result_evidence_count": { "type": "integer", "minimum": 0 },
+        "duplicate_result_count": { "type": "integer", "minimum": 0 },
+        "authorized_result_count": { "type": "integer", "minimum": 0 },
+        "metrics": { "$ref": "#/$defs/aggregate_metric_set" },
+        "classification": { "enum": ["SYNTHETIC_ONLY", "SYNTHETIC_ONLY_NOT_RUNTIME_VERIFIED"] }
+      }
+    },
+    "dataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dataset_id", "dataset_revision", "dataset_sha256", "classification"],
+      "properties": {
+        "dataset_id": { "const": "devobs-synthetic-rag-evaluation" },
+        "dataset_revision": { "const": "2026-11-28-v1" },
+        "dataset_sha256": { "$ref": "#/$defs/sha256" },
+        "classification": { "const": "SYNTHETIC_ONLY" }
+      }
+    },
+    "engine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identifier", "version", "configuration", "index_partitioning"],
+      "properties": {
+        "identifier": { "const": "devobs-ki3-lexical-bm25" },
+        "version": { "const": "ki3-bm25-v1" },
+        "configuration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["k1", "b", "top_k", "k_values"],
+          "properties": {
+            "k1": { "const": 1.2 },
+            "b": { "const": 0.75 },
+            "top_k": { "const": 10 },
+            "k_values": { "const": [1, 3, 5, 10] }
+          }
+        },
+        "index_partitioning": { "const": "PROJECT_AND_SPLIT_BEFORE_INDEX_STATISTICS" }
+      }
+    },
+    "protocol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "measured_from_actual_retrieval_outputs", "held_out_split",
+        "quality_targets_apply_to_held_out_split_only", "relevance_labels_modified",
+        "retrieval_tuning_performed", "authorized_results_only_for_metrics",
+        "scope_assurance", "metric_aggregation", "empty_result_denominators"
+      ],
+      "properties": {
+        "measured_from_actual_retrieval_outputs": { "const": true },
+        "held_out_split": { "const": "evaluation" },
+        "quality_targets_apply_to_held_out_split_only": { "const": true },
+        "relevance_labels_modified": { "const": false },
+        "retrieval_tuning_performed": { "const": false },
+        "authorized_results_only_for_metrics": { "const": true },
+        "scope_assurance": { "const": "SYNTHETIC_DECLARED_SCOPE_NOT_AUTHENTICATED_TENANT_ISOLATION" },
+        "metric_aggregation": { "type": "string", "minLength": 1 },
+        "empty_result_denominators": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["precision", "recall_hit_rate_mrr_ndcg", "retrieval_coverage_at_10", "unanswerable_empty_result_rate"],
+          "properties": {
+            "precision": { "type": "string", "minLength": 1 },
+            "recall_hit_rate_mrr_ndcg": { "type": "string", "minLength": 1 },
+            "retrieval_coverage_at_10": { "type": "string", "minLength": 1 },
+            "unanswerable_empty_result_rate": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evaluated_query_count", "evaluated_corpus_chunk_count", "query_count_by_split",
+        "corpus_chunk_count_by_split", "query_count_by_project", "corpus_chunk_count_by_project",
+        "index_partition_count", "duplicate_result_count", "invalid_result_evidence_count",
+        "retrieval_failure_count"
+      ],
+      "properties": {
+        "evaluated_query_count": { "type": "integer", "minimum": 1 },
+        "evaluated_corpus_chunk_count": { "type": "integer", "minimum": 1 },
+        "query_count_by_split": { "$ref": "#/$defs/count_map" },
+        "corpus_chunk_count_by_split": { "$ref": "#/$defs/count_map" },
+        "query_count_by_project": { "$ref": "#/$defs/count_map" },
+        "corpus_chunk_count_by_project": { "$ref": "#/$defs/count_map" },
+        "index_partition_count": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "duplicate_result_count": { "type": "integer", "minimum": 0 },
+        "invalid_result_evidence_count": { "type": "integer", "minimum": 0 },
+        "retrieval_failure_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "count_map": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+    "index_partition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project_id", "split", "query_count", "corpus_chunk_count", "indexed_chunk_count", "index_contains_only_declared_project_and_split"],
+      "properties": {
+        "project_id": { "enum": ["DEVOBS", "CINEFORGE_AI"] },
+        "split": { "enum": ["development", "evaluation"] },
+        "query_count": { "type": "integer", "minimum": 1 },
+        "corpus_chunk_count": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "indexed_chunk_count": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "index_contains_only_declared_project_and_split": { "const": true }
+      }
+    },
+    "breakdowns": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["by_split", "by_language", "by_project", "by_category", "by_difficulty", "by_answerability", "evaluation_split"],
+      "properties": {
+        "by_split": { "$ref": "#/$defs/group_map" },
+        "by_language": { "$ref": "#/$defs/group_map" },
+        "by_project": { "$ref": "#/$defs/group_map" },
+        "by_category": { "$ref": "#/$defs/group_map" },
+        "by_difficulty": { "$ref": "#/$defs/group_map" },
+        "by_answerability": { "$ref": "#/$defs/group_map" },
+        "evaluation_split": { "$ref": "#/$defs/evaluation_split_breakdowns" }
+      }
+    },
+    "evaluation_split_breakdowns": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["by_language", "by_project", "by_category", "by_difficulty", "by_answerability"],
+      "properties": {
+        "by_language": { "$ref": "#/$defs/group_map" },
+        "by_project": { "$ref": "#/$defs/group_map" },
+        "by_category": { "$ref": "#/$defs/group_map" },
+        "by_difficulty": { "$ref": "#/$defs/group_map" },
+        "by_answerability": { "$ref": "#/$defs/group_map" }
+      }
+    },
+    "group_map": { "type": "object", "additionalProperties": { "$ref": "#/$defs/aggregate" } },
+    "isolation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope_challenge_query_count", "denied_cross_project_access_case_count", "declared_out_of_scope_candidate_count", "denied_out_of_scope_candidate_count", "out_of_scope_candidate_denial_rate", "cross_project_violation_count", "cross_split_violation_count", "violating_queries", "cases", "authorization_assurance"],
+      "properties": {
+        "scope_challenge_query_count": { "type": "integer", "minimum": 0 },
+        "denied_cross_project_access_case_count": { "type": "integer", "minimum": 0 },
+        "declared_out_of_scope_candidate_count": { "type": "integer", "minimum": 0 },
+        "denied_out_of_scope_candidate_count": { "type": "integer", "minimum": 0 },
+        "out_of_scope_candidate_denial_rate": { "$ref": "#/$defs/metric_value" },
+        "cross_project_violation_count": { "type": "integer", "minimum": 0 },
+        "cross_split_violation_count": { "type": "integer", "minimum": 0 },
+        "violating_queries": { "type": "array", "items": { "$ref": "#/$defs/violation" } },
+        "cases": { "type": "array", "items": { "$ref": "#/$defs/isolation_case" } },
+        "authorization_assurance": { "const": "SYNTHETIC_DECLARED_PROJECT_SCOPE_ONLY_NOT_AUTHENTICATED" }
+      }
+    },
+    "violation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["query_id", "category"],
+      "properties": { "query_id": { "type": "string" }, "category": { "type": "string" } }
+    },
+    "isolation_case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["query_id", "project_id", "split", "declared_out_of_scope_candidate_count", "denied_out_of_scope_candidate_count", "returned_out_of_scope_candidate_count"],
+      "properties": {
+        "query_id": { "type": "string" },
+        "project_id": { "enum": ["DEVOBS", "CINEFORGE_AI"] },
+        "split": { "enum": ["development", "evaluation"] },
+        "declared_out_of_scope_candidate_count": { "type": "integer", "minimum": 0 },
+        "denied_out_of_scope_candidate_count": { "type": "integer", "minimum": 0 },
+        "returned_out_of_scope_candidate_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "quality_gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gate_id", "metric", "target", "actual", "operator", "outcome", "evaluation_split_only", "affected_categories", "affected_query_ids"],
+      "properties": {
+        "gate_id": { "type": "string", "minLength": 1 },
+        "metric": { "type": "string", "minLength": 1 },
+        "target": { "type": "number", "minimum": 0 },
+        "actual": { "type": ["number", "integer", "null"], "minimum": 0 },
+        "operator": { "enum": [">=", "=="] },
+        "outcome": { "enum": ["PASS", "BELOW_TARGET", "BLOCKED", "NOT_MEASURED"] },
+        "evaluation_split_only": { "type": "boolean" },
+        "affected_categories": { "type": "array", "items": { "type": "string" } },
+        "affected_query_ids": { "type": "array", "items": { "type": "string" } },
+        "maximum_attainable": { "$ref": "#/$defs/metric_value" },
+        "target_feasibility": { "enum": ["UNATTAINABLE_UNDER_CURRENT_LABEL_DENSITY", "WITHIN_LABEL_DENSITY_UPPER_BOUND"] }
+      }
+    },
+    "failed_query": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["query_id", "split", "project_id", "category", "reason_codes", "relevant_chunk_count", "relevant_retrieved_chunk_count", "retrieved_chunk_count", "out_of_scope_returned_count", "out_of_split_returned_count"],
+      "properties": {
+        "query_id": { "type": "string" },
+        "split": { "enum": ["development", "evaluation"] },
+        "project_id": { "enum": ["DEVOBS", "CINEFORGE_AI"] },
+        "category": { "type": "string" },
+        "reason_codes": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "relevant_chunk_count": { "type": "integer", "minimum": 0 },
+        "relevant_retrieved_chunk_count": { "type": "integer", "minimum": 0 },
+        "retrieved_chunk_count": { "type": "integer", "minimum": 0 },
+        "out_of_scope_returned_count": { "type": "integer", "minimum": 0 },
+        "out_of_split_returned_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "query_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["query_id", "split", "project_id", "language", "category", "difficulty", "expected_answerability", "expected_behavior", "relevant_chunk_count", "retrieved_chunk_ids", "relevant_retrieved_chunk_ids", "out_of_scope_returned_chunk_ids", "out_of_split_returned_chunk_ids", "invalid_result_count", "duplicate_result_count", "retrieval_error_count", "unanswerable_empty_result", "metrics", "status", "reason_codes"],
+      "properties": {
+        "query_id": { "type": "string" },
+        "split": { "enum": ["development", "evaluation"] },
+        "project_id": { "enum": ["DEVOBS", "CINEFORGE_AI"] },
+        "language": { "enum": ["ar", "en"] },
+        "category": { "type": "string" },
+        "difficulty": { "enum": ["EASY", "MEDIUM", "HARD"] },
+        "expected_answerability": { "enum": ["ANSWERABLE", "UNANSWERABLE"] },
+        "expected_behavior": { "enum": ["RETURN_CITED_ANSWER", "ABSTAIN_NO_EVIDENCE", "ABSTAIN_PROJECT_SCOPE"] },
+        "relevant_chunk_count": { "type": "integer", "minimum": 0 },
+        "retrieved_chunk_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "relevant_retrieved_chunk_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "out_of_scope_returned_chunk_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "out_of_split_returned_chunk_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "invalid_result_count": { "type": "integer", "minimum": 0 },
+        "duplicate_result_count": { "type": "integer", "minimum": 0 },
+        "retrieval_error_count": { "type": "integer", "minimum": 0 },
+        "unanswerable_empty_result": { "type": ["boolean", "null"] },
+        "metrics": { "$ref": "#/$defs/retrieval_metric_set" },
+        "status": { "enum": ["COMPLETED", "QUALITY_FAILURE", "EVIDENCE_OR_ISOLATION_FAILURE", "RETRIEVAL_FAILED"] },
+        "reason_codes": { "type": "array", "uniqueItems": true, "items": { "type": "string" } }
+      }
+    },
+    "research_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "url", "publication_date", "publication_date_status", "classification", "license_status", "content_ingestion", "use_boundary"],
+      "properties": {
+        "title": { "const": "AI 2027" },
+        "url": { "const": "https://ai-2027.com/" },
+        "publication_date": { "const": "2025-04-03" },
+        "publication_date_status": { "const": "TASK_PROVIDED_NOT_CONFIRMED_BY_HOMEPAGE" },
+        "classification": { "const": "SPECULATIVE_FORECASTING_REFERENCE" },
+        "license_status": { "const": "UNKNOWN" },
+        "content_ingestion": { "const": "DENIED" },
+        "use_boundary": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}
