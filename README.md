@@ -47,6 +47,12 @@ adds independently authored English and Arabic development/holdout fixtures
 with project-scope challenge cases. It preserves the KI-3 baseline and does not
 measure retrieval metrics, ingest external content, or change runtime behavior.
 
+[Offline synthetic RAG evaluation engine](docs/knowledge/RAG_EVALUATION_ENGINE.md)
+measures the existing KI-3 BM25 retriever against that checksum-pinned dataset,
+records every query outcome, and fails closed on invalid evidence or isolation
+violations. Its measured quality status is `BELOW_TARGET`; all results remain
+synthetic, and evaluation success does not authorize production changes.
+
 ## Offline Performance Intelligence foundation
 
 [Performance Intelligence](docs/PERFORMANCE_INTELLIGENCE.md) documents the
