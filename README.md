@@ -36,6 +36,12 @@ integrity and recorded evidence in
 This does not establish authenticated tenant isolation, production search
 quality, storage, or runtime readiness.
 
+[Research source rights and relevance assessment](docs/knowledge/RESEARCH_RIGHTS_ASSESSMENT.md)
+records metadata-only evidence for the registry's RAG evaluation source. The
+assessment remains `PENDING_HUMAN_REVIEW`; external ingestion remains `DENIED`,
+and no copyrighted source content, embeddings, or paid evaluation calls are
+included.
+
 ## Offline Performance Intelligence foundation
 
 [Performance Intelligence](docs/PERFORMANCE_INTELLIGENCE.md) documents the
