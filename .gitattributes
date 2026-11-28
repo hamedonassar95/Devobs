@@ -1,1 +1,5 @@
 .github/workflows/*.lock.yml linguist-generated=true
+
+tests/fixtures/knowledge/retrieval-corpus.json text eol=lf
+tests/fixtures/knowledge/retrieval-queries.json text eol=lf
+tests/fixtures/knowledge/retrieval-relevance.json text eol=lf
