@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "registry_id": "devobs-research-knowledge",
+  "updated_at": "2026-11-28",
+  "defaults": {
+    "external_ingestion_permission": "DENIED",
+    "source_content_copied": false,
+    "derived_embeddings_included": false,
+    "human_approval_required": true,
+    "project_isolation": "SINGLE_PROJECT_PER_RECORD"
+  },
+  "topic_coverage": [
+    "Vector Databases and Hybrid RAG",
+    "LLM and RAG Evaluation",
+    "Agentic Design Patterns",
+    "Multimodal AI",
+    "Model Context Protocol",
+    "Video Diffusion Architecture",
+    "Intelligent Video Processing",
+    "MLOps and LLMOps"
+  ],
+  "sources": [
+    {
+      "source_id": "rr-qdrant-hybrid-search",
+      "topic": "Vector Databases and Hybrid RAG",
+      "title": "Combining Semantic and Lexical Search using Hybrid Search",
+      "authors": [ "UNKNOWN" ],
+      "publication_year": "UNKNOWN",
+      "source_url": "https://qdrant.tech/documentation/search/text-search/hybrid-search/",
+      "license_status": "UNKNOWN",
+      "verification_status": "VERIFIED_METADATA_ONLY",
+      "target_project": "DEVOBS",
+      "proposed_capabilities": [
+        "Compare lexical and dense retrieval behind a replaceable adapter using the frozen synthetic KI-3 baseline.",
+        "Evaluate rank-fusion methods only after an independently reviewed local vector implementation exists."
+      ],
+      "evidence_reference": {
+        "source_url": "https://qdrant.tech/documentation/search/text-search/hybrid-search/",
+        "metadata_url": "https://qdrant.tech/documentation/search/text-search/hybrid-search/",
+        "checked_at": "2026-11-28",
+        "verified_fields": [ "title", "source_url" ],
+        "scope": "METADATA_ONLY_NO_CONTENT_RETAINED"
+      },
+      "implementation_status": "PLANNED",
+      "human_approval_required": true,
+      "external_ingestion_permission": "DENIED"
+    },
+    {
+      "source_id": "rr-ragas-evaluation-paper",
+      "topic": "LLM and RAG Evaluation",
+      "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+      "authors": [ "Shahul Es", "Jithin James", "Luis Espinosa-Anke", "Steven Schockaert" ],
+      "publication_year": 2023,
+      "source_url": "https://arxiv.org/abs/2309.15217",
+      "license_status": "UNKNOWN",
+      "verification_status": "VERIFIED_METADATA_ONLY",
+      "target_project": "DEVOBS",
+      "proposed_capabilities": [
+        "Inform a future review of retrieval-context, groundedness, and answer-quality evaluation dimensions.",
+        "Keep any model-judged evaluation disabled until a separate budget, privacy, and human-review decision."
+      ],
+      "evidence_reference": {
+        "source_url": "https://arxiv.org/abs/2309.15217",
+        "metadata_url": "https://export.arxiv.org/api/query?id_list=2309.15217",
+        "checked_at": "2026-11-28",
+        "verified_fields": [ "title", "authors", "publication_year", "source_url" ],
+        "scope": "METADATA_ONLY_NO_CONTENT_RETAINED"
+      },
+      "implementation_status": "PARTIAL",
+      "human_approval_required": true,
+      "external_ingestion_permission": "DENIED"
+    },
+    {
+      "source_id": "rr-anthropic-effective-agents",
+      "topic": "Agentic Design Patterns",
+      "title": "Building effective agents",
+      "authors": [ "Erik S.", "Barry Zhang" ],
+      "publication_year": 2024,
+      "source_url": "https://www.anthropic.com/research/building-effective-agents",
+      "license_status": "UNKNOWN",
+      "verification_status": "VERIFIED_METADATA_ONLY",
+      "target_project": "DEVOBS",
+      "proposed_capabilities": [
+        "Inform review of bounded, composable advisory workflows and explicit human approval points.",
+        "Do not grant agents authority to change permissions, approve their own proposals, or perform production actions."
+      ],
+      "evidence_reference": {
+        "source_url": "https://www.anthropic.com/research/building-effective-agents",
+        "metadata_url": "https://www.anthropic.com/research/building-effective-agents",
+        "checked_at": "2026-11-28",
+        "verified_fields": [ "title", "authors", "publication_year", "source_url" ],
+        "scope": "METADATA_ONLY_NO_CONTENT_RETAINED"
+      },
+      "implementation_status": "PARTIAL",
+      "human_approval_required": true,
+      "external_ingestion_permission": "DENIED"
+    },
+    {
+      "source_id": "rr-mmmu-multimodal-benchmark",
+      "topic": "Multimodal AI",
+      "title": "MMMU: A Massive Multi-discipline Multimodal Understanding and Reasoning Benchmark for Expert AGI",
+      "authors": [
+        "Xiang Yue", "Yuansheng Ni", "Kai Zhang", "Tianyu Zheng", "Ruoqi Liu", "Ge Zhang",
+        "Samuel Stevens", "Dongfu Jiang", "Weiming Ren", "Yuxuan Sun", "Cong Wei", "Botao Yu",
+        "Ruibin Yuan", "Renliang Sun", "Ming Yin", "Boyuan Zheng", "Zhenzhu Yang", "Yibo Liu",
+        "Wenhao Huang", "Huan Sun", "Yu Su", "Wenhu Chen"
+      ],
+      "publication_year": 2023,
+      "source_url": "https://arxiv.org/abs/2311.16502",
+      "license_status": "UNKNOWN",
+      "verification_status": "VERIFIED_METADATA_ONLY",
+      "target_project": "CINEFORGE_AI",
+      "proposed_capabilities": [
+        "Inform future selection of synthetic multimodal task categories and evaluation dimensions.",
+        "Do not copy benchmark questions, datasets, media, or model artifacts into either project."
+      ],
+      "evidence_reference": {
+        "source_url": "https://arxiv.org/abs/2311.16502",
+        "metadata_url": "https://export.arxiv.org/api/query?id_list=2311.16502",
+        "checked_at": "2026-11-28",
+        "verified_fields": [ "title", "authors", "publication_year", "source_url" ],
+        "scope": "METADATA_ONLY_NO_CONTENT_RETAINED"
+      },
+      "implementation_status": "UNVERIFIED",
+      "human_approval_required": true,
+      "external_ingestion_permission": "DENIED"
+    },
+    {
+      "source_id": "rr-mcp-protocol-spec",
+      "topic": "Model Context Protocol",
+      "title": "Specification",
+      "authors": [ "UNKNOWN" ],
+      "publication_year": "UNKNOWN",
+      "source_url": "https://modelcontextprotocol.io/specification/2026-07-28",
+      "license_status": "UNKNOWN",
+      "verification_status": "VERIFIED_METADATA_ONLY",
+      "target_project": "DEVOBS",
+      "proposed_capabilities": [
+        "Inform capability-minimized, read-only boundaries for a future protocol adapter.",
+        "Require independent review of transport, authentication, tool scope, and human approval before any activation."
+      ],
+      "evidence_reference": {
+        "source_url": "https://modelcontextprotocol.io/specification/2026-07-28",
+        "metadata_url": "https://modelcontextprotocol.io/specification/2026-07-28",
+        "checked_at": "2026-11-28",
+        "verified_fields": [ "title", "source_url" ],
+        "scope": "METADATA_ONLY_NO_CONTENT_RETAINED"
+      },
+      "implementation_status": "PARTIAL",
+      "human_approval_required": true,
+      "external_ingestion_permission": "DENIED"
+    },
+    {
+      "source_id": "rr-video-diffusion-models",
+      "topic": "Video Diffusion Architecture",
+      "title": "Video Diffusion Models",
+      "authors": [ "Jonathan Ho", "Tim Salimans", "Alexey Gritsenko", "William Chan", "Mohammad Norouzi", "David J. Fleet" ],
+      "publication_year": 2022,
+      "source_url": "https://arxiv.org/abs/2204.03458",
+      "license_status": "UNKNOWN",
+      "verification_status": "VERIFIED_METADATA_ONLY",
+      "target_project": "CINEFORGE_AI",
+      "proposed_capabilities": [
+        "Inform architecture research and synthetic evaluation plans for future video-generation work.",
+        "Do not download model weights, source datasets, or papers as part of this registry."
+      ],
+      "evidence_reference": {
+        "source_url": "https://arxiv.org/abs/2204.03458",
+        "metadata_url": "https://export.arxiv.org/api/query?id_list=2204.03458",
+        "checked_at": "2026-11-28",
+        "verified_fields": [ "title", "authors", "publication_year", "source_url" ],
+        "scope": "METADATA_ONLY_NO_CONTENT_RETAINED"
+      },
+      "implementation_status": "UNVERIFIED",
+      "human_approval_required": true,
+      "external_ingestion_permission": "DENIED"
+    },
+    {
+      "source_id": "rr-video-llama-understanding",
+      "topic": "Intelligent Video Processing",
+      "title": "Video-LLaMA: An Instruction-tuned Audio-Visual Language Model for Video Understanding",
+      "authors": [ "Hang Zhang", "Xin Li", "Lidong Bing" ],
+      "publication_year": 2023,
+      "source_url": "https://arxiv.org/abs/2306.02858",
+      "license_status": "UNKNOWN",
+      "verification_status": "VERIFIED_METADATA_ONLY",
+      "target_project": "CINEFORGE_AI",
+      "proposed_capabilities": [
+        "Inform a future review of temporal video understanding and audio-visual evaluation requirements.",
+        "Keep any model, training data, or media processing integration outside this metadata-only change."
+      ],
+      "evidence_reference": {
+        "source_url": "https://arxiv.org/abs/2306.02858",
+        "metadata_url": "https://export.arxiv.org/api/query?id_list=2306.02858",
+        "checked_at": "2026-11-28",
+        "verified_fields": [ "title", "authors", "publication_year", "source_url" ],
+        "scope": "METADATA_ONLY_NO_CONTENT_RETAINED"
+      },
+      "implementation_status": "UNVERIFIED",
+      "human_approval_required": true,
+      "external_ingestion_permission": "DENIED"
+    },
+    {
+      "source_id": "rr-google-cloud-mlops",
+      "topic": "MLOps and LLMOps",
+      "title": "MLOps: Continuous delivery and automation pipelines in machine learning",
+      "authors": [ "UNKNOWN" ],
+      "publication_year": "UNKNOWN",
+      "source_url": "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+      "license_status": "UNKNOWN",
+      "verification_status": "VERIFIED_METADATA_ONLY",
+      "target_project": "DEVOBS",
+      "proposed_capabilities": [
+        "Inform reproducible validation, release-stage, and approval-gate design for future model operations.",
+        "Do not translate reference workflows into automatic production deployment."
+      ],
+      "evidence_reference": {
+        "source_url": "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+        "metadata_url": "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+        "checked_at": "2026-11-28",
+        "verified_fields": [ "title", "source_url" ],
+        "scope": "METADATA_ONLY_NO_CONTENT_RETAINED"
+      },
+      "implementation_status": "PARTIAL",
+      "human_approval_required": true,
+      "external_ingestion_permission": "DENIED"
+    },
+    {
+      "source_id": "rr-mlflow-llm-agent-evaluation",
+      "topic": "MLOps and LLMOps",
+      "title": "Evaluating LLMs and Agents with MLflow",
+      "authors": [ "UNKNOWN" ],
+      "publication_year": "UNKNOWN",
+      "source_url": "https://mlflow.org/docs/latest/genai/eval-monitor/",
+      "license_status": "UNKNOWN",
+      "verification_status": "VERIFIED_METADATA_ONLY",
+      "target_project": "DEVOBS",
+      "proposed_capabilities": [
+        "Inform future local evaluation-dataset and scorer interfaces without introducing MLflow as a dependency.",
+        "Keep model-judged scoring and production monitoring disabled unless separately reviewed and approved."
+      ],
+      "evidence_reference": {
+        "source_url": "https://mlflow.org/docs/latest/genai/eval-monitor/",
+        "metadata_url": "https://mlflow.org/docs/latest/genai/eval-monitor/",
+        "checked_at": "2026-11-28",
+        "verified_fields": [ "title", "source_url" ],
+        "scope": "METADATA_ONLY_NO_CONTENT_RETAINED"
+      },
+      "implementation_status": "PLANNED",
+      "human_approval_required": true,
+      "external_ingestion_permission": "DENIED"
+    }
+  ]
+}
