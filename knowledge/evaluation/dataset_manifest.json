@@ -1,0 +1,220 @@
+{
+  "categories": [
+    "ai_agent_orchestration",
+    "devops_ci_cd",
+    "infrastructure_reliability",
+    "knowledge_retrieval",
+    "mlops_llmops",
+    "project_isolation_access_control",
+    "synthetic_cinematic_workflows",
+    "unanswerable"
+  ],
+  "chunk_counts": {
+    "by_project": {
+      "CINEFORGE_AI": 48,
+      "DEVOBS": 144
+    },
+    "by_split": {
+      "development": 68,
+      "evaluation": 124
+    },
+    "by_topic": {
+      "ai_agent_orchestration": 24,
+      "devops_ci_cd": 24,
+      "infrastructure_reliability": 24,
+      "knowledge_retrieval": 24,
+      "mlops_llmops": 24,
+      "project_scope_scenario": 24,
+      "synthetic_cinematic_workflows": 24,
+      "unanswerable_decoy": 24
+    },
+    "total": 192
+  },
+  "copyrighted_content_included": false,
+  "dataset_id": "devobs-synthetic-rag-evaluation",
+  "dataset_revision": "2026-11-28-v1",
+  "dataset_sha256": "f9c39f9ef43576aae519c39350031652316029b7d7ff7a291c5c6ac53d8e85e9",
+  "description": "Independent synthetic-only retrieval and abstention dataset; no external source content.",
+  "embeddings_included": false,
+  "external_content_included": false,
+  "external_ingestion_permission": "DENIED",
+  "files": [
+    {
+      "kind": "corpus",
+      "path": "synthetic_corpus.jsonl",
+      "record_count": 192,
+      "sha256": "ec91ac9b91a5308cc9cf2a2afb1530de4f42d4e990ad316a5f743eaf7c6e6c50"
+    },
+    {
+      "kind": "queries",
+      "path": "synthetic_queries.jsonl",
+      "record_count": 128,
+      "sha256": "783f381664106f14dd4a062ac6f1e57ead08c72a553c2c650e9e03f264e1ec02"
+    }
+  ],
+  "metric_contract": {
+    "metrics": [
+      "Recall@1",
+      "Recall@3",
+      "Recall@5",
+      "Precision@1",
+      "Precision@3",
+      "Precision@5",
+      "MRR",
+      "nDCG@5",
+      "citation_accuracy",
+      "unanswerable_query_handling",
+      "cross_project_isolation_violations"
+    ],
+    "status": "PROPOSED_NOT_MEASURED"
+  },
+  "paid_api_calls_made": false,
+  "project_ids": [
+    "DEVOBS",
+    "CINEFORGE_AI"
+  ],
+  "query_counts": {
+    "by_category": {
+      "ai_agent_orchestration": 16,
+      "devops_ci_cd": 16,
+      "infrastructure_reliability": 16,
+      "knowledge_retrieval": 16,
+      "mlops_llmops": 16,
+      "project_isolation_access_control": 16,
+      "synthetic_cinematic_workflows": 16,
+      "unanswerable": 16
+    },
+    "by_language": {
+      "ar": 64,
+      "en": 64
+    },
+    "by_project": {
+      "CINEFORGE_AI": 32,
+      "DEVOBS": 96
+    },
+    "by_split": {
+      "development": 36,
+      "evaluation": 92
+    },
+    "total": 128
+  },
+  "schema_version": 1,
+  "sources": [
+    {
+      "project_id": "CINEFORGE_AI",
+      "provenance": {
+        "authorship": "INDEPENDENTLY_AUTHORED",
+        "domain": "project_scope_scenario",
+        "external_content_included": false,
+        "origin": "CREATED_FOR_DEVOBS_RAG_EVALUATION",
+        "synthetic": true
+      },
+      "synthetic_source_id": "synthetic-cineforge-scope-notes"
+    },
+    {
+      "project_id": "CINEFORGE_AI",
+      "provenance": {
+        "authorship": "INDEPENDENTLY_AUTHORED",
+        "domain": "synthetic_cinematic_workflows",
+        "external_content_included": false,
+        "origin": "CREATED_FOR_DEVOBS_RAG_EVALUATION",
+        "synthetic": true
+      },
+      "synthetic_source_id": "synthetic-cineforge-storyboard-lab"
+    },
+    {
+      "project_id": "CINEFORGE_AI",
+      "provenance": {
+        "authorship": "INDEPENDENTLY_AUTHORED",
+        "domain": "unanswerable_decoy",
+        "external_content_included": false,
+        "origin": "CREATED_FOR_DEVOBS_RAG_EVALUATION",
+        "synthetic": true
+      },
+      "synthetic_source_id": "synthetic-cineforge-unanswerable-decoys"
+    },
+    {
+      "project_id": "DEVOBS",
+      "provenance": {
+        "authorship": "INDEPENDENTLY_AUTHORED",
+        "domain": "ai_agent_orchestration",
+        "external_content_included": false,
+        "origin": "CREATED_FOR_DEVOBS_RAG_EVALUATION",
+        "synthetic": true
+      },
+      "synthetic_source_id": "synthetic-devobs-agent-orchestration"
+    },
+    {
+      "project_id": "DEVOBS",
+      "provenance": {
+        "authorship": "INDEPENDENTLY_AUTHORED",
+        "domain": "devops_ci_cd",
+        "external_content_included": false,
+        "origin": "CREATED_FOR_DEVOBS_RAG_EVALUATION",
+        "synthetic": true
+      },
+      "synthetic_source_id": "synthetic-devobs-ci-cd"
+    },
+    {
+      "project_id": "DEVOBS",
+      "provenance": {
+        "authorship": "INDEPENDENTLY_AUTHORED",
+        "domain": "knowledge_retrieval",
+        "external_content_included": false,
+        "origin": "CREATED_FOR_DEVOBS_RAG_EVALUATION",
+        "synthetic": true
+      },
+      "synthetic_source_id": "synthetic-devobs-knowledge-retrieval"
+    },
+    {
+      "project_id": "DEVOBS",
+      "provenance": {
+        "authorship": "INDEPENDENTLY_AUTHORED",
+        "domain": "mlops_llmops",
+        "external_content_included": false,
+        "origin": "CREATED_FOR_DEVOBS_RAG_EVALUATION",
+        "synthetic": true
+      },
+      "synthetic_source_id": "synthetic-devobs-mlops"
+    },
+    {
+      "project_id": "DEVOBS",
+      "provenance": {
+        "authorship": "INDEPENDENTLY_AUTHORED",
+        "domain": "project_scope_scenario",
+        "external_content_included": false,
+        "origin": "CREATED_FOR_DEVOBS_RAG_EVALUATION",
+        "synthetic": true
+      },
+      "synthetic_source_id": "synthetic-devobs-scope-notes"
+    },
+    {
+      "project_id": "DEVOBS",
+      "provenance": {
+        "authorship": "INDEPENDENTLY_AUTHORED",
+        "domain": "unanswerable_decoy",
+        "external_content_included": false,
+        "origin": "CREATED_FOR_DEVOBS_RAG_EVALUATION",
+        "synthetic": true
+      },
+      "synthetic_source_id": "synthetic-devobs-unanswerable-decoys"
+    },
+    {
+      "project_id": "DEVOBS",
+      "provenance": {
+        "authorship": "INDEPENDENTLY_AUTHORED",
+        "domain": "infrastructure_reliability",
+        "external_content_included": false,
+        "origin": "CREATED_FOR_DEVOBS_RAG_EVALUATION",
+        "synthetic": true
+      },
+      "synthetic_source_id": "synthetic-devops-reliability"
+    }
+  ],
+  "split_policy": {
+    "cross_split_references_allowed": false,
+    "development": "Separate synthetic prompts and chunks used for development.",
+    "evaluation": "Held-out synthetic prompts and chunks; no development prompt/content duplicates."
+  },
+  "synthetic_only": true
+}
