@@ -21,8 +21,8 @@ class MilestoneLedgerTests(unittest.TestCase):
         self.data = copy.deepcopy(self.record)
 
     def assert_current_summary(self, summary):
-        self.assertEqual(summary["merged_milestones"], 319)
-        self.assertEqual(summary["latest_pr"], 789)
+        self.assertEqual(summary["merged_milestones"], 320)
+        self.assertEqual(summary["latest_pr"], 790)
 
     def test_current_merged_evidence_and_gates_validate(self):
         result = validate(self.data)
