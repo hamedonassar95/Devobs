@@ -42,6 +42,11 @@ assessment remains `PENDING_HUMAN_REVIEW`; external ingestion remains `DENIED`,
 and no copyrighted source content, embeddings, or paid evaluation calls are
 included.
 
+[The synthetic RAG evaluation dataset](docs/knowledge/SYNTHETIC_EVALUATION.md)
+adds independently authored English and Arabic development/holdout fixtures
+with project-scope challenge cases. It preserves the KI-3 baseline and does not
+measure retrieval metrics, ingest external content, or change runtime behavior.
+
 ## Offline Performance Intelligence foundation
 
 [Performance Intelligence](docs/PERFORMANCE_INTELLIGENCE.md) documents the
