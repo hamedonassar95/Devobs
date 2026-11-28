@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "assessment_id": "rag-evaluation",
+  "assessment_title": "Guide to Evaluating LLM and RAG Systems",
+  "assessment_date": "2026-11-28",
+  "assessment_status": "PENDING_HUMAN_REVIEW",
+  "assessment_scope": "METADATA_AND_RIGHTS_METADATA_ONLY",
+  "source_reference": {
+    "registry_id": "devobs-research-knowledge",
+    "source_id": "rr-ragas-evaluation-paper",
+    "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+    "source_url": "https://arxiv.org/abs/2309.15217",
+    "target_project": "DEVOBS"
+  },
+  "verified_source_metadata": {
+    "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+    "authors": [
+      "Shahul Es",
+      "Jithin James",
+      "Luis Espinosa-Anke",
+      "Steven Schockaert"
+    ],
+    "first_submitted": "2023-09-26T19:23:54Z",
+    "current_record_id": "2309.15217v2",
+    "current_record_updated": "2025-04-28T05:09:12Z",
+    "doi": "UNKNOWN",
+    "publication_venue": "UNKNOWN",
+    "checked_at": "2026-11-28",
+    "metadata_evidence": [
+      {
+        "url": "https://export.arxiv.org/api/query?id_list=2309.15217",
+        "evidence_type": "ARXIV_ATOM_METADATA",
+        "verified_fields": [
+          "record_id",
+          "title",
+          "authors",
+          "first_submitted",
+          "current_record_updated"
+        ]
+      },
+      {
+        "url": "https://export.arxiv.org/oai2?verb=GetRecord&metadataPrefix=arXivRaw&identifier=oai:arXiv.org:2309.15217",
+        "evidence_type": "ARXIV_OAI_LICENSE_METADATA",
+        "verified_fields": [
+          "license_uri"
+        ]
+      }
+    ]
+  },
+  "rights_assessment": {
+    "license_evidence": {
+      "status": "OFFICIAL_OAI_RECORD_REPORTS_CC_BY_4_0",
+      "license_name": "CC BY 4.0",
+      "license_uri": "https://creativecommons.org/licenses/by/4.0/",
+      "evidence_url": "https://export.arxiv.org/oai2?verb=GetRecord&metadataPrefix=arXivRaw&identifier=oai:arXiv.org:2309.15217",
+      "checked_at": "2026-11-28",
+      "scope": "RECORD_LEVEL_METADATA; VERSION_SCOPE_AND_THIRD_PARTY_RIGHTS_REQUIRE_HUMAN_CONFIRMATION"
+    },
+    "policy_evidence_urls": [
+      "https://info.arxiv.org/help/license/index.html",
+      "https://info.arxiv.org/help/license/reuse.html",
+      "https://creativecommons.org/licenses/by/4.0/"
+    ],
+    "copyright_holder": "UNKNOWN",
+    "third_party_materials": "UNKNOWN",
+    "reuse_conditions_summary": "The official arXiv OAI record reports CC BY 4.0. The license deed requires appropriate attribution, a license link, and an indication of changes. arXiv states that versions may have different licenses and that the submitter selects the license; the exact version-specific scope and any third-party material have not been independently reviewed.",
+    "human_rights_review_status": "PENDING_HUMAN_REVIEW",
+    "content_reuse_decision": "NOT_APPROVED",
+    "source_content_copied": false
+  },
+  "project_relevance": {
+    "DEVOBS": {
+      "status": "DIRECT_RESEARCH_RELEVANCE",
+      "evidence_commit": "2bffbadc266e05af48371218621310f784b9d2a0",
+      "repository_evidence": [
+        {
+          "path": "docs/knowledge-intelligence/RETRIEVAL_ENGINE.md",
+          "lines": "1-14",
+          "finding": "A deterministic in-memory lexical retrieval baseline exists; it does not generate answers or invoke an LLM judge."
+        },
+        {
+          "path": "docs/knowledge-intelligence/RETRIEVAL_EVALUATION.md",
+          "lines": "45-98",
+          "finding": "A synthetic retrieval evaluation reports retrieval and citation-reference metrics; answer-level faithfulness and relevance are not measured."
+        }
+      ],
+      "proposed_use": "Use the source as a research pointer when a separately reviewed synthetic answer-evaluation contract is designed. This assessment does not add a RAG evaluator or change KI-3."
+    },
+    "CINEFORGE_AI": {
+      "status": "UNVERIFIED",
+      "evidence_commit": "2bffbadc266e05af48371218621310f784b9d2a0",
+      "repository_evidence": [],
+      "proposed_use": "No compatibility or reuse is proposed. The registry assigns this source only to DEVOBS; CineForge-AI architecture and evaluation were not inspected in this task."
+    }
+  },
+  "proposed_evaluation_metrics": [
+    {
+      "metric_id": "recall_at_k",
+      "name": "Recall@K",
+      "category": "RETRIEVAL",
+      "definition": "Unique relevant retrieved items in the first K divided by all gold relevant items for that query; report queries with no relevant items separately.",
+      "k_values": [1, 3, 5, 10],
+      "measurement_method": "Deterministic comparison to human-reviewed synthetic relevance labels.",
+      "implementation_status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "metric_id": "precision_at_k",
+      "name": "Precision@K",
+      "category": "RETRIEVAL",
+      "definition": "Unique relevant retrieved items in the first K divided by K, including when fewer than K items are returned.",
+      "k_values": [1, 3, 5, 10],
+      "measurement_method": "Deterministic comparison to human-reviewed synthetic relevance labels.",
+      "implementation_status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "metric_id": "mrr",
+      "name": "Mean Reciprocal Rank",
+      "category": "RETRIEVAL",
+      "definition": "Macro-average of 1 divided by the rank of the first relevant result; queries with no gold relevant result are reported separately.",
+      "k_values": [],
+      "measurement_method": "Deterministic ranking against human-reviewed synthetic relevance labels.",
+      "implementation_status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "metric_id": "faithfulness",
+      "name": "Faithfulness",
+      "category": "ANSWER_QUALITY",
+      "definition": "Human-adjudicated factual claims supported by the supplied retrieved context divided by all factual claims requiring support; report an explicit undefined case when no such claims exist.",
+      "k_values": [],
+      "measurement_method": "Blinded human rubric on synthetic answers and synthetic context; no model judge.",
+      "implementation_status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "metric_id": "answer_relevance",
+      "name": "Answer Relevance",
+      "category": "ANSWER_QUALITY",
+      "definition": "Human rating on a pre-registered 1-5 query-alignment rubric, normalized to 0-1 and macro-averaged across synthetic queries.",
+      "k_values": [],
+      "measurement_method": "At least two independent human ratings with adjudication of disagreements; no model judge.",
+      "implementation_status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "metric_id": "citation_accuracy",
+      "name": "Citation Accuracy",
+      "category": "CITATION_QUALITY",
+      "definition": "Factual claims with a citation that resolves to the cited synthetic record and supports that claim divided by all claims requiring a citation.",
+      "k_values": [],
+      "measurement_method": "Deterministic reference resolution plus human support judgment against synthetic source spans.",
+      "implementation_status": "PROPOSED_NOT_IMPLEMENTED"
+    }
+  ],
+  "synthetic_dataset_requirements": [
+    {
+      "requirement_id": "synthetic_only",
+      "requirement": "Author original synthetic documents, prompts, answer candidates, relevance labels, and citations; exclude customer data, personal data, production logs, purchased books, and source-paper text."
+    },
+    {
+      "requirement_id": "separate_splits",
+      "requirement": "Maintain separate development and held-out evaluation splits; register dataset revision and SHA-256 before scoring."
+    },
+    {
+      "requirement_id": "human_labels",
+      "requirement": "Predefine relevance grades and answer-quality rubrics; use independent human review for answer-level judgments and record disagreement handling."
+    },
+    {
+      "requirement_id": "metric_protocol",
+      "requirement": "Pre-register K values, aggregation, duplicate handling, empty-query handling, and thresholds before evaluation; do not tune against held-out labels."
+    },
+    {
+      "requirement_id": "citation_fixtures",
+      "requirement": "Use synthetic chunk identifiers and UTF-8 byte spans whose hashes are validated against synthetic bytes; do not use citations to external copyrighted passages."
+    },
+    {
+      "requirement_id": "untrusted_input",
+      "requirement": "Include inert prompt-injection-shaped synthetic strings and verify that retrieved content cannot change policy, permissions, or tool authorization."
+    },
+    {
+      "requirement_id": "offline_execution",
+      "requirement": "Run deterministic retrieval metrics locally; keep generated-answer metrics human-scored, with no external runtime integration or model/API call in this assessment."
+    }
+  ],
+  "human_approval": {
+    "required": true,
+    "status": "PENDING_HUMAN_REVIEW",
+    "decision": "NOT_GRANTED",
+    "reviewer_identity": "NOT_RECORDED",
+    "reviewed_at": null,
+    "required_review_items": [
+      "Confirm the license attached to the exact arXiv version proposed for any future use.",
+      "Review copyright ownership and any excluded third-party figures, tables, or quoted material.",
+      "Approve the intended purpose, attribution, privacy, retention, and project scope independently of this assessment.",
+      "Authorize any future ingestion separately; this assessment grants no ingestion permission."
+    ]
+  },
+  "controls": {
+    "external_ingestion_permission": "DENIED",
+    "source_content_included": false,
+    "source_content_ingested": false,
+    "embeddings_generated": false,
+    "paid_api_calls_made": false,
+    "external_runtime_integrations_enabled": false,
+    "project_scope": "DEVOBS_ONLY"
+  },
+  "limitations": [
+    "This is a metadata-only, static assessment, not legal advice or proof of copyright ownership.",
+    "The registry continues to record license_status as UNKNOWN; this assessment records newer source-specific OAI license metadata without changing the registry or granting rights.",
+    "The validator checks local structure and consistency only; it does not fetch sources, authenticate a reviewer, verify a license online, prove runtime tenant isolation, or authorize ingestion.",
+    "All metrics and dataset requirements are proposals; no generated answers, human labels, answer-level scores, or new evaluation results were produced.",
+    "CineForge-AI compatibility is unverified and the source remains scoped to Devobs."
+  ]
+}

@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Devobs Research Rights and Relevance Assessment v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "assessment_id",
+    "assessment_title",
+    "assessment_date",
+    "assessment_status",
+    "assessment_scope",
+    "source_reference",
+    "verified_source_metadata",
+    "rights_assessment",
+    "project_relevance",
+    "proposed_evaluation_metrics",
+    "synthetic_dataset_requirements",
+    "human_approval",
+    "controls",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "assessment_id": { "const": "rag-evaluation" },
+    "assessment_title": { "const": "Guide to Evaluating LLM and RAG Systems" },
+    "assessment_date": { "type": "string", "format": "date" },
+    "assessment_status": { "const": "PENDING_HUMAN_REVIEW" },
+    "assessment_scope": { "const": "METADATA_AND_RIGHTS_METADATA_ONLY" },
+    "source_reference": { "$ref": "#/$defs/source_reference" },
+    "verified_source_metadata": { "$ref": "#/$defs/source_metadata" },
+    "rights_assessment": { "$ref": "#/$defs/rights_assessment" },
+    "project_relevance": { "$ref": "#/$defs/project_relevance" },
+    "proposed_evaluation_metrics": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": { "$ref": "#/$defs/metric" }
+    },
+    "synthetic_dataset_requirements": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 12,
+      "items": { "$ref": "#/$defs/dataset_requirement" }
+    },
+    "human_approval": { "$ref": "#/$defs/human_approval" },
+    "controls": { "$ref": "#/$defs/controls" },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "maxLength": 512 }
+    }
+  },
+  "$defs": {
+    "source_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["registry_id", "source_id", "title", "source_url", "target_project"],
+      "properties": {
+        "registry_id": { "const": "devobs-research-knowledge" },
+        "source_id": { "type": "string", "pattern": "^rr-[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 80 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "source_url": { "type": "string", "format": "uri", "minLength": 12, "maxLength": 2048 },
+        "target_project": { "const": "DEVOBS" }
+      }
+    },
+    "metadata_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "evidence_type", "verified_fields"],
+      "properties": {
+        "url": { "type": "string", "format": "uri", "minLength": 12, "maxLength": 2048 },
+        "evidence_type": { "enum": ["ARXIV_ATOM_METADATA", "ARXIV_OAI_LICENSE_METADATA"] },
+        "verified_fields": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+        }
+      }
+    },
+    "source_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title", "authors", "first_submitted", "current_record_id",
+        "current_record_updated", "doi", "publication_venue", "checked_at",
+        "metadata_evidence"
+      ],
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "authors": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": { "type": "string", "minLength": 1, "maxLength": 120 }
+        },
+        "first_submitted": { "type": "string", "format": "date-time" },
+        "current_record_id": { "type": "string", "pattern": "^2309\\.15217v[1-9][0-9]*$", "maxLength": 32 },
+        "current_record_updated": { "type": "string", "format": "date-time" },
+        "doi": { "const": "UNKNOWN" },
+        "publication_venue": { "const": "UNKNOWN" },
+        "checked_at": { "type": "string", "format": "date" },
+        "metadata_evidence": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "$ref": "#/$defs/metadata_evidence" }
+        }
+      }
+    },
+    "license_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "license_name", "license_uri", "evidence_url", "checked_at", "scope"],
+      "properties": {
+        "status": { "const": "OFFICIAL_OAI_RECORD_REPORTS_CC_BY_4_0" },
+        "license_name": { "const": "CC BY 4.0" },
+        "license_uri": { "const": "https://creativecommons.org/licenses/by/4.0/" },
+        "evidence_url": { "type": "string", "format": "uri", "minLength": 12, "maxLength": 2048 },
+        "checked_at": { "type": "string", "format": "date" },
+        "scope": { "const": "RECORD_LEVEL_METADATA; VERSION_SCOPE_AND_THIRD_PARTY_RIGHTS_REQUIRE_HUMAN_CONFIRMATION" }
+      }
+    },
+    "rights_assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "license_evidence", "policy_evidence_urls", "copyright_holder",
+        "third_party_materials", "reuse_conditions_summary",
+        "human_rights_review_status", "content_reuse_decision", "source_content_copied"
+      ],
+      "properties": {
+        "license_evidence": { "$ref": "#/$defs/license_evidence" },
+        "policy_evidence_urls": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": { "type": "string", "format": "uri", "minLength": 12, "maxLength": 2048 }
+        },
+        "copyright_holder": { "const": "UNKNOWN" },
+        "third_party_materials": { "const": "UNKNOWN" },
+        "reuse_conditions_summary": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "human_rights_review_status": { "const": "PENDING_HUMAN_REVIEW" },
+        "content_reuse_decision": { "const": "NOT_APPROVED" },
+        "source_content_copied": { "const": false }
+      }
+    },
+    "relevance_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "lines", "finding"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "lines": { "type": "string", "pattern": "^[0-9]+-[0-9]+$", "maxLength": 32 },
+        "finding": { "type": "string", "minLength": 1, "maxLength": 512 }
+      }
+    },
+    "devobs_relevance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "evidence_commit", "repository_evidence", "proposed_use"],
+      "properties": {
+        "status": { "const": "DIRECT_RESEARCH_RELEVANCE" },
+        "evidence_commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "repository_evidence": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": { "$ref": "#/$defs/relevance_evidence" }
+        },
+        "proposed_use": { "type": "string", "minLength": 1, "maxLength": 800 }
+      }
+    },
+    "cineforge_relevance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "evidence_commit", "repository_evidence", "proposed_use"],
+      "properties": {
+        "status": { "const": "UNVERIFIED" },
+        "evidence_commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "repository_evidence": { "type": "array", "maxItems": 0 },
+        "proposed_use": { "type": "string", "minLength": 1, "maxLength": 800 }
+      }
+    },
+    "project_relevance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["DEVOBS", "CINEFORGE_AI"],
+      "properties": {
+        "DEVOBS": { "$ref": "#/$defs/devobs_relevance" },
+        "CINEFORGE_AI": { "$ref": "#/$defs/cineforge_relevance" }
+      }
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["metric_id", "name", "category", "definition", "k_values", "measurement_method", "implementation_status"],
+      "properties": {
+        "metric_id": { "enum": ["recall_at_k", "precision_at_k", "mrr", "faithfulness", "answer_relevance", "citation_accuracy"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "category": { "enum": ["RETRIEVAL", "ANSWER_QUALITY", "CITATION_QUALITY"] },
+        "definition": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "k_values": {
+          "type": "array",
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": { "type": "integer", "enum": [1, 3, 5, 10] }
+        },
+        "measurement_method": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "implementation_status": { "const": "PROPOSED_NOT_IMPLEMENTED" }
+      }
+    },
+    "dataset_requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requirement_id", "requirement"],
+      "properties": {
+        "requirement_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{2,63}$" },
+        "requirement": { "type": "string", "minLength": 1, "maxLength": 512 }
+      }
+    },
+    "human_approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "status", "decision", "reviewer_identity", "reviewed_at", "required_review_items"],
+      "properties": {
+        "required": { "const": true },
+        "status": { "const": "PENDING_HUMAN_REVIEW" },
+        "decision": { "const": "NOT_GRANTED" },
+        "reviewer_identity": { "const": "NOT_RECORDED" },
+        "reviewed_at": { "type": ["string", "null"] },
+        "required_review_items": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 8,
+          "items": { "type": "string", "minLength": 1, "maxLength": 512 }
+        }
+      }
+    },
+    "controls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "external_ingestion_permission", "source_content_included",
+        "source_content_ingested", "embeddings_generated", "paid_api_calls_made",
+        "external_runtime_integrations_enabled", "project_scope"
+      ],
+      "properties": {
+        "external_ingestion_permission": { "const": "DENIED" },
+        "source_content_included": { "const": false },
+        "source_content_ingested": { "const": false },
+        "embeddings_generated": { "const": false },
+        "paid_api_calls_made": { "const": false },
+        "external_runtime_integrations_enabled": { "const": false },
+        "project_scope": { "const": "DEVOBS_ONLY" }
+      }
+    }
+  }
+}

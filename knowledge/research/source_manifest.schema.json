@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Devobs Research Knowledge Metadata Registry v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "registry_id",
+    "updated_at",
+    "defaults",
+    "topic_coverage",
+    "sources"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "registry_id": { "const": "devobs-research-knowledge" },
+    "updated_at": { "type": "string", "format": "date" },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "external_ingestion_permission",
+        "source_content_copied",
+        "derived_embeddings_included",
+        "human_approval_required",
+        "project_isolation"
+      ],
+      "properties": {
+        "external_ingestion_permission": { "const": "DENIED" },
+        "source_content_copied": { "const": false },
+        "derived_embeddings_included": { "const": false },
+        "human_approval_required": { "const": true },
+        "project_isolation": { "const": "SINGLE_PROJECT_PER_RECORD" }
+      }
+    },
+    "topic_coverage": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": { "enum": [
+        "Vector Databases and Hybrid RAG",
+        "LLM and RAG Evaluation",
+        "Agentic Design Patterns",
+        "Multimodal AI",
+        "Model Context Protocol",
+        "Video Diffusion Architecture",
+        "Intelligent Video Processing",
+        "MLOps and LLMOps"
+      ] }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_id",
+          "topic",
+          "title",
+          "authors",
+          "publication_year",
+          "source_url",
+          "license_status",
+          "verification_status",
+          "target_project",
+          "proposed_capabilities",
+          "evidence_reference",
+          "implementation_status",
+          "human_approval_required",
+          "external_ingestion_permission"
+        ],
+        "properties": {
+          "source_id": { "type": "string", "pattern": "^rr-[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 80 },
+          "topic": { "enum": [
+            "Vector Databases and Hybrid RAG",
+            "LLM and RAG Evaluation",
+            "Agentic Design Patterns",
+            "Multimodal AI",
+            "Model Context Protocol",
+            "Video Diffusion Architecture",
+            "Intelligent Video Processing",
+            "MLOps and LLMOps"
+          ] },
+          "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+          "authors": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "items": { "type": "string", "minLength": 1, "maxLength": 120 }
+          },
+          "publication_year": {
+            "oneOf": [
+              { "type": "integer", "minimum": 1900, "maximum": 2100 },
+              { "const": "UNKNOWN" }
+            ]
+          },
+          "source_url": { "type": "string", "format": "uri", "minLength": 12, "maxLength": 2048, "pattern": "^https://" },
+          "license_status": { "enum": [ "UNKNOWN", "VERIFIED_OPEN_LICENSE", "RESTRICTED" ] },
+          "verification_status": { "enum": [ "VERIFIED_METADATA_ONLY", "PARTIAL_METADATA", "UNKNOWN" ] },
+          "target_project": { "enum": [ "DEVOBS", "CINEFORGE_AI" ] },
+          "proposed_capabilities": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "items": { "type": "string", "minLength": 1, "maxLength": 256 }
+          },
+          "evidence_reference": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [ "source_url", "metadata_url", "checked_at", "verified_fields", "scope" ],
+            "properties": {
+              "source_url": { "type": "string", "format": "uri", "minLength": 12, "maxLength": 2048, "pattern": "^https://" },
+              "metadata_url": { "type": "string", "format": "uri", "minLength": 12, "maxLength": 2048, "pattern": "^https://" },
+              "checked_at": { "type": "string", "format": "date" },
+              "verified_fields": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 4,
+                "uniqueItems": true,
+                "items": { "enum": [ "title", "authors", "publication_year", "source_url" ] }
+              },
+              "scope": { "const": "METADATA_ONLY_NO_CONTENT_RETAINED" }
+            }
+          },
+          "implementation_status": { "enum": [ "PARTIAL", "PLANNED", "UNVERIFIED" ] },
+          "human_approval_required": { "const": true },
+          "external_ingestion_permission": { "const": "DENIED" }
+        }
+      }
+    }
+  }
+}
