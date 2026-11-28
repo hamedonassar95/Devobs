@@ -3511,6 +3511,17 @@
       "ci_run_id": 45935847760,
       "verification": "VERIFIED 2026-11-27 (GitHub): PR #789 merged exact head e75f88d615b2066d5b560200de1e4afcc4a99b6d as origin/main SHA d1ccb4d681a775404a0ac1e74977d9c2507fd83e at 2026-11-27T04:24:01Z. Exact-head CI 45935847760 and CodeQL 45935843199 SUCCESS. Post-merge main CI 45939715685 SUCCESS and main CodeQL 45939715054 SUCCESS on the exact merge SHA.",
       "limitations": "KI-2 is a manual, local, synthetic-only UTF-8 ingestion prototype using KI-0/KI-1 validation and in-memory lifecycle state. KI-1 v1 caps documents at 65,536-byte and does not support overlap; no durable storage, authentication, production tenant isolation, network, external inference or deployment was added. Production-release and controlled-incident-drill jobs were skipped by policy. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
+    },
+    {
+      "id": "verified-knowledge-retrieval-ki3-pr790",
+      "area": "AI_GOVERNANCE",
+      "title": "feat(knowledge): implement KI-3 lexical retrieval baseline",
+      "pr_number": 790,
+      "pr_head_sha": "8e1d1f4984abc7195e3b73363ee66e0ad031fe25",
+      "merge_sha": "f6c3e948d6ad09a4a1de9d16b7e5b02a59ed6826",
+      "ci_run_id": 46105446364,
+      "verification": "VERIFIED 2026-11-28 (GitHub): PR #790 merged exact head 8e1d1f4984abc7195e3b73363ee66e0ad031fe25 as main SHA f6c3e948d6ad09a4a1de9d16b7e5b02a59ed6826. Exact-head PR checks passed including CI, security, CodeQL, Python 3.12/3.15, postgres-rls, site-contract, terraform and container build. Post-merge main CI 46105446364 SUCCESS and main CodeQL 46105446010 SUCCESS on the exact merge SHA. KI-3 acceptance reconciliation (Option A) verified dataset integrity on main: evaluator dataset_sha256()==EXPECTED_DATASET_SHA256==a7269c6b45f2e146c7bb38cb29a07d8e08f736921d64071957b0e9ee99a1fcc0 (ki3-synthetic-v1), and KI-3 regression tests passed (79 tests, exit 0). PR #791 was closed unmerged; its remediation evidence was reconciled without changing KI-3 fixtures/evaluator logic.",
+      "limitations": "KI-3 is a deterministic, in-memory lexical BM25 baseline over validated synthetic KI-2 records only. It does not establish authenticated tenant isolation, production search quality, durable storage, external inference, or runtime readiness. PR #791 closed unmerged with a push-CI security failure (run 45952925412, Gitleaks reported 2 finding(s); contents suppressed) while PR CI passed; merge SHA on main passed security/CI, but this reconciliation does not claim full-history secret-scan clearance beyond verified CI evidence. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
     }
   ],
   "gates": [

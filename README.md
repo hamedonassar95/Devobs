@@ -30,8 +30,11 @@ adds a deterministic, in-memory BM25 retriever over validated synthetic KI-2
 records. Its frozen evaluation set, dataset SHA-256, actual metrics, and local
 latency/memory measurements are in the
 [evaluation report](docs/knowledge-intelligence/RETRIEVAL_EVALUATION.md).
-The branch is pending review; this does not establish authenticated tenant
-isolation, production search quality, storage, or runtime readiness.
+PR #790 merged to `main`; acceptance reconciliation (Option A) verified dataset
+integrity and recorded evidence in
+[KI3_ACCEPTANCE_RECONCILIATION.md](docs/KI3_ACCEPTANCE_RECONCILIATION.md).
+This does not establish authenticated tenant isolation, production search
+quality, storage, or runtime readiness.
 
 ## Offline Performance Intelligence foundation
 
