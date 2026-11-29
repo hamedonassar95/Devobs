@@ -55,6 +55,12 @@ This exception does not weaken the general secret-handling rule or change the st
 - Cite the source revision and the latest relevant test/CI evidence. A repository configuration file is never proof of a running service, operating subagent, or production readiness.
 - Stop at BLOCKED when authorization, budget, tool access, test evidence, or runtime status is missing; state the exact owner decision required.
 
+## Knowledge evaluation access
+
+- Follow the [evaluation access policy](docs/knowledge/EVALUATION_ACCESS_POLICY.md) for knowledge evaluation work. Check explicit file paths against the reviewed allowlist before content inspection. Prohibit unrestricted recursive content searches, repository-wide indexing and sealed-record inspection.
+- Stop work and notify the owner on accidental exposure. Report only content-free metadata. Do not recover contaminated transcripts or outputs.
+- The existing sealed V2 partition is `EXPOSED_NOT_INDEPENDENT`. Keep Gateway V2 optimization blocked until human review of the [incident remediation](docs/knowledge/EVALUATION_EXPOSURE_INCIDENT.md).
+
 ## Durable progress and duplicate-work prevention
 - Before proposing or coding an improvement, read `docs/MILESTONE_LEDGER.json` and run `python3 scripts/milestone_ledger.py --summary`; compare the requested outcome with previously merged milestones and unresolved gates.
 - Do not treat a ledger claim as live evidence. Check the referenced PR, exact SHAs and CI run before relying on its result. Never relabel a blocked gate COMPLETE based on a document alone.

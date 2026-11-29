@@ -21,8 +21,8 @@ class MilestoneLedgerTests(unittest.TestCase):
         self.data = copy.deepcopy(self.record)
 
     def assert_current_summary(self, summary):
-        self.assertEqual(summary["merged_milestones"], 330)
-        self.assertEqual(summary["latest_pr"], 802)
+        self.assertEqual(summary["merged_milestones"], 331)
+        self.assertEqual(summary["latest_pr"], 803)
 
     def test_current_merged_evidence_and_gates_validate(self):
         result = validate(self.data)
@@ -44,6 +44,7 @@ class MilestoneLedgerTests(unittest.TestCase):
             799: ("c744e85afaa1b54c70b2bbde2f9379df383a0c76", "c4644b44abb3ba36af8293536511174470b4ad9a", 46278289018, "CodeQL 46278286389 SUCCESS"),
             800: ("c1891b0f4eb211256893e461dfffaf4044092125", "ad18d847c2d1893dc35e71cf7a9f463c2aafd4bc", 46285337946, "CodeQL 46285334932 SUCCESS"),
             802: ("9e5f827b4288c4aac4d47626a669ed9eeabe712f", "4c1bd48a1bc302254358e13093238fb10fb70e59", 46308079058, "CodeQL 46308077736 SUCCESS"),
+            803: ("75a0bbe78d8bfa361c4d3dfc9b1afbf1b7743fdc", "5a019511b0971e072266cf5308183ea769a9b023", 46311975308, "CodeQL 46311972791 SUCCESS"),
         }
         for pr, (head, merge, run, evidence) in expected.items():
             with self.subTest(pr=pr):
@@ -63,6 +64,12 @@ class MilestoneLedgerTests(unittest.TestCase):
         self.assertIn("Post-merge main CI 46309285101", pr802["verification"])
         self.assertIn("CodeQL 46309284601 SUCCESS", pr802["verification"])
         self.assertIn("Public holdouts remain procedural, not confidential", pr802["limitations"])
+        pr803 = records[803]
+        self.assertIn("Post-merge main CI 46312892812 and CodeQL 46312892572 SUCCESS", pr803["verification"])
+        self.assertIn("PR #801 is closed and unmerged", pr803["verification"])
+        self.assertIn("EXPOSED_NOT_INDEPENDENT", pr803["limitations"])
+        self.assertIn("Gateway V2 optimization is BLOCKED", pr803["limitations"])
+        self.assertIn("PENDING_HUMAN_REVIEW", pr803["limitations"])
         self.assertNotIn(801, records)
         self.assert_current_summary(result)
         self.assertEqual(

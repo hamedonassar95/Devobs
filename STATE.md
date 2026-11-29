@@ -1,3 +1,9 @@
+## KI evaluation exposure remediation (2026-11-29)
+
+- **VERIFIED (GitHub):** VERIFIED 2026-11-29 (GitHub): PR #803 merged exact head 75a0bbe78d8bfa361c4d3dfc9b1afbf1b7743fdc as main SHA 5a019511b0971e072266cf5308183ea769a9b023. Exact-head CI 46311975308 and CodeQL 46311972791 SUCCESS. Post-merge main CI 46312892812 and CodeQL 46312892572 SUCCESS on the exact merge SHA. PR #801 is closed and unmerged. [PR #803](https://github.com/hamedonassar95/Devobs/pull/803) · [PR #801](https://github.com/hamedonassar95/Devobs/pull/801)
+- **Incident disposition:** The sealed V2 partition is `EXPOSED_NOT_INDEPENDENT`. Historical results retain their original scope. Gateway V2 optimization is **BLOCKED** pending human review of the [incident remediation](docs/knowledge/EVALUATION_EXPOSURE_INCIDENT.md).
+- **Governance:** P01 **BLOCKED / NO-GO**, AI-9 **BLOCKED**, Codex runtime **OPEN**, metric contract inactive and `PENDING_HUMAN_REVIEW`.
+
 ## Verified merged sealed-evaluation CI isolation PR #802 (2026-11-29)
 
 - **VERIFIED (GitHub):** [PR #802](https://github.com/hamedonassar95/Devobs/pull/802) merged exact head `9e5f827b4288c4aac4d47626a669ed9eeabe712f` as main SHA `4c1bd48a1bc302254358e13093238fb10fb70e59`. Exact-head PR CI `46308079058` and CodeQL `46308077736` succeeded. Post-merge main CI `46309285101` and CodeQL `46309284601` succeeded on the exact merge SHA.
