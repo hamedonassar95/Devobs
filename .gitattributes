@@ -3,3 +3,5 @@
 tests/fixtures/knowledge/retrieval-corpus.json text eol=lf
 tests/fixtures/knowledge/retrieval-queries.json text eol=lf
 tests/fixtures/knowledge/retrieval-relevance.json text eol=lf
+knowledge/evaluation/v2/synthetic_corpus.jsonl text eol=lf
+knowledge/evaluation/v2/synthetic_queries.jsonl text eol=lf

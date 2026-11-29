@@ -60,6 +60,12 @@ synthetic, and evaluation success does not authorize production changes.
 fixed-K Precision feasibility, oracle-normalized diagnostics, historical result
 integrity, and proposed acceptance criteria that remain pending human review.
 
+[Independent RAG evaluation dataset V2](docs/knowledge/INDEPENDENT_RAG_EVALUATION_V2.md)
+is a separate, offline synthetic fixture with balanced Arabic/English queries,
+Devobs and explicitly synthetic CineForge-AI scopes, and development/held-out
+partitions. It validates records and label-based metric feasibility only; it
+does not run retrieval or tune against the held-out partition.
+
 ## Offline Performance Intelligence foundation
 
 [Performance Intelligence](docs/PERFORMANCE_INTELLIGENCE.md) documents the

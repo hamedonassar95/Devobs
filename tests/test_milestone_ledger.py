@@ -21,8 +21,8 @@ class MilestoneLedgerTests(unittest.TestCase):
         self.data = copy.deepcopy(self.record)
 
     def assert_current_summary(self, summary):
-        self.assertEqual(summary["merged_milestones"], 325)
-        self.assertEqual(summary["latest_pr"], 797)
+        self.assertEqual(summary["merged_milestones"], 327)
+        self.assertEqual(summary["latest_pr"], 798)
 
     def test_current_merged_evidence_and_gates_validate(self):
         result = validate(self.data)
@@ -35,10 +35,12 @@ class MilestoneLedgerTests(unittest.TestCase):
         records = {entry["pr_number"]: entry for entry in self.data["milestones"]}
         expected = {
             792: ("fe8de369a723ba9af716e1418c34600358e49508", "2bffbadc266e05af48371218621310f784b9d2a0", 46159896438, "CodeQL 46159893282 SUCCESS"),
+            793: ("a613c276cd0b335b38e258f68fc2bb200ae0479c", "8eacf9cda8ef91b37f6ede008838acb8e31e7e84", 46246908702, "CodeQL 46246906989 succeeded"),
             794: ("24107026677a3ab437e3aaff262c4ba16696c9a6", "8b3c2e0197739990eaf6c38f3343da37a1d04940", 46192870612, "CodeQL 46192867237 SUCCESS"),
             795: ("cfc0f6cedf282c6140483a6b10be5006db799dca", "24107026677a3ab437e3aaff262c4ba16696c9a6", 46192527430, "CodeQL run was not listed on the PR #795 head"),
             796: ("8eeee4fa4e1bba57e5080bb8cf2fad640e3c01f6", "d86373afdea243b0b8620ca40b197868fa57371b", 46197056418, "CodeQL 46197053490 SUCCESS"),
             797: ("f51560eb8d454107b50c21dd34a5079d299b2d13", "4d671492aeff52f1bfa3bfae5fe0d6b06ffcfcb7", 46203168011, "CodeQL 46203166170 SUCCESS"),
+            798: ("b509f358bd862a7d303947210f2168d1c3529c1f", "b09c83cc2b170f2ccbdf65670d0b41a6f683998d", 46208440060, "CodeQL 46208437286 succeeded"),
         }
         for pr, (head, merge, run, evidence) in expected.items():
             with self.subTest(pr=pr):
