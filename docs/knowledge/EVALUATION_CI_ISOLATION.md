@@ -144,9 +144,13 @@ The `ai-code-review.yml` and `pr-agent.yml` workflows require
 provided prior configuration evidence that this variable is `false`; it was
 not independently re-read for this task because the repository-variable API
 was unavailable to this integration. No AI review workflow was dispatched by
-this task. If the variable is absent, these workflow conditions deny inference.
-A green CI run or future controlled evaluation would not change the metric
-contract's `PENDING_HUMAN_REVIEW` status or grant production authority.
+this task before the PR existed. Opening the Draft PR automatically triggered
+AI Code Review run `46301081499`; its budget gate completed, while the secret
+check, checkout and Codex review steps were skipped. Optional PR-Agent run
+`46301081507` was skipped. No inference call was run. If the variable is
+absent, these workflow conditions deny inference. A green CI run or future
+controlled evaluation would not change the metric contract's
+`PENDING_HUMAN_REVIEW` status or grant production authority.
 
 The workflow contract follows GitHub's documentation for
 [manual workflow dispatch](https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#workflow_dispatch),
@@ -176,7 +180,9 @@ the routine runner; no JSON parser is used for these frozen bytes.
 | Gitleaks 8.24.3 current-tree scan (`--no-git --redact`) | PASS: zero findings |
 | Bandit, existing CI scope | FAIL: one low-severity B101 `assert` in the preserved, unmodified Knowledge Decision Gateway source at `scripts/evaluate_knowledge_decision_gateway.py:839`; no suppression or gateway edit was made |
 | pip-audit, `requirements-dev.lock` and `requirements-api.lock` | PASS: no known vulnerabilities in either lockfile |
-| Hosted push CI / exact-head PR CI / CodeQL | Pending push and Draft PR |
+| Push CI `46301047872`, exact head `7f1ae7a8b95fda9c3177187e183cdd8d563d76c8` | FAIL: Bandit reports the preserved Gateway B101 and Python 3.12/3.15 test jobs failed. Other matrix jobs passed. Available GitHub log access did not return the Python failure details, so their cause is UNVERIFIED. |
+| PR CI `46301081608`, exact head `7f1ae7a8b95fda9c3177187e183cdd8d563d76c8` | FAIL: same security and Python test failures as push CI; other matrix jobs passed. Python failure cause is UNVERIFIED because logs were unavailable through the authorized read-only integration. |
+| CodeQL check run `141466083573`, exact head `7f1ae7a8b95fda9c3177187e183cdd8d563d76c8` | PASS: no new alerts in code changed by this pull request. |
 
 The full direct discovery run uses the pinned Python environment and checksum-
 pinned Conftest from `/dev/shm/ki-pinned-tools`; its output is recorded in the
