@@ -152,7 +152,8 @@ checksum-pinned repository tools:
 | `python -m compileall -q scripts tests` | PASS |
 | `python scripts/check_action_pins.py` | PASS: 49 workflow/template files |
 | Authored workflow lint | PASS: actionlint 1.7.12 over 39 workflows |
-| Gitleaks 8.24.3 current-tree scan | PASS: `detect --no-git --redact`; 0 findings. This does not scan Git history or hosted PR-range coverage. |
+| Gitleaks 8.24.3 current-tree scan | PASS: `detect --no-git --redact`; 0 findings. |
+| Gitleaks event-range coverage helper | PASS: push-range simulation from base `8eacf9cda8ef91b37f6ede008838acb8e31e7e84` through the final local branch head; 4 commits scanned, 0 findings. This is local evidence, not hosted CI. |
 | Bandit | PASS: no issues in the existing CI scan scope |
 | `pip-audit` on `requirements-dev.lock` and `requirements-api.lock` | PASS: no known vulnerabilities found |
 | YAML parse of the two changed workflows and the new controlled workflow | PASS |
