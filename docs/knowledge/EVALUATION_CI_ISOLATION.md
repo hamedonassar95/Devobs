@@ -1,7 +1,9 @@
 # KI evaluation CI separation
 
-**Status:** local policy implementation; controlled held-out execution remains blocked pending environment verification
-**Base revision:** `b09c83cc2b170f2ccbdf65670d0b41a6f683998d`
+**Status:** saved implementation reconciled locally with `origin/main`. The pinned inventory and focused isolation tests pass; the complete standard run remains blocked by local disk/tool-path constraints. Push/PR delivery is blocked while the repository AI budget variable is unreadable. Controlled held-out execution remains blocked because the configured reviewer can self-approve.
+**Base revision:** `8eacf9cda8ef91b37f6ede008838acb8e31e7e84`
+**Saved implementation commit:** `cb5d51fb464155340c07effaf199b9a243a41459`
+**Local reconciliation merge:** `6ca455c96edbfcd737270cf2a12b3cd204c8315b`
 **Metric contract:** `devobs-rag-metrics-v2.0.0` (`PENDING_HUMAN_REVIEW`)
 **Frozen dataset SHA-256:** `f9c39f9ef43576aae519c39350031652316029b7d7ff7a291c5c6ac53d8e85e9`
 **Historical report SHA-256:** `a66c1cbbf113e3e0671de707995be6dc8fa730201dabb8ebbedff0795c0ff7c6`
@@ -10,11 +12,15 @@
 
 Routine Python CI now invokes `scripts/run_ki_test_suite.py --suite standard`
 through the existing reusable Python job. Test classification is checked
-against a pinned inventory of **197 test files and 2,211 unittest cases**:
-**2,165 standard** and **46 controlled**. Both the sorted test-file list and
+against a pinned inventory of **197 test files and 2,213 unittest cases**:
+**2,167 standard** and **46 controlled**. Both the sorted test-file list and
 test identifiers are SHA-256 pinned. An added, removed, duplicated, malformed,
 or unclassified test causes the runner to fail before executing tests until a
 review updates the inventory and classification together.
+
+Current inventory pins: sorted test-file list
+`304f44a5a35ae24986a69342a6fec0de9781dcdbc61ec79793eae99162ed8410`;
+test identifiers `91f60bc7d1187cdbc8fb29a55d1288e6a5ab6927912eb773ab83cb79f73401c7`.
 
 Routine CI verifies the frozen corpus and query files using their exact bytes
 only. It does not decode their JSONL records, run the frozen retrieval
@@ -63,6 +69,9 @@ test code or decode evaluation records.
 | `.github/workflows/incident-response.yml` | `workflow_run` for `CI` and `Deployment Health Check` on `main`, plus manual dispatch. Feature-branch push/PR runs do not match its `main` branch filter. Its main-branch failure response does not execute the RAG evaluator. |
 | `.github/workflows/ai-provider-circuit-breaker.yml` | `workflow_run` only for the main-branch incident investigator, not for CI or the controlled RAG workflow. |
 | `.github/workflows/ai-code-review.yml`, `.github/workflows/pr-agent.yml` | Pull-request review only. Neither runs the RAG test suite. Existing explicit budget/provenance/credential gates were preserved; no AI call was started by this task. |
+| `.github/workflows/claude-code-assistant.yml` | Comment-triggered only; its existing budget variable gate must be true before the assistant can run. A feature push or opening this PR does not create a comment event. |
+| `pull_request_target` triggers | None found in `.github/workflows/`. |
+| GitHub App installation | **UNVERIFIED:** the read-only repository-installation metadata request returned HTTP 401. The visible automated PR reviewers are workflow jobs; no app review was started. |
 | `.github/workflows/shellcheck.yml` | Push is restricted to `main`; PR checks require changes matching shell/workflow paths in that file. These changes do not match its PR path filters. |
 | AgentDust workflows | Push triggers are restricted to their named test branches and path filters; this feature branch does not match. |
 | Scheduled, repository-dispatch, and manually operated workflows | No trigger is caused by a feature-branch push or PR. No manual workflow was dispatched. |
@@ -93,21 +102,36 @@ The workflow requires all of the following before execution:
    `deployments: read`; actions are SHA-pinned. No deployment, paid API, artifact
    publication, or automatic threshold activation occurs.
 
-**Current environment status: UNVERIFIED / execution BLOCKED.** A read-only
-request to `GET /repos/hamedonassar95/Devobs/environments/rag-heldout-evaluation`
-returned HTTP 404. A read-only request to the main branch protection endpoint
-returned HTTP 403 (`Resource not accessible by integration`). These results do
-not establish whether the settings are absent or merely inaccessible. No
-environment, branch protection, or repository setting was changed. The workflow
-therefore fails before loading the held-out tests unless GitHub later returns
-the required reviewer and branch-policy metadata. The workflow was not run or
-dispatched during this task.
+**Current environment status: VERIFIED METADATA / execution BLOCKED.** On
+2026-11-29, read-only GitHub metadata returned one required reviewer,
+`prevent_self_review: false`, `custom_branch_policies: true`, and
+`protected_branches: false`. The read-only deployment-branch-policy endpoint
+returned exactly one rule, `main` of type `branch`, and no tag rules. The owner
+reports that `main` protection and required checks are enabled, administrator
+bypass is disabled, and the environment contains no secrets. The available
+integration's branch-protection request returned HTTP 403, so the protection
+claims remain **OWNER-REPORTED / NOT INDEPENDENTLY VERIFIED**. The environment
+metadata response does not expose environment secrets; no secret endpoint was
+read, so the no-secrets claim remains owner-reported.
 
-Before any later controlled run, a repository owner must independently verify
-the environment has required reviewers and restricts deployments to protected
-branches, confirm `main` is protected, and then provide the separate explicit
-dispatch confirmation. A green controlled evaluation does not change the
-metric contract's `PENDING_HUMAN_REVIEW` status or grant production authority.
+The existing workflow intentionally requires both self-review prevention and
+a protected-branches policy. The observed environment permits self-review and
+uses a custom `main` allowlist, so the workflow will fail closed before loading
+held-out tests. The sole owner is the configured reviewer and independent
+review is still pending. No environment, branch protection, repository setting,
+or workflow dispatch was changed.
+
+The `ai-code-review.yml` and `pr-agent.yml` workflows require
+`DEVOBS_AI_BUDGET_APPROVED == 'true'` before their inference actions. If absent,
+the first workflow records `approved=false` and conditionally skips both its
+credential check and Codex action; the PR-Agent job condition is false. Thus
+inference is denied when the variable is absent. The repository variable
+endpoint returned HTTP 403, however, so its **current configured value is
+UNKNOWN**. A PR could trigger a billable reviewer if the variable is true and
+the existing credential is configured. Delivery is withheld until an
+authorized read-only check confirms the budget gate is not enabling inference.
+A green controlled evaluation would not change the metric contract's
+`PENDING_HUMAN_REVIEW` status or grant production authority.
 
 The workflow contract follows GitHub's documentation for
 [manual workflow dispatch](https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#workflow_dispatch),
@@ -123,26 +147,26 @@ checksum-pinned repository tools:
 | Check | Result |
 | --- | --- |
 | `python -m unittest tests.test_ki_test_suite_isolation -v` | PASS: 19 tests |
-| `python scripts/run_ki_test_suite.py --suite standard` | PASS: 2,165 tests, 37 existing skips; 46 controlled tests were classified but not executed |
+| `python scripts/run_ki_test_suite.py --suite standard` | BLOCKED: two attempts exited 1 after 2,160 tests / 37 skips; first hit overlay `ENOSPC`, retry using `/dev/shm` hit a missing `conftest 0.71.1` tool and two temp-path fixture errors; 46 controlled tests were not executed |
 | Frozen dataset and historical report integrity | PASS: exact byte hashes above; no JSON decoding by the integrity function |
 | `python -m compileall -q scripts tests` | PASS |
 | `python scripts/check_action_pins.py` | PASS: 49 workflow/template files |
 | Authored workflow lint | PASS: actionlint 1.7.12 over 39 workflows |
+| Gitleaks 8.24.3 current-tree scan | PASS: `detect --no-git --redact`; 0 findings. This does not scan Git history or hosted PR-range coverage. |
 | Bandit | PASS: no issues in the existing CI scan scope |
 | `pip-audit` on `requirements-dev.lock` and `requirements-api.lock` | PASS: no known vulnerabilities found |
 | YAML parse of the two changed workflows and the new controlled workflow | PASS |
 | `git diff --check` | PASS |
 | Hosted CI and CodeQL on this branch | NOT RUN: no push or PR was made |
 
-The repository environment endpoint returned HTTP 404 and the branch
-protection endpoint returned HTTP 403 to the available read-only GitHub
-integration; these responses do not establish the actual protection state. A
-read-only check of the existing non-secret `DEVOBS_AI_BUDGET_APPROVED`
-repository variable also returned HTTP 403. Because the PR workflows include
-an optional, explicitly budget-gated AI reviewer, PR creation is withheld until
-the owner or an authorized operator can verify that this task will not trigger
-billable inference. No secret values were requested or read. The exact local
-branch commit is retained for review; hosted CI and CodeQL remain pending.
+The environment and branch-policy metadata were read-only checks. The
+repository variable and main branch-protection endpoints returned HTTP 403;
+the repository-installation metadata endpoint returned HTTP 401. These access
+limits leave the current AI budget variable, main protection settings, and
+installed GitHub App inventory unverified. No secret values were requested or
+read. PR creation is withheld because the current PR reviewer inference path
+cannot be ruled out. The local branch retains the original implementation
+commit plus a normal merge of current main; hosted CI and CodeQL remain pending.
 
 ## Local verification
 
