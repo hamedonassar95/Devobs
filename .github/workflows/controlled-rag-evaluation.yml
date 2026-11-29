@@ -1,0 +1,100 @@
+name: Controlled RAG held-out evaluation
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_heldout:
+        description: Confirm that the approved frozen held-out evaluation may run after environment reviewer approval
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  deployments: read
+
+concurrency:
+  group: controlled-rag-evaluation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify-environment:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_heldout == true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      deployments: read
+    outputs:
+      reviewer_protection_verified: ${{ steps.environment.outputs.reviewer_protection_verified }}
+    steps:
+      - name: Check out main for environment preflight
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Python 3.12 for environment validation
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Verify protected environment metadata
+        id: environment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          metadata="$RUNNER_TEMP/ki-heldout-environment.json"
+          gh api "repos/$GH_REPOSITORY/environments/rag-heldout-evaluation" \
+            --jq '{name, protection_rules: [.protection_rules[]? | select(.type == "required_reviewers") | {type, reviewer_count: (.reviewers | length), prevent_self_review}], deployment_branch_policy}' \
+            > "$metadata"
+          python3 scripts/run_ki_test_suite.py --verify-environment-json "$metadata"
+          echo "reviewer_protection_verified=true" >> "$GITHUB_OUTPUT"
+
+  evaluate-heldout:
+    needs: verify-environment
+    if: ${{ needs.verify-environment.result == 'success' && needs.verify-environment.outputs.reviewer_protection_verified == 'true' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_heldout == true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment:
+      name: rag-heldout-evaluation
+    permissions:
+      contents: read
+      deployments: read
+    steps:
+      - name: Check out approved main revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Reverify environment after reviewer approval
+        id: environment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          metadata="$RUNNER_TEMP/ki-heldout-environment-approved.json"
+          gh api "repos/$GH_REPOSITORY/environments/rag-heldout-evaluation" \
+            --jq '{name, protection_rules: [.protection_rules[]? | select(.type == "required_reviewers") | {type, reviewer_count: (.reviewers | length), prevent_self_review}], deployment_branch_policy}' \
+            > "$metadata"
+          python3 scripts/run_ki_test_suite.py --verify-environment-json "$metadata"
+          echo "reviewer_protection_verified=true" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Python 3.12
+        if: steps.environment.outputs.reviewer_protection_verified == 'true'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Run owner-approved frozen held-out suite
+        if: steps.environment.outputs.reviewer_protection_verified == 'true'
+        env:
+          KI_HELDOUT_APPROVAL_CONFIRMED: ${{ inputs.confirm_heldout }}
+          KI_HELDOUT_ENV_REVIEWER_VERIFIED: "true"
+        run: python3 scripts/run_ki_test_suite.py --suite heldout --confirm-heldout-evaluation

@@ -80,6 +80,12 @@ production-disabled and pending human review; three proposed diagnostic
 targets were not met. No answer generation or production integration is
 enabled.
 
+[KI evaluation CI separation](docs/knowledge/EVALUATION_CI_ISOLATION.md)
+keeps routine Python CI away from decoding or evaluating the frozen held-out
+records. The controlled held-out workflow is manual, main-only, and fails closed
+until reviewer protection for its GitHub environment is verified. Frozen
+dataset and historical report checks in routine CI are byte-only.
+
 ## Offline Performance Intelligence foundation
 
 [Performance Intelligence](docs/PERFORMANCE_INTELLIGENCE.md) documents the

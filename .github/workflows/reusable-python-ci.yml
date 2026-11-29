@@ -29,7 +29,7 @@ on:
         type: string
         default: "[]"
       test_runner:
-        description: unittest, pytest, or none
+        description: unittest, ki-unittest, pytest, or none
         required: false
         type: string
         default: unittest
@@ -77,8 +77,8 @@ jobs:
           import os
           from pathlib import Path
 
-          if os.environ["TEST_RUNNER"] not in {"unittest", "pytest", "none"}:
-              raise SystemExit("test_runner must be unittest, pytest, or none.")
+          if os.environ["TEST_RUNNER"] not in {"unittest", "ki-unittest", "pytest", "none"}:
+              raise SystemExit("test_runner must be unittest, ki-unittest, pytest, or none.")
 
           compile_paths = json.loads(os.environ["COMPILE_PATHS_JSON"])
           if not isinstance(compile_paths, list) or not all(
@@ -167,6 +167,10 @@ jobs:
                   raise SystemExit("Unittest discovery found no tests.")
               print(f"Discovered {count} unittest cases.")
               command = [sys.executable, "-m", "unittest", "discover", "-s", str(path), "-v"]
+          elif runner == "ki-unittest":
+              if path.name != "tests" or path.parent != Path.cwd():
+                  raise SystemExit("ki-unittest requires the repository-root tests directory.")
+              command = [sys.executable, "scripts/run_ki_test_suite.py", "--suite", "standard"]
           elif runner == "pytest":
               command = [sys.executable, "-m", "pytest", "-q", str(path)]
           else:

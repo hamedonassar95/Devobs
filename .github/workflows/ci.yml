@@ -78,7 +78,7 @@ jobs:
       requirements_file: requirements-api.lock
       require_hashes: true
       compile_paths_json: '["scripts", "tests", "tools", "devobs"]'
-      test_runner: unittest
+      test_runner: ki-unittest
       test_path: tests
       source_ref: ${{ inputs.source_ref || github.sha }}
 
