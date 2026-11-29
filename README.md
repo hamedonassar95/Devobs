@@ -53,6 +53,10 @@ records every query outcome, and fails closed on invalid evidence or isolation
 violations. Its measured quality status is `BELOW_TARGET`; all results remain
 synthetic, and evaluation success does not authorize production changes.
 
+[Versioned RAG metric contract](docs/knowledge/RAG_METRIC_CONTRACT.md) defines
+fixed-K Precision feasibility, oracle-normalized diagnostics, historical result
+integrity, and proposed acceptance criteria that remain pending human review.
+
 ## Offline Performance Intelligence foundation
 
 [Performance Intelligence](docs/PERFORMANCE_INTELLIGENCE.md) documents the

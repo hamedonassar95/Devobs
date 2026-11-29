@@ -3566,6 +3566,17 @@
       "ci_run_id": 46197056418,
       "verification": "VERIFIED 2026-11-28 (GitHub): PR #796 merged exact head 8eeee4fa4e1bba57e5080bb8cf2fad640e3c01f6 as current main d86373afdea243b0b8620ca40b197868fa57371b. Exact-head PR CI 46197056418 and CodeQL 46197053490 SUCCESS. Current main CI 46198124395 and CodeQL 46198123974 SUCCESS on the exact merge SHA. Production-release and controlled-incident-drill jobs were skipped by their policy conditions.",
       "limitations": "The dataset contains 128 independently authored synthetic queries and 192 synthetic chunks; its approved SHA-256 is f9c39f9ef43576aae519c39350031652316029b7d7ff7a291c5c6ac53d8e85e9. It defines no measured retrieval results. Project labels are fixtures, CineForge-AI examples are synthetic, external ingestion is DENIED, and no retrieval engine, generation model, production integration, or deployment was enabled. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
+    },
+    {
+      "id": "verified-rag-evaluation-engine-pr797",
+      "area": "QUALITY",
+      "title": "feat(knowledge): add offline RAG evaluation engine",
+      "pr_number": 797,
+      "pr_head_sha": "f51560eb8d454107b50c21dd34a5079d299b2d13",
+      "merge_sha": "4d671492aeff52f1bfa3bfae5fe0d6b06ffcfcb7",
+      "ci_run_id": 46203168011,
+      "verification": "VERIFIED 2026-11-28 (GitHub): PR #797 merged exact head f51560eb8d454107b50c21dd34a5079d299b2d13 as main SHA 4d671492aeff52f1bfa3bfae5fe0d6b06ffcfcb7. Exact-head CI 46203168011 and CodeQL 46203166170 SUCCESS. Post-merge main CI 46203959319 and CodeQL 46203959198 SUCCESS on the exact merge SHA. Production-release and controlled-incident-drill jobs were skipped by policy conditions.",
+      "limitations": "The offline deterministic evaluator measured the approved synthetic dataset and preserved 28 failed query records. Overall historical acceptance remains BELOW_TARGET: Recall@5 0.930556, raw Precision@5 0.145652, MRR 0.882176, nDCG@5 0.891037. The raw precision target 0.80 exceeds the frozen dataset's maximum 0.156522; labels and dataset were not changed. No generation metrics were measured, and declared project scopes do not prove runtime authorization or production retrieval quality. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
     }
   ],
   "gates": [
