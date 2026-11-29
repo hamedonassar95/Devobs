@@ -36,7 +36,7 @@ class IndependentRagV2BenchmarkTests(unittest.TestCase):
         invalid["corpus"][0]["text"] = "changed after validation"
         with self.assertRaises(benchmark.BenchmarkError) as raised:
             benchmark.evaluate_bundle(invalid)
-        self.assertEqual(raised.exception.code, "dataset_parsed_evidence_mismatch")
+        self.assertEqual(raised.exception.code, "development_evidence_fingerprint_mismatch")
 
     def test_unverified_source_commit_is_rejected(self):
         with self.assertRaises(benchmark.BenchmarkError) as raised:
@@ -120,16 +120,24 @@ class IndependentRagV2BenchmarkTests(unittest.TestCase):
         self.assertEqual(len(finding["affected_query_ids"]), 20)
         self.assertEqual(len(finding["clarification_queries_with_candidates"]), 8)
 
-    def test_no_sealed_identifiers_appear_in_report(self):
-        sealed_ids = {
-            row.get("query_id", row.get("chunk_id"))
-            for row in self.bundle["queries"] + self.bundle["corpus"]
-            if row["split"] == "sealed_evaluation"
-        }
+    def test_loaded_bundle_and_report_contain_development_partition_only(self):
+        self.assertEqual({row["split"] for row in self.bundle["queries"]}, {"development"})
+        self.assertEqual({row["split"] for row in self.bundle["corpus"]}, {"development"})
         report_ids = {row["query_id"] for row in self.report["per_query_results"]}
         report_ids.update(item for row in self.report["per_query_results"]
                           for item in row["retrieved_chunk_ids"])
-        self.assertTrue(report_ids.isdisjoint(sealed_ids))
+        self.assertNotIn("sealed_evaluation", benchmark.serialize_report(self.report).decode("utf-8"))
+        self.assertTrue(report_ids)
+
+    def test_mixed_partition_bundle_fails_closed(self):
+        invalid = copy.deepcopy(self.bundle)
+        invalid["queries"][0]["split"] = "sealed_evaluation"
+        invalid["development_evidence_sha256"] = benchmark.development_evidence_fingerprint(
+            invalid["corpus"], invalid["queries"],
+        )
+        with self.assertRaises(benchmark.BenchmarkError) as raised:
+            benchmark.evaluate_bundle(invalid)
+        self.assertEqual(raised.exception.code, "mixed_partition_input_denied")
 
     def test_v1_fingerprints_are_preserved(self):
         self.assertEqual(dataset.verify_historical_fingerprints(), {

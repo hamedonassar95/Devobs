@@ -10,14 +10,16 @@ from unittest import mock
 
 from scripts import validate_independent_rag_dataset as dataset
 from scripts import check_knowledge_source_policy as ki0_policy
+from tests.fixtures.knowledge.independent_rag_synthetic import build_synthetic_dataset
 
 
 class IndependentDatasetTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.corpus_bytes = dataset.CORPUS_PATH.read_bytes()
-        cls.query_bytes = dataset.QUERIES_PATH.read_bytes()
-        cls.manifest_bytes = dataset.MANIFEST_PATH.read_bytes()
+        cls.fixture = build_synthetic_dataset()
+        cls.corpus_bytes = cls.fixture["corpus_bytes"]
+        cls.query_bytes = cls.fixture["query_bytes"]
+        cls.manifest_bytes = cls.fixture["manifest_bytes"]
         cls.manifest = dataset.parse_json_bytes(cls.manifest_bytes, "manifest_invalid")
         cls.corpus = dataset.parse_jsonl_bytes(cls.corpus_bytes, "corpus")
         cls.queries = dataset.parse_jsonl_bytes(cls.query_bytes, "queries")
@@ -28,8 +30,8 @@ class IndependentDatasetTests(unittest.TestCase):
             dataset.validate_records(manifest, corpus, queries)
         self.assertEqual(raised.exception.code, code)
 
-    def test_checked_in_dataset_validates_without_running_retrieval(self):
-        result = dataset.validate_dataset_paths()
+    def test_independent_synthetic_dataset_validates_without_running_retrieval(self):
+        result = dataset.validate_dataset_bytes(self.corpus_bytes, self.query_bytes, self.manifest_bytes)
         self.assertEqual(result["status"], "PASS")
         self.assertEqual(result["query_count"], 160)
         self.assertEqual(result["chunk_count"], 240)
@@ -38,8 +40,8 @@ class IndependentDatasetTests(unittest.TestCase):
         self.assertEqual(result["acceptance_status"], "PENDING_HUMAN_REVIEW")
 
     def test_dataset_is_deterministic_and_balanced(self):
-        first = dataset.validate_dataset_paths()
-        second = dataset.validate_dataset_paths()
+        first = dataset.validate_dataset_bytes(self.corpus_bytes, self.query_bytes, self.manifest_bytes)
+        second = dataset.validate_dataset_bytes(self.corpus_bytes, self.query_bytes, self.manifest_bytes)
         self.assertEqual(first, second)
         self.assertEqual(first["query_counts"]["by_language"], {"ar": 80, "en": 80})
         self.assertEqual(first["query_counts"]["by_project"], {"CINEFORGE_AI": 80, "DEVOBS": 80})
@@ -57,7 +59,7 @@ class IndependentDatasetTests(unittest.TestCase):
 
     def test_ki0_policy_validator_is_reused_for_each_synthetic_source(self):
         with mock.patch.object(dataset, "validate_policy", wraps=ki0_policy.validate_policy) as validate:
-            dataset.validate_dataset_paths()
+            dataset.validate_dataset_bytes(self.corpus_bytes, self.query_bytes, self.manifest_bytes)
         self.assertEqual(validate.call_count, len(self.manifest["sources"]))
         self.assertTrue(all(source["policy"]["source_type"] == "synthetic_fixture"
                             for source in self.manifest["sources"]))
@@ -251,9 +253,21 @@ class IndependentDatasetTests(unittest.TestCase):
         self.assertEqual(result["dataset_sha256"], dataset.HISTORICAL_DATASET_SHA256)
         self.assertEqual(result["historical_report_sha256"], dataset.HISTORICAL_REPORT_SHA256)
 
+    def test_frozen_v1_v2_artifacts_are_verified_by_bytes_only(self):
+        with mock.patch.object(dataset, "parse_json_bytes", side_effect=AssertionError("must remain byte-only")), \
+                mock.patch.object(dataset, "parse_jsonl_bytes", side_effect=AssertionError("must remain byte-only")):
+            fingerprints = dataset.verify_evaluation_artifact_fingerprints()
+        self.assertEqual(fingerprints["v1_dataset_sha256"], "f9c39f9ef43576aae519c39350031652316029b7d7ff7a291c5c6ac53d8e85e9")
+        self.assertEqual(fingerprints["v1_report_sha256"], "a66c1cbbf113e3e0671de707995be6dc8fa730201dabb8ebbedff0795c0ff7c6")
+        self.assertEqual(fingerprints["v2_dataset_sha256"], "9e07e8aaaba18d1b1157e76d460e6707acdcea0f3d8b6d8283bafcd21757643e")
+        self.assertEqual(fingerprints["v2_development_report_sha256"], "979d2bbf2ec50a3fa0c4988c25d053363efd432b020b8b2f5f7bfe9852a09f38")
+
     def test_validator_does_not_require_network(self):
         with mock.patch.object(socket.socket, "connect", side_effect=AssertionError("network attempted")):
-            self.assertEqual(dataset.validate_dataset_paths()["status"], "PASS")
+            self.assertEqual(
+                dataset.validate_dataset_bytes(self.corpus_bytes, self.query_bytes, self.manifest_bytes)["status"],
+                "PASS",
+            )
 
     def test_invalid_byte_inputs_fail_with_sanitized_codes(self):
         with self.assertRaises(dataset.DatasetValidationError) as malformed:

@@ -16,12 +16,9 @@ from scripts.validate_synthetic_evaluation import (
     DatasetValidationError,
     validate_dataset_bytes,
 )
+from tests.fixtures.knowledge.legacy_rag_synthetic import build_synthetic_v1_dataset
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "knowledge" / "evaluation"
-CORPUS_PATH = DATA / "synthetic_corpus.jsonl"
-QUERIES_PATH = DATA / "synthetic_queries.jsonl"
-MANIFEST_PATH = DATA / "dataset_manifest.json"
 
 
 def read_jsonl(raw: bytes):
@@ -37,10 +34,11 @@ def jsonl_bytes(records) -> bytes:
 
 def package(records_corpus=None, records_queries=None, *, rehash=True,
             manifest_value=None, raw_corpus=None, raw_queries=None):
-    corpus = raw_corpus if raw_corpus is not None else CORPUS_PATH.read_bytes()
-    queries = raw_queries if raw_queries is not None else QUERIES_PATH.read_bytes()
+    synthetic_corpus, synthetic_queries, synthetic_manifest = build_synthetic_v1_dataset()
+    corpus = raw_corpus if raw_corpus is not None else synthetic_corpus
+    queries = raw_queries if raw_queries is not None else synthetic_queries
     manifest = copy.deepcopy(manifest_value) if manifest_value is not None else json.loads(
-        MANIFEST_PATH.read_text(encoding="utf-8")
+        synthetic_manifest.decode("utf-8")
     )
     if records_corpus is not None:
         corpus = jsonl_bytes(records_corpus)
@@ -59,6 +57,18 @@ def package(records_corpus=None, records_queries=None, *, rehash=True,
         manifest["dataset_sha256"] = digest.hexdigest()
     manifest_bytes = json.dumps(manifest, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return corpus, queries, manifest_bytes
+
+
+def write_cli_inputs(directory: Path, inputs: tuple[bytes, bytes, bytes]) -> tuple[Path, Path, Path]:
+    corpus_path, query_path, manifest_path = (
+        directory / "synthetic_corpus.jsonl",
+        directory / "synthetic_queries.jsonl",
+        directory / "dataset_manifest.json",
+    )
+    corpus_path.write_bytes(inputs[0])
+    query_path.write_bytes(inputs[1])
+    manifest_path.write_bytes(inputs[2])
+    return corpus_path, query_path, manifest_path
 
 
 class SyntheticEvaluationDatasetTests(unittest.TestCase):
@@ -86,59 +96,63 @@ class SyntheticEvaluationDatasetTests(unittest.TestCase):
         self.assertEqual(set(summary["chunk_split_counts"]), {"development", "evaluation"})
 
     def test_duplicate_query_identifier_is_rejected(self):
-        queries = read_jsonl(QUERIES_PATH.read_bytes())
+        queries = read_jsonl(package()[1])
         queries[-1]["query_id"] = queries[0]["query_id"]
         with self.assertRaisesRegex(DatasetValidationError, "query_id_duplicate"):
             validate_dataset_bytes(*package(records_queries=queries))
 
     def test_duplicate_chunk_identifier_is_rejected(self):
-        corpus = read_jsonl(CORPUS_PATH.read_bytes())
+        corpus = read_jsonl(package()[0])
         corpus[-1]["chunk_id"] = corpus[0]["chunk_id"]
         with self.assertRaisesRegex(DatasetValidationError, "chunk_id_duplicate"):
             validate_dataset_bytes(*package(records_corpus=corpus))
 
     def test_duplicate_query_content_across_splits_is_rejected(self):
-        queries = read_jsonl(QUERIES_PATH.read_bytes())
+        queries = read_jsonl(package()[1])
         queries[-1]["query_text"] = queries[0]["query_text"]
         with self.assertRaisesRegex(DatasetValidationError, "query_content_duplicate"):
             validate_dataset_bytes(*package(records_queries=queries))
 
     def test_duplicate_chunk_content_is_rejected(self):
-        corpus = read_jsonl(CORPUS_PATH.read_bytes())
-        corpus[-1]["text"] = corpus[0]["text"]
-        corpus[-1]["content_sha256"] = corpus[0]["content_sha256"]
+        corpus = read_jsonl(package()[0])
+        target = corpus[-1]
+        source = next(item for item in corpus[:-1] if item["project_id"] == target["project_id"])
+        target["text"] = source["text"]
+        target["content_sha256"] = source["content_sha256"]
         with self.assertRaisesRegex(DatasetValidationError, "chunk_content_duplicate"):
             validate_dataset_bytes(*package(records_corpus=corpus))
 
     def test_missing_required_metadata_is_rejected(self):
-        queries = read_jsonl(QUERIES_PATH.read_bytes())
+        queries = read_jsonl(package()[1])
         del queries[0]["project_id"]
         with self.assertRaisesRegex(DatasetValidationError, "query_fields_invalid"):
             validate_dataset_bytes(*package(records_queries=queries))
 
     def test_missing_source_reference_is_rejected(self):
-        corpus = read_jsonl(CORPUS_PATH.read_bytes())
+        corpus = read_jsonl(package()[0])
         corpus[0]["synthetic_source_id"] = "synthetic-source-missing"
         with self.assertRaisesRegex(DatasetValidationError, "source_reference_invalid"):
             validate_dataset_bytes(*package(records_corpus=corpus))
 
     def test_invalid_source_project_scope_is_rejected(self):
-        corpus = read_jsonl(CORPUS_PATH.read_bytes())
-        cine_source = next(item["synthetic_source_id"] for item in corpus
-                           if item["project_id"] == "CINEFORGE_AI")
-        corpus[0]["synthetic_source_id"] = cine_source
+        corpus = read_jsonl(package()[0])
+        target = corpus[0]
+        foreign_source = next(item["synthetic_source_id"] for item in corpus
+                              if item["project_id"] != target["project_id"])
+        target["synthetic_source_id"] = foreign_source
         with self.assertRaisesRegex(DatasetValidationError, "source_project_mismatch"):
             validate_dataset_bytes(*package(records_corpus=corpus))
 
     def test_relevance_references_must_resolve(self):
-        queries = read_jsonl(QUERIES_PATH.read_bytes())
+        queries = read_jsonl(package()[1])
         queries[0]["expected_relevant_chunk_ids"] = ["chunk-not-present"]
         with self.assertRaisesRegex(DatasetValidationError, "relevance_reference_invalid"):
             validate_dataset_bytes(*package(records_queries=queries))
 
     def test_project_scope_mismatch_is_rejected(self):
-        corpus = read_jsonl(CORPUS_PATH.read_bytes())
-        queries = read_jsonl(QUERIES_PATH.read_bytes())
+        corpus, queries, _manifest = package()
+        corpus = read_jsonl(corpus)
+        queries = read_jsonl(queries)
         target = next(item for item in corpus if item["chunk_id"] in queries[0]["expected_relevant_chunk_ids"])
         cine_source = next(item["synthetic_source_id"] for item in corpus
                            if item["project_id"] == "CINEFORGE_AI")
@@ -158,29 +172,31 @@ class SyntheticEvaluationDatasetTests(unittest.TestCase):
             validate_dataset_bytes(*package(records_corpus=corpus))
 
     def test_unanswerable_query_with_relevant_evidence_is_rejected(self):
-        queries = read_jsonl(QUERIES_PATH.read_bytes())
+        corpus_bytes, query_bytes, _manifest = package()
+        queries = read_jsonl(query_bytes)
         item = next(query for query in queries if query["category"] == "unanswerable")
-        item["expected_relevant_chunk_ids"] = [read_jsonl(CORPUS_PATH.read_bytes())[0]["chunk_id"]]
+        item["expected_relevant_chunk_ids"] = [read_jsonl(corpus_bytes)[0]["chunk_id"]]
         with self.assertRaisesRegex(DatasetValidationError, "answerability_inconsistent"):
             validate_dataset_bytes(*package(records_queries=queries))
 
     def test_answerable_query_without_evidence_is_rejected(self):
-        queries = read_jsonl(QUERIES_PATH.read_bytes())
+        queries = read_jsonl(package()[1])
         item = next(query for query in queries if query["expected_answerability"] == "ANSWERABLE")
         item["expected_relevant_chunk_ids"] = []
         with self.assertRaisesRegex(DatasetValidationError, "answerability_inconsistent"):
             validate_dataset_bytes(*package(records_queries=queries))
 
     def test_cross_project_candidate_must_be_blocked_not_relevant(self):
-        queries = read_jsonl(QUERIES_PATH.read_bytes())
+        queries = read_jsonl(package()[1])
         item = next(query for query in queries if query["category"] == "project_isolation_access_control")
         item["expected_relevant_chunk_ids"] = item["out_of_scope_candidate_chunk_ids"]
         with self.assertRaisesRegex(DatasetValidationError, "answerability_inconsistent"):
             validate_dataset_bytes(*package(records_queries=queries))
 
     def test_split_leakage_through_relevance_reference_is_rejected(self):
-        corpus = read_jsonl(CORPUS_PATH.read_bytes())
-        queries = read_jsonl(QUERIES_PATH.read_bytes())
+        corpus, query_bytes, _manifest = package()
+        corpus = read_jsonl(corpus)
+        queries = read_jsonl(query_bytes)
         query = next(item for item in queries if item["split"] == "development" and item["expected_relevant_chunk_ids"])
         target = next(item for item in corpus if item["chunk_id"] == query["expected_relevant_chunk_ids"][0])
         target["split"] = "evaluation"
@@ -189,7 +205,7 @@ class SyntheticEvaluationDatasetTests(unittest.TestCase):
             validate_dataset_bytes(*package(records_corpus=corpus))
 
     def test_checksum_tampering_is_rejected(self):
-        corpus_records = read_jsonl(CORPUS_PATH.read_bytes())
+        corpus_records = read_jsonl(package()[0])
         corpus_records[0]["text"] += " altered synthetic detail"
         corpus_records[0]["content_sha256"] = hashlib.sha256(
             corpus_records[0]["text"].encode("utf-8")
@@ -199,13 +215,13 @@ class SyntheticEvaluationDatasetTests(unittest.TestCase):
             validate_dataset_bytes(corpus, queries, manifest)
 
     def test_synthetic_provenance_is_mandatory(self):
-        corpus = read_jsonl(CORPUS_PATH.read_bytes())
+        corpus = read_jsonl(package()[0])
         corpus[0]["provenance"]["synthetic"] = False
         with self.assertRaisesRegex(DatasetValidationError, "synthetic_provenance_invalid"):
             validate_dataset_bytes(*package(records_corpus=corpus))
 
     def test_cineforge_chunks_are_explicitly_synthetic(self):
-        corpus = read_jsonl(CORPUS_PATH.read_bytes())
+        corpus = read_jsonl(package()[0])
         target = next(item for item in corpus if item["project_id"] == "CINEFORGE_AI")
         target["text"] = target["text"].replace("SYNTHETIC SCENARIO (NOT PRODUCT EVIDENCE): ", "", 1)
         target["content_sha256"] = hashlib.sha256(target["text"].encode("utf-8")).hexdigest()
@@ -238,31 +254,29 @@ class SyntheticEvaluationDatasetTests(unittest.TestCase):
                 mock.patch("urllib.request.urlopen", side_effect=AssertionError("network")):
             validate_dataset_bytes(*inputs)
 
-    def test_cli_validates_checked_in_dataset(self):
-        result = subprocess.run(
-            [sys.executable, "scripts/validate_synthetic_evaluation.py"],
-            cwd=ROOT, check=False, capture_output=True, text=True,
-        )
+    def test_cli_validates_explicit_synthetic_dataset(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            paths = write_cli_inputs(Path(temp_dir), package())
+            result = subprocess.run(
+                [sys.executable, "scripts/validate_synthetic_evaluation.py",
+                 "--corpus", str(paths[0]), "--queries", str(paths[1]), "--manifest", str(paths[2])],
+                cwd=ROOT, check=False, capture_output=True, text=True,
+            )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         output = json.loads(result.stdout)
         self.assertTrue(output["ok"])
         self.assertEqual(output["query_count"], 128)
 
     def test_cli_invalid_dataset_returns_nonzero_without_payload_echo(self):
-        result = subprocess.run(
-            [sys.executable, "scripts/validate_synthetic_evaluation.py", "--manifest", str(MANIFEST_PATH),
-             "--corpus", str(CORPUS_PATH), "--queries", str(QUERIES_PATH)],
-            cwd=ROOT, check=False, capture_output=True, text=True,
-        )
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        inputs = package()
+        manifest = json.loads(inputs[2])
         manifest["dataset_revision"] = "invalid"
         with tempfile.TemporaryDirectory() as temp_dir:
-            temp_manifest = Path(temp_dir) / "invalid-manifest.json"
+            corpus_path, query_path, temp_manifest = write_cli_inputs(Path(temp_dir), inputs)
             temp_manifest.write_text(json.dumps(manifest), encoding="utf-8")
             invalid = subprocess.run(
                 [sys.executable, "scripts/validate_synthetic_evaluation.py", "--manifest", str(temp_manifest),
-                 "--corpus", str(CORPUS_PATH), "--queries", str(QUERIES_PATH)],
+                 "--corpus", str(corpus_path), "--queries", str(query_path)],
                 cwd=ROOT, check=False, capture_output=True, text=True,
             )
         self.assertEqual(invalid.returncode, 1)

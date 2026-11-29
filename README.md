@@ -73,6 +73,12 @@ diagnostic results expose a missing abstention capability; the V2 dataset and
 metric contract remain pending human review, and no runtime or production
 readiness is implied.
 
+[Knowledge evaluation CI isolation](docs/knowledge/EVALUATION_CI_ISOLATION.md)
+keeps full test discovery enabled while replacing frozen-data unit tests with
+synthetic fixtures. Routine V2 evaluation decodes only development records;
+frozen full-dataset evaluation remains disabled until a separately reviewed
+approval process exists. The public holdout is procedural, not confidential.
+
 ## Offline Performance Intelligence foundation
 
 [Performance Intelligence](docs/PERFORMANCE_INTELLIGENCE.md) documents the

@@ -20,6 +20,8 @@ from scripts.evaluate_synthetic_rag import (
     RAGEvaluationError,
     assess_metric_target,
     compute_precision_contract_metrics,
+    evaluate_dataset_bytes,
+    render_report,
 )
 from scripts.validate_rag_metric_contract import (
     EXPECTED_DATASET_SHA256,
@@ -28,9 +30,9 @@ from scripts.validate_rag_metric_contract import (
     build_contract_review_report,
     load_contract,
     validate_metric_contract,
-    verify_historical_report,
 )
 from scripts import validate_rag_metric_contract as metric_contract_cli
+from tests.fixtures.knowledge.legacy_rag_synthetic import build_synthetic_v1_dataset
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -244,35 +246,53 @@ class VersionedContractTests(unittest.TestCase):
     def test_historical_report_is_unchanged_and_still_below_target(self):
         original = BASELINE_PATH.read_bytes()
         digest = hashlib.sha256(original).hexdigest()
-        evidence = verify_historical_report(self.contract, original)
         self.assertEqual(digest, "a66c1cbbf113e3e0671de707995be6dc8fa730201dabb8ebbedff0795c0ff7c6")
-        self.assertEqual(evidence["acceptance_status"], "BELOW_TARGET")
-        self.assertEqual(evidence["failed_query_count"], 28)
+        self.assertEqual(self.contract["historical_contract_reference"]["recorded_acceptance_status"], "BELOW_TARGET")
         self.assertEqual(BASELINE_PATH.read_bytes(), original)
 
     def test_historical_reproduction_normalizes_only_runtime_python_version(self):
-        raw = BASELINE_PATH.read_bytes()
-        evaluation = json.loads(raw)
+        evaluation = {"runtime": {"python_version": "3.12.0"}, "synthetic_fixture": True}
+        raw = render_report(evaluation).encode("utf-8")
         self.assertTrue(_matches_historical_report_except_runtime_python_version(evaluation, raw))
         evaluation["runtime"]["python_version"] = "3.15.2"
         self.assertTrue(_matches_historical_report_except_runtime_python_version(evaluation, raw))
-        evaluation["overall_metrics"]["precision_at_5"] = 0.0
+        evaluation["synthetic_fixture"] = False
         self.assertFalse(_matches_historical_report_except_runtime_python_version(evaluation, raw))
 
     def test_review_report_does_not_activate_proposed_criteria(self):
-        queries = [json.loads(line) for line in (ROOT / "knowledge/evaluation/synthetic_queries.jsonl").read_text().splitlines()]
-        corpus = [json.loads(line) for line in (ROOT / "knowledge/evaluation/synthetic_corpus.jsonl").read_text().splitlines()]
-        evaluation = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
-        report = build_contract_review_report(
-            self.contract, EXPECTED_DATASET_SHA256, queries, corpus, evaluation, BASELINE_PATH.read_bytes()
-        )
+        corpus_bytes, query_bytes, manifest_bytes = build_synthetic_v1_dataset()
+        manifest = json.loads(manifest_bytes)
+        dataset_sha256 = manifest["dataset_sha256"]
+        queries = [json.loads(line) for line in query_bytes.splitlines()]
+        corpus = [json.loads(line) for line in corpus_bytes.splitlines()]
+        with mock.patch("scripts.evaluate_synthetic_rag.APPROVED_DATASET_SHA256", dataset_sha256):
+            evaluation = evaluate_dataset_bytes(corpus_bytes, query_bytes, manifest_bytes)
+        evaluation["acceptance_status"] = "BELOW_TARGET"
+        contract = copy.deepcopy(self.contract)
+        contract["dataset"]["sha256"] = dataset_sha256
+        synthetic_history = b"synthetic historical-report fixture; no frozen report parsed"
+        synthetic_historical_evidence = {
+            "report_sha256": hashlib.sha256(synthetic_history).hexdigest(),
+            "acceptance_status": "BELOW_TARGET",
+            "failed_quality_gates": ["precision_at_5"],
+            "failed_query_count": 1,
+            "recorded_precision_at_5_target": 0.8,
+            "recorded_precision_at_5_outcome": "BELOW_TARGET",
+            "recorded_precision_at_5_maximum_attainable": 0.2,
+        }
+        with mock.patch.object(metric_contract_cli, "EXPECTED_DATASET_SHA256", dataset_sha256), \
+                mock.patch.object(metric_contract_cli, "verify_historical_report", return_value=synthetic_historical_evidence), \
+                mock.patch.object(metric_contract_cli, "_matches_historical_report_except_runtime_python_version", return_value=True):
+            report = build_contract_review_report(
+                contract, dataset_sha256, queries, corpus, evaluation, synthetic_history,
+            )
         encoded = json.dumps(report, sort_keys=True, separators=(",", ":"))
         self.assertEqual(report["contract_status"], "PENDING_HUMAN_REVIEW")
         self.assertEqual(report["historical_evidence"]["acceptance_status"], "BELOW_TARGET")
         self.assertEqual(report["historical_target_feasibility"]["status"], "INVALID_TARGET")
-        self.assertAlmostEqual(report["precision_normalization"]["measured_macro_precision_at_5"], 0.145652173913)
-        self.assertAlmostEqual(report["precision_normalization"]["oracle_macro_precision_at_5"], 0.15652173913)
-        self.assertAlmostEqual(report["precision_normalization"]["normalized_precision_at_5"], 0.930555555556)
+        self.assertEqual(report["query_count"], 128)
+        self.assertEqual(report["corpus_chunk_count"], 192)
+        self.assertEqual(report["precision_normalization"]["query_count"], 92)
         self.assertEqual(set(report["precision_normalization_by_project"]), {"CINEFORGE_AI", "DEVOBS"})
         self.assertEqual(
             report["precision_normalization_by_project"]["CINEFORGE_AI"]["classification"],
@@ -289,10 +309,9 @@ class VersionedContractTests(unittest.TestCase):
             check=False,
             timeout=30,
         )
-        self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
-        output = json.loads(result.stdout)
-        self.assertEqual(output["contract_status"], "PENDING_HUMAN_REVIEW")
-        self.assertEqual(output["historical_evidence"]["acceptance_status"], "BELOW_TARGET")
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, b"")
+        self.assertIn(b"sealed_evaluation_disabled", result.stderr)
         repeated = subprocess.run(
             [sys.executable, str(ROOT / "scripts/validate_rag_metric_contract.py")],
             cwd=ROOT,
@@ -300,7 +319,7 @@ class VersionedContractTests(unittest.TestCase):
             check=False,
             timeout=30,
         )
-        self.assertEqual(repeated.returncode, 0)
+        self.assertEqual(repeated.returncode, 2)
         self.assertEqual(result.stdout, repeated.stdout)
         self.assertEqual(hashlib.sha256(BASELINE_PATH.read_bytes()).hexdigest(), hashlib.sha256(original).hexdigest())
 
@@ -314,12 +333,14 @@ class VersionedContractTests(unittest.TestCase):
             stdout = io.StringIO()
             with (
                 mock.patch.object(metric_contract_cli, "CONTRACT_PATH", link),
+                mock.patch.object(metric_contract_cli, "_read_bounded_regular_file",
+                                  side_effect=AssertionError("frozen input read")),
                 contextlib.redirect_stderr(stderr),
                 contextlib.redirect_stdout(stdout),
             ):
                 result = metric_contract_cli.main()
             self.assertEqual(result, 2)
-            self.assertEqual(stderr.getvalue(), "RAG metric contract validation failed: contract_unavailable\n")
+            self.assertEqual(stderr.getvalue(), "RAG metric contract validation failed: sealed_evaluation_disabled\n")
             self.assertEqual(stdout.getvalue(), "")
 
 

@@ -13,6 +13,11 @@ from pathlib import Path
 from typing import Any
 
 try:
+    from scripts.knowledge_evaluation_access import SealedAccessError, require_sealed_access
+except ModuleNotFoundError:  # Direct script execution from scripts/.
+    from knowledge_evaluation_access import SealedAccessError, require_sealed_access
+
+try:
     from scripts.evaluate_synthetic_rag import (
         APPROVED_DATASET_SHA256,
         DEFAULT_CORPUS,
@@ -539,6 +544,11 @@ def build_contract_review_report(
 
 
 def main() -> int:
+    try:
+        require_sealed_access()
+    except SealedAccessError as exc:
+        print(f"RAG metric contract validation failed: {exc.code}", file=sys.stderr)
+        return 2
     try:
         contract_raw = _read_bounded_regular_file(CONTRACT_PATH, MAX_CONTRACT_BYTES, "contract_unavailable")
         schema_raw = _read_bounded_regular_file(SCHEMA_PATH, MAX_CONTRACT_BYTES, "contract_schema_unavailable")
