@@ -73,6 +73,13 @@ diagnostic results expose a missing abstention capability; the V2 dataset and
 metric contract remain pending human review, and no runtime or production
 readiness is implied.
 
+[Knowledge Decision Gateway V1](docs/knowledge/KNOWLEDGE_DECISION_GATEWAY.md)
+adds an offline `ANSWER` / `CLARIFY` / `ABSTAIN` decision experiment evaluated
+only on the 80-query, 120-chunk V2 development partition. Its policy is
+production-disabled and pending human review; three proposed diagnostic
+targets were not met. No answer generation or production integration is
+enabled.
+
 ## Offline Performance Intelligence foundation
 
 [Performance Intelligence](docs/PERFORMANCE_INTELLIGENCE.md) documents the

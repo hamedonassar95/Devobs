@@ -1,3 +1,9 @@
+## Verified merged RAG V2 development benchmark PR #800 (2026-11-29)
+
+- **VERIFIED (GitHub):** [PR #800](https://github.com/hamedonassar95/Devobs/pull/800) merged exact head `c1891b0f4eb211256893e461dfffaf4044092125` as `main` SHA `ad18d847c2d1893dc35e71cf7a9f463c2aafd4bc`. Exact-head CI `46285337946` and CodeQL `46285334932` succeeded; push CI `46285251028` succeeded. Post-merge main CI `46286660726` and CodeQL `46286660729` succeeded on the merge SHA.
+- **VERIFIED (scope):** The benchmark ran the existing KI-3 retriever over the V2 development partition only: 80 queries and 120 chunks. The immutable dataset SHA-256 is `9e07e8aaaba18d1b1157e76d460e6707acdcea0f3d8b6d8283bafcd21757643e`; no sealed-partition retrieval or tuning was performed. The V2 metric contract remains inactive and `PENDING_HUMAN_REVIEW`.
+- **LIMITS:** Results are synthetic development diagnostics. CineForge-AI fixtures are not evidence of CineForge runtime behavior, and declared project scopes do not establish authenticated isolation. P01 remains **BLOCKED / NO-GO**, AI-9 **BLOCKED**, and Codex runtime **OPEN**.
+
 ## Verified merged KI-3 reconciliation PR #793 (2026-11-29)
 
 - **VERIFIED (GitHub):** [PR #793](https://github.com/hamedonassar95/Devobs/pull/793) merged exact head `a613c276cd0b335b38e258f68fc2bb200ae0479c` at main SHA `8eacf9cda8ef91b37f6ede008838acb8e31e7e84`. Exact-head CI `46246908702` and CodeQL `46246906989` succeeded; push CI `46246907211` succeeded. Post-merge main CI `46247480126` and CodeQL `46247479511` succeeded on the merge SHA.

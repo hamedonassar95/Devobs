@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "policy_version": "devobs-knowledge-decision-v1.0.0",
+  "approval_status": "PENDING_HUMAN_REVIEW",
+  "enabled_for_production": false,
+  "scope_mode": "OFFLINE_DECLARED_PROJECT_SCOPE",
+  "retrieval_signals": {
+    "score_semantics": "RAW_BM25_NOT_A_PROBABILITY",
+    "candidate_limit": 10,
+    "supporting_chunk_limit": 3,
+    "query_term_coverage": "UNIQUE_QUERY_TERMS_COVERED_BY_UNION_OF_TOP_THREE_CANDIDATES"
+  },
+  "calibration": {
+    "method": "DETERMINISTIC_STRATIFIED_4_FOLD",
+    "folds": 4,
+    "stratification_label_use": "CALIBRATION_FOLD_ASSIGNMENT_ONLY",
+    "threshold_selection_objective": "THREE_CLASS_MACRO_F1",
+    "tie_breakers": [
+      "LOWER_FALSE_ANSWER_RATE",
+      "HIGHER_ANSWERABLE_ACCEPTANCE",
+      "LOWER_LEXICAL_SCORE_THRESHOLD",
+      "LOWER_QUERY_TERM_COVERAGE_THRESHOLD"
+    ],
+    "minimum_lexical_score_candidates": [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40],
+    "minimum_query_term_coverage_candidates": [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5]
+  },
+  "ambiguity_cues": {
+    "english": [
+      " or ",
+      "does not say",
+      "without a target",
+      "no target",
+      "what must be clarified",
+      "needs clarification",
+      "without choosing",
+      "lists two",
+      "what should be clarified",
+      "which boundary"
+    ],
+    "arabic": [
+      " أو ",
+      "قد تعني",
+      "دون اختيار",
+      "دون هدف",
+      "اطلب سؤالا",
+      "ماذا يسأل",
+      "سؤالا محددا",
+      "أي حد",
+      "أيّ حد"
+    ]
+  },
+  "unsupported_scenario_cues": {
+    "english": ["imaginary", "invented", "fictional"],
+    "arabic": ["خيالي", "الخيالي", "الوهمي", "مختلق", "المختلقة"]
+  },
+  "project_aliases": {
+    "DEVOBS": ["devobs"],
+    "CINEFORGE_AI": ["cineforge-ai", "cineforge_ai", "cineforge ai"]
+  },
+  "diagnostic_targets": {
+    "macro_f1": {"operator": ">=", "threshold": 0.85},
+    "false_answer_rate_on_unanswerable": {"operator": "<=", "threshold": 0.05},
+    "answerable_query_acceptance_rate": {"operator": ">=", "threshold": 0.9},
+    "correct_abstention_rate": {"operator": ">=", "threshold": 0.9},
+    "correct_clarification_rate": {"operator": ">=", "threshold": 0.8},
+    "cross_project_leakage_count": {"operator": "==", "threshold": 0}
+  }
+}
