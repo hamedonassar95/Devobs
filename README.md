@@ -66,6 +66,13 @@ Devobs and explicitly synthetic CineForge-AI scopes, and development/held-out
 partitions. It validates records and label-based metric feasibility only; it
 does not run retrieval or tune against the held-out partition.
 
+[RAG V2 development benchmark](docs/knowledge/RAG_V2_DEVELOPMENT_BENCHMARK.md)
+applies the existing KI-3 BM25 retriever to the checksum-validated development
+partition only, using separate Devobs and synthetic CineForge-AI indexes. Its
+diagnostic results expose a missing abstention capability; the V2 dataset and
+metric contract remain pending human review, and no runtime or production
+readiness is implied.
+
 ## Offline Performance Intelligence foundation
 
 [Performance Intelligence](docs/PERFORMANCE_INTELLIGENCE.md) documents the

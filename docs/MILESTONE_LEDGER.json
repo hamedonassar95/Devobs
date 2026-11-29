@@ -3599,6 +3599,17 @@
       "ci_run_id": 46208440060,
       "verification": "VERIFIED GitHub 2026-11-29: exact-head CI 46208440060 and CodeQL 46208437286 succeeded; post-merge main CI 46209009942 and CodeQL 46209009835 succeeded on the exact merge SHA.",
       "limitations": "The metric contract remains PENDING_HUMAN_REVIEW and inactive; it preserves historical BELOW_TARGET results and does not authorize deployment or runtime policy changes. AI 2027 is a speculative forecasting reference only; its content was not ingested. P01 BLOCKED / NO-GO, AI-9 BLOCKED, and Codex runtime OPEN."
+    },
+    {
+      "id": "verified-independent-rag-v2-dataset-pr799",
+      "area": "QUALITY",
+      "title": "Independent synthetic RAG evaluation dataset V2",
+      "pr_number": 799,
+      "pr_head_sha": "c744e85afaa1b54c70b2bbde2f9379df383a0c76",
+      "merge_sha": "c4644b44abb3ba36af8293536511174470b4ad9a",
+      "ci_run_id": 46278289018,
+      "verification": "VERIFIED 2026-11-29 (GitHub): PR #799 merged exact head c744e85afaa1b54c70b2bbde2f9379df383a0c76 as c4644b44abb3ba36af8293536511174470b4ad9a. Exact-head CI 46278289018 and CodeQL 46278286389 SUCCESS. Post-merge main CI 46282031091 and CodeQL 46282030981 SUCCESS on the merge SHA.",
+      "limitations": "Adds 160 synthetic queries and 240 synthetic chunks; dataset SHA-256 9e07e8aaaba18d1b1157e76d460e6707acdcea0f3d8b6d8283bafcd21757643e. Dataset validation and label feasibility only; metric contract remains inactive and PENDING_HUMAN_REVIEW. CineForge-AI records are synthetic and project labels do not prove runtime authorization. No held-out retrieval, external ingestion, paid inference, deployment, or production changes. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
     }
   ],
   "gates": [

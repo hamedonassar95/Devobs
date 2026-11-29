@@ -2,7 +2,13 @@
 
 - **VERIFIED (GitHub):** [PR #793](https://github.com/hamedonassar95/Devobs/pull/793) merged exact head `a613c276cd0b335b38e258f68fc2bb200ae0479c` at main SHA `8eacf9cda8ef91b37f6ede008838acb8e31e7e84`. Exact-head CI `46246908702` and CodeQL `46246906989` succeeded; push CI `46246907211` succeeded. Post-merge main CI `46247480126` and CodeQL `46247479511` succeeded on the merge SHA.
 - **VERIFIED (scope):** The change pins line endings for the existing frozen KI-3 V1 fixtures so byte-level checks remain reproducible across checkouts. It does not change the V1 content, labels, or historical results.
-- **RECONCILIATION:** Adding the previously omitted merged records for PRs #798 and #793 takes the offline ledger from **325 to 327** entries; its PR-number-ordered `latest_pr` is **798**. P01 remains **BLOCKED / NO-GO**, AI-9 **BLOCKED**, and Codex runtime **OPEN**.
+- **RECONCILIATION:** Adding the previously omitted merged records for PRs #798, #793, and #799 takes the offline ledger from **325 to 328** entries; its PR-number-ordered `latest_pr` is **799**. P01 remains **BLOCKED / NO-GO**, AI-9 **BLOCKED**, and Codex runtime **OPEN**.
+
+## Verified merged Independent RAG V2 dataset PR #799 (2026-11-29)
+
+- **VERIFIED (GitHub):** [PR #799](https://github.com/hamedonassar95/Devobs/pull/799) merged exact head `c744e85afaa1b54c70b2bbde2f9379df383a0c76` as `origin/main` `c4644b44abb3ba36af8293536511174470b4ad9a`. Exact-head CI `46278289018` and CodeQL `46278286389` succeeded; post-merge main CI `46282031091` and CodeQL `46282030981` succeeded on the merge SHA.
+- **VERIFIED (scope):** The V2 fixture contains 160 synthetic queries and 240 chunks across development and sealed partitions. Its checksum is `9e07e8aaaba18d1b1157e76d460e6707acdcea0f3d8b6d8283bafcd21757643e`; V1 dataset and historical report fingerprints remain unchanged. V2 retrieval metrics have not been approved, and its metric contract remains inactive and `PENDING_HUMAN_REVIEW`.
+- **LIMITS:** Dataset labels do not verify runtime project authorization; CineForge-AI rows are synthetic. No held-out evaluation, external ingestion, paid AI inference, deployment, or production change occurred. P01 remains **BLOCKED / NO-GO**, AI-9 **BLOCKED**, and Codex runtime **OPEN**.
 
 ## Verified merged RAG metric feasibility contract PR #798 (2026-11-29)
 

@@ -21,8 +21,8 @@ class MilestoneLedgerTests(unittest.TestCase):
         self.data = copy.deepcopy(self.record)
 
     def assert_current_summary(self, summary):
-        self.assertEqual(summary["merged_milestones"], 327)
-        self.assertEqual(summary["latest_pr"], 798)
+        self.assertEqual(summary["merged_milestones"], 328)
+        self.assertEqual(summary["latest_pr"], 799)
 
     def test_current_merged_evidence_and_gates_validate(self):
         result = validate(self.data)
@@ -41,6 +41,7 @@ class MilestoneLedgerTests(unittest.TestCase):
             796: ("8eeee4fa4e1bba57e5080bb8cf2fad640e3c01f6", "d86373afdea243b0b8620ca40b197868fa57371b", 46197056418, "CodeQL 46197053490 SUCCESS"),
             797: ("f51560eb8d454107b50c21dd34a5079d299b2d13", "4d671492aeff52f1bfa3bfae5fe0d6b06ffcfcb7", 46203168011, "CodeQL 46203166170 SUCCESS"),
             798: ("b509f358bd862a7d303947210f2168d1c3529c1f", "b09c83cc2b170f2ccbdf65670d0b41a6f683998d", 46208440060, "CodeQL 46208437286 succeeded"),
+            799: ("c744e85afaa1b54c70b2bbde2f9379df383a0c76", "c4644b44abb3ba36af8293536511174470b4ad9a", 46278289018, "CodeQL 46278286389 SUCCESS"),
         }
         for pr, (head, merge, run, evidence) in expected.items():
             with self.subTest(pr=pr):
