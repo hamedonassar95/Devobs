@@ -1,3 +1,8 @@
+## KI development-only workspace allowlist (2026-11-29)
+
+- **POLICY_AMENDMENT_PENDING_OWNER_REVIEW:** The proposed eight literal paths require owner approval and merge before use. The workspace artifacts and runtime boundary remain pending. Both verification scripts require separate transitive-input review before development-session execution.
+- **VERIFIED (GitHub):** VERIFIED 2026-11-29 (GitHub): PR #804 merged exact head 02e0c2647f3fed177d6665acdfae72b3ac9a95fd as main SHA 39fbea6bc537ae6d86e12acfb91f65ecc0b1044a. Exact-head CI 46314756558 and CodeQL 46314753957 SUCCESS. Post-merge main CI 46317109129 and CodeQL 46317108767 SUCCESS on the exact merge SHA. [PR #804](https://github.com/hamedonassar95/Devobs/pull/804) · [Main CI](https://github.com/hamedonassar95/Devobs/actions/runs/46317109129) · [Main CodeQL](https://github.com/hamedonassar95/Devobs/actions/runs/46317108767)
+
 ## KI evaluation exposure remediation (2026-11-29)
 
 - **VERIFIED (GitHub):** VERIFIED 2026-11-29 (GitHub): PR #803 merged exact head 75a0bbe78d8bfa361c4d3dfc9b1afbf1b7743fdc as main SHA 5a019511b0971e072266cf5308183ea769a9b023. Exact-head CI 46311975308 and CodeQL 46311972791 SUCCESS. Post-merge main CI 46312892812 and CodeQL 46312892572 SUCCESS on the exact merge SHA. PR #801 is closed and unmerged. [PR #803](https://github.com/hamedonassar95/Devobs/pull/803) · [PR #801](https://github.com/hamedonassar95/Devobs/pull/801)
