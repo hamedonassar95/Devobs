@@ -21,8 +21,8 @@ class MilestoneLedgerTests(unittest.TestCase):
         self.data = copy.deepcopy(self.record)
 
     def assert_current_summary(self, summary):
-        self.assertEqual(summary["merged_milestones"], 328)
-        self.assertEqual(summary["latest_pr"], 799)
+        self.assertEqual(summary["merged_milestones"], 330)
+        self.assertEqual(summary["latest_pr"], 802)
 
     def test_current_merged_evidence_and_gates_validate(self):
         result = validate(self.data)
@@ -42,6 +42,8 @@ class MilestoneLedgerTests(unittest.TestCase):
             797: ("f51560eb8d454107b50c21dd34a5079d299b2d13", "4d671492aeff52f1bfa3bfae5fe0d6b06ffcfcb7", 46203168011, "CodeQL 46203166170 SUCCESS"),
             798: ("b509f358bd862a7d303947210f2168d1c3529c1f", "b09c83cc2b170f2ccbdf65670d0b41a6f683998d", 46208440060, "CodeQL 46208437286 succeeded"),
             799: ("c744e85afaa1b54c70b2bbde2f9379df383a0c76", "c4644b44abb3ba36af8293536511174470b4ad9a", 46278289018, "CodeQL 46278286389 SUCCESS"),
+            800: ("c1891b0f4eb211256893e461dfffaf4044092125", "ad18d847c2d1893dc35e71cf7a9f463c2aafd4bc", 46285337946, "CodeQL 46285334932 SUCCESS"),
+            802: ("9e5f827b4288c4aac4d47626a669ed9eeabe712f", "4c1bd48a1bc302254358e13093238fb10fb70e59", 46308079058, "CodeQL 46308077736 SUCCESS"),
         }
         for pr, (head, merge, run, evidence) in expected.items():
             with self.subTest(pr=pr):
@@ -53,6 +55,15 @@ class MilestoneLedgerTests(unittest.TestCase):
                 self.assertIn("P01 BLOCKED / NO-GO", entry["limitations"])
                 self.assertIn("AI-9 BLOCKED", entry["limitations"])
                 self.assertIn("Codex runtime OPEN", entry["limitations"])
+        pr800 = records[800]
+        self.assertIn("Post-merge main CI 46286660726", pr800["verification"])
+        self.assertIn("CodeQL 46286660729 SUCCESS", pr800["verification"])
+        self.assertIn("80 development queries and 120 development chunks", pr800["limitations"])
+        pr802 = records[802]
+        self.assertIn("Post-merge main CI 46309285101", pr802["verification"])
+        self.assertIn("CodeQL 46309284601 SUCCESS", pr802["verification"])
+        self.assertIn("Public holdouts remain procedural, not confidential", pr802["limitations"])
+        self.assertNotIn(801, records)
         self.assert_current_summary(result)
         self.assertEqual(
             {gate["id"]: gate["status"] for gate in self.data["gates"]},

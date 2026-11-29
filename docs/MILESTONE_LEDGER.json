@@ -3610,6 +3610,28 @@
       "ci_run_id": 46278289018,
       "verification": "VERIFIED 2026-11-29 (GitHub): PR #799 merged exact head c744e85afaa1b54c70b2bbde2f9379df383a0c76 as c4644b44abb3ba36af8293536511174470b4ad9a. Exact-head CI 46278289018 and CodeQL 46278286389 SUCCESS. Post-merge main CI 46282031091 and CodeQL 46282030981 SUCCESS on the merge SHA.",
       "limitations": "Adds 160 synthetic queries and 240 synthetic chunks; dataset SHA-256 9e07e8aaaba18d1b1157e76d460e6707acdcea0f3d8b6d8283bafcd21757643e. Dataset validation and label feasibility only; metric contract remains inactive and PENDING_HUMAN_REVIEW. CineForge-AI records are synthetic and project labels do not prove runtime authorization. No held-out retrieval, external ingestion, paid inference, deployment, or production changes. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
+    },
+    {
+      "id": "verified-rag-v2-development-benchmark-pr800",
+      "area": "QUALITY",
+      "title": "Offline lexical benchmark for the V2 development partition",
+      "pr_number": 800,
+      "pr_head_sha": "c1891b0f4eb211256893e461dfffaf4044092125",
+      "merge_sha": "ad18d847c2d1893dc35e71cf7a9f463c2aafd4bc",
+      "ci_run_id": 46285337946,
+      "verification": "VERIFIED 2026-11-29 (GitHub): PR #800 merged exact head c1891b0f4eb211256893e461dfffaf4044092125 as main SHA ad18d847c2d1893dc35e71cf7a9f463c2aafd4bc. Exact-head CI 46285337946 and CodeQL 46285334932 SUCCESS; push CI 46285251028 SUCCESS. Post-merge main CI 46286660726 and CodeQL 46286660729 SUCCESS on the merge SHA.",
+      "limitations": "Runs KI-3 lexical retrieval against only 80 development queries and 120 development chunks from the immutable V2 synthetic dataset; sealed records are excluded from retrieval. The reported V2 development benchmark remains synthetic and diagnostic. Metric contract remains inactive and PENDING_HUMAN_REVIEW. CineForge-AI records are synthetic and declared project scope does not prove runtime authorization. No external ingestion, paid inference, deployment, or production changes. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
+    },
+    {
+      "id": "verified-sealed-rag-ci-isolation-pr802",
+      "area": "QUALITY",
+      "title": "Isolate sealed RAG evaluation records from routine CI",
+      "pr_number": 802,
+      "pr_head_sha": "9e5f827b4288c4aac4d47626a669ed9eeabe712f",
+      "merge_sha": "4c1bd48a1bc302254358e13093238fb10fb70e59",
+      "ci_run_id": 46308079058,
+      "verification": "VERIFIED 2026-11-29 (GitHub): PR #802 merged exact head 9e5f827b4288c4aac4d47626a669ed9eeabe712f as main SHA 4c1bd48a1bc302254358e13093238fb10fb70e59. Exact-head CI 46308079058 and CodeQL 46308077736 SUCCESS. Post-merge main CI 46309285101 and CodeQL 46309284601 SUCCESS on the exact merge SHA.",
+      "limitations": "Routine CI retains full unittest discovery, uses synthetic fixtures for relevant validators, and fingerprints frozen V1/V2 artifacts from raw bytes while decoding only V2 development records. Sealed records are not used for retrieval, scoring, calibration, or evaluation. Public holdouts remain procedural, not confidential, and historical exposure is not reversible. No metric thresholds, runtime behavior, or production gates were activated. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
     }
   ],
   "gates": [
