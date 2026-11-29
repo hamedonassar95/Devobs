@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import socket
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -120,6 +121,42 @@ class KnowledgeRetrievalEvaluationTests(unittest.TestCase):
         self.assertEqual(digest, dataset_sha256())
         self.assertEqual(digest, EXPECTED_DATASET_SHA256)
         self.assertEqual(evaluate_dataset()["dataset_sha256"], digest)
+
+    def test_15b_frozen_dataset_paths_enforce_lf_on_all_platforms(self):
+        relative_paths = (
+            "tests/fixtures/knowledge/retrieval-corpus.json",
+            "tests/fixtures/knowledge/retrieval-queries.json",
+            "tests/fixtures/knowledge/retrieval-relevance.json",
+        )
+        completed = subprocess.run(
+            ["git", "check-attr", "eol", "--", *relative_paths],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        lines = [line.strip() for line in completed.stdout.splitlines() if line.strip()]
+        self.assertEqual(len(lines), len(relative_paths))
+        for line, path in zip(lines, relative_paths):
+            self.assertTrue(line.startswith(path + ": "), line)
+            self.assertTrue(line.endswith("eol: lf"), line)
+
+    def test_15c_frozen_dataset_working_tree_matches_head_bytes(self):
+        names = ("retrieval-corpus.json", "retrieval-queries.json", "retrieval-relevance.json")
+        for name in names:
+            relative_path = "tests/fixtures/knowledge/" + name
+            committed = subprocess.run(
+                ["git", "cat-file", "blob", "HEAD:" + relative_path],
+                cwd=ROOT,
+                capture_output=True,
+                check=True,
+            ).stdout
+            working_tree = (FIXTURES / name).read_bytes()
+            self.assertNotIn(b"\r\n", committed)
+            self.assertNotIn(b"\r\n", working_tree)
+            self.assertFalse(working_tree.startswith(b"\xef\xbb\xbf"))
+            self.assertEqual(working_tree, committed)
+        self.assertEqual(dataset_sha256(), EXPECTED_DATASET_SHA256)
 
     def test_15a_checked_in_corpus_has_at_least_40_eligible_chunks(self):
         result = evaluate_dataset()

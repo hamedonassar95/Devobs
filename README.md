@@ -33,8 +33,11 @@ latency/memory measurements are in the
 PR #790 merged to `main`; acceptance reconciliation (Option A) verified dataset
 integrity and recorded evidence in
 [KI3_ACCEPTANCE_RECONCILIATION.md](docs/KI3_ACCEPTANCE_RECONCILIATION.md).
-This does not establish authenticated tenant isolation, production search
-quality, storage, or runtime readiness.
+The three frozen fixture files are pinned to LF by narrowly scoped
+`.gitattributes` rules so Windows and Linux checkouts hash the same committed
+bytes; do not regenerate or re-encode those fixtures. This does not establish
+authenticated tenant isolation, production search quality, storage, or runtime
+readiness.
 
 [Research source rights and relevance assessment](docs/knowledge/RESEARCH_RIGHTS_ASSESSMENT.md)
 records metadata-only evidence for the registry's RAG evaluation source. The
