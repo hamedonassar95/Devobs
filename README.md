@@ -77,7 +77,12 @@ readiness is implied.
 keeps full test discovery enabled while replacing frozen-data unit tests with
 synthetic fixtures. Routine V2 evaluation decodes only development records;
 frozen full-dataset evaluation remains disabled until a separately reviewed
-approval process exists. The public holdout is procedural, not confidential.
+approval process exists.
+
+The [KI evaluation exposure incident](docs/knowledge/EVALUATION_EXPOSURE_INCIDENT.md)
+classifies the existing sealed V2 partition as `EXPOSED_NOT_INDEPENDENT`.
+Follow the [evaluation access policy](docs/knowledge/EVALUATION_ACCESS_POLICY.md)
+for development work. Gateway V2 optimization awaits human review of the remediation.
 
 [Knowledge Decision Gateway V1](docs/knowledge/KNOWLEDGE_DECISION_GATEWAY.md)
 adds an offline `ANSWER` / `CLARIFY` / `ABSTAIN` decision experiment evaluated
