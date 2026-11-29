@@ -16,6 +16,7 @@ from functools import lru_cache
 import hashlib
 import json
 import math
+import os
 import re
 import stat
 import sys
@@ -26,6 +27,7 @@ from typing import Any, Iterable, Mapping, Sequence
 try:
     from scripts.check_knowledge_source_policy import validate_policy
     from scripts.evaluate_synthetic_rag import assess_metric_target
+    from scripts.knowledge_evaluation_access import SealedAccessError, require_sealed_access
     from scripts.validate_rag_metric_contract import (
         EXPECTED_DATASET_SHA256 as HISTORICAL_DATASET_SHA256,
         EXPECTED_HISTORICAL_REPORT_SHA256 as HISTORICAL_REPORT_SHA256,
@@ -36,6 +38,7 @@ try:
 except ModuleNotFoundError:  # Direct script execution from the scripts directory.
     from check_knowledge_source_policy import validate_policy
     from evaluate_synthetic_rag import assess_metric_target
+    from knowledge_evaluation_access import SealedAccessError, require_sealed_access
     from validate_rag_metric_contract import (
         EXPECTED_DATASET_SHA256 as HISTORICAL_DATASET_SHA256,
         EXPECTED_HISTORICAL_REPORT_SHA256 as HISTORICAL_REPORT_SHA256,
@@ -56,6 +59,8 @@ METRIC_SCHEMA_PATH = ROOT / "knowledge" / "evaluation" / "metric_contract.schema
 DATASET_ID = "devobs-independent-rag-evaluation"
 DATASET_REVISION = "2026-11-29-v2"
 SCHEMA_VERSION = 1
+EXPECTED_DATASET_SHA256 = "9e07e8aaaba18d1b1157e76d460e6707acdcea0f3d8b6d8283bafcd21757643e"
+EXPECTED_V2_DEVELOPMENT_REPORT_SHA256 = "979d2bbf2ec50a3fa0c4988c25d053363efd432b020b8b2f5f7bfe9852a09f38"
 PROJECTS = ("DEVOBS", "CINEFORGE_AI")
 SPLITS = ("development", "sealed_evaluation")
 CATEGORIES = (
@@ -233,6 +238,52 @@ def fingerprint_dataset(corpus_bytes: bytes, query_bytes: bytes) -> str:
     digest.update(query_bytes)
     digest.update(b"\0")
     return digest.hexdigest()
+
+
+def verify_dataset_fingerprint_bytes(
+    corpus_bytes: bytes,
+    query_bytes: bytes,
+    expected_sha256: str = EXPECTED_DATASET_SHA256,
+) -> str:
+    """Verify the frozen V2 bundle using opaque bytes only; decode no records."""
+    if type(corpus_bytes) is not bytes or type(query_bytes) is not bytes:
+        _fail("input_bytes_invalid")
+    if not _is_sha256(expected_sha256):
+        _fail("dataset_fingerprint_invalid")
+    observed = fingerprint_dataset(corpus_bytes, query_bytes)
+    if observed != expected_sha256:
+        _fail("dataset_fingerprint_mismatch")
+    return observed
+
+
+def verify_evaluation_artifact_fingerprints(root: Path = ROOT) -> dict[str, str]:
+    """Verify V1/V2 frozen artifacts by raw bytes only; never parse JSON or JSONL."""
+    if not isinstance(root, Path) or root.resolve(strict=False) != ROOT.resolve(strict=False):
+        _fail("dataset_path_invalid")
+    evaluation = root / "knowledge" / "evaluation"
+    corpus = _read_regular_file(
+        evaluation / "v2" / "synthetic_corpus.jsonl", MAX_JSONL_BYTES,
+        "v2_corpus_unavailable",
+    )
+    queries = _read_regular_file(
+        evaluation / "v2" / "synthetic_queries.jsonl", MAX_JSONL_BYTES,
+        "v2_queries_unavailable",
+    )
+    v2_dataset_sha = verify_dataset_fingerprint_bytes(corpus, queries)
+    v2_report = _read_regular_file(
+        evaluation / "v2" / "reports" / "development-baseline.json",
+        MAX_HISTORICAL_REPORT_BYTES, "v2_report_unavailable",
+    )
+    v2_report_sha = hashlib.sha256(v2_report).hexdigest()
+    if v2_report_sha != EXPECTED_V2_DEVELOPMENT_REPORT_SHA256:
+        _fail("v2_report_fingerprint_mismatch")
+    historical = verify_historical_fingerprints()
+    return {
+        "v1_dataset_sha256": historical["dataset_sha256"],
+        "v1_report_sha256": historical["historical_report_sha256"],
+        "v2_dataset_sha256": v2_dataset_sha,
+        "v2_development_report_sha256": v2_report_sha,
+    }
 
 
 def normalize_for_duplicate_check(value: str) -> str:
@@ -718,6 +769,7 @@ def validate_records(manifest: Any, corpus: Sequence[dict[str, Any]], queries: S
 
 
 def validate_dataset_bytes(corpus_bytes: bytes, query_bytes: bytes, manifest_bytes: bytes) -> dict[str, Any]:
+    """Validate caller-supplied bytes; routine tests must pass synthetic fixtures only."""
     if type(manifest_bytes) is not bytes or len(manifest_bytes) > MAX_MANIFEST_BYTES:
         _fail("manifest_size_invalid")
     if type(corpus_bytes) is not bytes or type(query_bytes) is not bytes:
@@ -747,10 +799,19 @@ def validate_dataset_bytes(corpus_bytes: bytes, query_bytes: bytes, manifest_byt
     return result
 
 
-def validate_dataset_paths(dataset_dir: Path = DATASET_DIR) -> dict[str, Any]:
+def validate_dataset_paths(
+    dataset_dir: Path = DATASET_DIR,
+    *,
+    confirm_sealed_validation: bool = False,
+    environment: Mapping[str, str] | None = None,
+) -> dict[str, Any]:
     if (not isinstance(dataset_dir, Path) or dataset_dir.is_symlink()
             or dataset_dir.resolve(strict=False) != DATASET_DIR.resolve(strict=False)):
         _fail("dataset_path_invalid")
+    try:
+        require_sealed_access(confirm_sealed_validation, os.environ if environment is None else environment)
+    except SealedAccessError:
+        _fail("sealed_validation_approval_required")
     manifest = _read_regular_file(dataset_dir / "dataset_manifest.json", MAX_MANIFEST_BYTES, "manifest_unavailable")
     corpus = _read_regular_file(dataset_dir / "synthetic_corpus.jsonl", MAX_JSONL_BYTES, "corpus_unavailable")
     queries = _read_regular_file(dataset_dir / "synthetic_queries.jsonl", MAX_JSONL_BYTES, "queries_unavailable")
@@ -774,9 +835,13 @@ def verify_historical_fingerprints() -> dict[str, str]:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.parse_args(argv)
+    parser.add_argument(
+        "--confirm-sealed-validation", action="store_true",
+        help="confirm one manually dispatched, protected-main sealed-data validation",
+    )
+    args = parser.parse_args(argv)
     try:
-        report = validate_dataset_paths()
+        report = validate_dataset_paths(confirm_sealed_validation=args.confirm_sealed_validation)
         print(json.dumps(report, ensure_ascii=False, sort_keys=True, separators=(",", ":")))
         return 0
     except DatasetValidationError as exc:

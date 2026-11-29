@@ -15,15 +15,22 @@ import unittest
 from pathlib import Path
 from typing import Mapping, Sequence
 
+try:
+    from scripts.knowledge_evaluation_access import sealed_access_authorized
+except ModuleNotFoundError:  # Direct script invocation from scripts/.
+    from knowledge_evaluation_access import sealed_access_authorized
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TEST_ROOT = ROOT / "tests"
-EXPECTED_TEST_FILE_COUNT = 197
-EXPECTED_TEST_FILES_SHA256 = "304f44a5a35ae24986a69342a6fec0de9781dcdbc61ec79793eae99162ed8410"
-EXPECTED_TEST_CASE_COUNT = 2213
-EXPECTED_TEST_INVENTORY_SHA256 = "91f60bc7d1187cdbc8fb29a55d1288e6a5ab6927912eb773ab83cb79f73401c7"
+EXPECTED_TEST_FILE_COUNT = 202
+EXPECTED_TEST_FILES_SHA256 = "de8fa159f230d8b8ceafdee9137dac00460c405ad5768e59f05fa094d1b9a733"
+EXPECTED_TEST_CASE_COUNT = 2300
+EXPECTED_TEST_INVENTORY_SHA256 = "863677b8d9f26e3e1074000af88acd483c25d641528ccc0c4ec6bbeb534cfd84"
 EXPECTED_DATASET_SHA256 = "f9c39f9ef43576aae519c39350031652316029b7d7ff7a291c5c6ac53d8e85e9"
 EXPECTED_HISTORICAL_REPORT_SHA256 = "a66c1cbbf113e3e0671de707995be6dc8fa730201dabb8ebbedff0795c0ff7c6"
+EXPECTED_V2_DATASET_SHA256 = "9e07e8aaaba18d1b1157e76d460e6707acdcea0f3d8b6d8283bafcd21757643e"
+EXPECTED_V2_DEVELOPMENT_REPORT_SHA256 = "979d2bbf2ec50a3fa0c4988c25d053363efd432b020b8b2f5f7bfe9852a09f38"
 MAX_ARTIFACT_BYTES = 8 * 1024 * 1024
 MAX_ENVIRONMENT_BYTES = 64 * 1024
 ENVIRONMENT_NAME = "rag-heldout-evaluation"
@@ -32,30 +39,29 @@ SENSITIVE_TEST_MODULES = {
     "tests.test_rag_evaluation_engine": {"RAGEvaluationMetricsTests", "RAGEvaluationEngineTests"},
     "tests.test_synthetic_evaluation": {"SyntheticEvaluationDatasetTests"},
     "tests.test_rag_metric_contract": {"PrecisionFeasibilityTests", "VersionedContractTests"},
+    "tests.test_independent_rag_dataset": {"IndependentDatasetTests"},
+    "tests.test_independent_rag_v2_benchmark": {"IndependentRagV2BenchmarkTests"},
+    "tests.test_knowledge_decision_evaluation": {"KnowledgeDecisionEvaluationTests"},
     "tests.test_ki_test_suite_isolation": {
         "SuiteClassificationTests", "ApprovalBoundaryTests",
         "RoutineWorkflowContractTests", "FrozenArtifactIntegrityTests",
     },
+    "tests.test_sealed_evaluation_isolation": {"SealedEvaluationIsolationTests"},
 }
-CONTROLLED_TEST_CLASSES = {
-    ("tests.test_rag_evaluation_engine", "RAGEvaluationEngineTests"),
-    ("tests.test_synthetic_evaluation", "SyntheticEvaluationDatasetTests"),
-}
-CONTROLLED_BY_DEFAULT_CLASSES = {
-    ("tests.test_rag_metric_contract", "VersionedContractTests"),
-}
+CONTROLLED_TEST_CLASSES: set[tuple[str, str]] = set()
+CONTROLLED_BY_DEFAULT_CLASSES: set[tuple[str, str]] = set()
 STANDARD_TEST_CLASSES = {
-    ("tests.test_rag_evaluation_engine", "RAGEvaluationMetricsTests"),
-    ("tests.test_rag_metric_contract", "PrecisionFeasibilityTests"),
+    (module, class_name)
+    for module, classes in SENSITIVE_TEST_MODULES.items()
+    for class_name in classes
+}
+STANDARD_TEST_CLASSES.update({
     ("tests.test_ki_test_suite_isolation", "SuiteClassificationTests"),
     ("tests.test_ki_test_suite_isolation", "ApprovalBoundaryTests"),
     ("tests.test_ki_test_suite_isolation", "RoutineWorkflowContractTests"),
     ("tests.test_ki_test_suite_isolation", "FrozenArtifactIntegrityTests"),
-}
-CONTROLLED_TEST_IDS = {
-    "tests.test_rag_metric_contract.VersionedContractTests.test_review_report_does_not_activate_proposed_criteria",
-    "tests.test_rag_metric_contract.VersionedContractTests.test_cli_emits_pending_contract_without_rewriting_history",
-}
+})
+CONTROLLED_TEST_IDS: set[str] = set()
 STANDARD_VERSIONED_CONTRACT_TEST_IDS = {
     "tests.test_rag_metric_contract.VersionedContractTests.test_checked_in_contract_validates_and_remains_pending",
     "tests.test_rag_metric_contract.VersionedContractTests.test_unknown_contract_version_is_rejected",
@@ -72,6 +78,7 @@ _DATA_EVALUATION_IMPORTS = {
     "scripts.evaluate_synthetic_rag",
     "scripts.validate_synthetic_evaluation",
     "scripts.validate_rag_metric_contract",
+    "scripts.validate_independent_rag_dataset",
 }
 
 
@@ -344,14 +351,7 @@ def verify_test_import_safety(test_root: Path = TEST_ROOT) -> int:
 
 
 def heldout_authorized(confirm: bool, environment: Mapping[str, str]) -> bool:
-    required = {
-        "GITHUB_ACTIONS": "true",
-        "GITHUB_EVENT_NAME": "workflow_dispatch",
-        "GITHUB_REF": "refs/heads/main",
-        "KI_HELDOUT_APPROVAL_CONFIRMED": "true",
-        "KI_HELDOUT_ENV_REVIEWER_VERIFIED": "true",
-    }
-    return type(confirm) is bool and confirm and all(environment.get(key) == value for key, value in required.items())
+    return sealed_access_authorized(confirm, environment)
 
 
 def validate_environment_payload(payload: object) -> dict[str, str]:
@@ -415,23 +415,53 @@ def read_environment_file(path: Path) -> dict[str, object]:
 
 
 def verify_frozen_artifact_hashes(root: Path = ROOT) -> dict[str, str]:
-    """Verify fixed artifacts by bytes only; never decode held-out records or report."""
+    """Verify fixed V1/V2 artifacts using raw bytes only; decode no records or reports."""
     evaluation = root / "knowledge" / "evaluation"
-    digest = hashlib.sha256()
+    v1_digest = hashlib.sha256()
     for name in ("synthetic_corpus.jsonl", "synthetic_queries.jsonl"):
         raw = _read_bounded_regular_file(evaluation / name, MAX_ARTIFACT_BYTES, "frozen_dataset_bytes_unavailable")
-        digest.update(name.encode("ascii") + b"\0" + raw + b"\0")
-    dataset_sha = digest.hexdigest()
-    if dataset_sha != EXPECTED_DATASET_SHA256:
+        v1_digest.update(name.encode("ascii") + b"\0" + raw + b"\0")
+    v1_dataset_sha = v1_digest.hexdigest()
+    if v1_dataset_sha != EXPECTED_DATASET_SHA256:
         _fail("frozen_dataset_byte_integrity_mismatch")
-    report = _read_bounded_regular_file(
+    v1_report = _read_bounded_regular_file(
         evaluation / "reports" / "ki3-baseline.json", MAX_ARTIFACT_BYTES,
         "historical_report_bytes_unavailable",
     )
-    report_sha = hashlib.sha256(report).hexdigest()
-    if report_sha != EXPECTED_HISTORICAL_REPORT_SHA256:
+    v1_report_sha = hashlib.sha256(v1_report).hexdigest()
+    if v1_report_sha != EXPECTED_HISTORICAL_REPORT_SHA256:
         _fail("historical_report_byte_integrity_mismatch")
-    return {"dataset_sha256": dataset_sha, "historical_report_sha256": report_sha}
+
+    v2_corpus = _read_bounded_regular_file(
+        evaluation / "v2" / "synthetic_corpus.jsonl", MAX_ARTIFACT_BYTES,
+        "v2_corpus_bytes_unavailable",
+    )
+    v2_queries = _read_bounded_regular_file(
+        evaluation / "v2" / "synthetic_queries.jsonl", MAX_ARTIFACT_BYTES,
+        "v2_queries_bytes_unavailable",
+    )
+    v2_digest = hashlib.sha256()
+    v2_digest.update(b"synthetic_corpus.jsonl\0")
+    v2_digest.update(v2_corpus)
+    v2_digest.update(b"\0synthetic_queries.jsonl\0")
+    v2_digest.update(v2_queries)
+    v2_digest.update(b"\0")
+    v2_dataset_sha = v2_digest.hexdigest()
+    if v2_dataset_sha != EXPECTED_V2_DATASET_SHA256:
+        _fail("v2_dataset_byte_integrity_mismatch")
+    v2_report = _read_bounded_regular_file(
+        evaluation / "v2" / "reports" / "development-baseline.json", MAX_ARTIFACT_BYTES,
+        "v2_development_report_bytes_unavailable",
+    )
+    v2_report_sha = hashlib.sha256(v2_report).hexdigest()
+    if v2_report_sha != EXPECTED_V2_DEVELOPMENT_REPORT_SHA256:
+        _fail("v2_development_report_byte_integrity_mismatch")
+    return {
+        "dataset_sha256": v1_dataset_sha,
+        "historical_report_sha256": v1_report_sha,
+        "v2_dataset_sha256": v2_dataset_sha,
+        "v2_development_report_sha256": v2_report_sha,
+    }
 
 
 def select_test_cases(
@@ -481,6 +511,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         authorized = heldout_authorized(args.confirm_heldout_evaluation, os.environ)
         if args.suite == "heldout" and not authorized:
             _fail("heldout_approval_required")
+        if args.suite == "heldout" and not CONTROLLED_TEST_CLASSES and not CONTROLLED_TEST_IDS:
+            _fail("heldout_executor_not_configured")
         if args.suite == "standard" and args.confirm_heldout_evaluation:
             _fail("approval_flag_not_valid_for_standard_suite")
 
@@ -514,6 +546,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             "executed_test_count": len(selected),
             "dataset_sha256": hashes["dataset_sha256"],
             "historical_report_sha256": hashes["historical_report_sha256"],
+            "v2_dataset_sha256": hashes["v2_dataset_sha256"],
+            "v2_development_report_sha256": hashes["v2_development_report_sha256"],
             "heldout_authorization": "VERIFIED" if suite_name == "controlled" else "NOT_REQUIRED",
         }, sort_keys=True), file=sys.stderr)
         return 0 if _run_cases(selected) else 1

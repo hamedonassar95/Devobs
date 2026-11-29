@@ -102,7 +102,7 @@ class PyPerformanceAdapterTests(unittest.TestCase):
                  mock.patch.object(benchmark_engine, "run_bounded_command",
                                    side_effect=benchmark_engine.BenchmarkExecutionError("worker_failed")):
                 with self.assertRaisesRegex(adapter.PyPerformanceExecutionError, "worker_failed"):
-                    adapter.run("smoke", "float", archive, wheelhouse, Path("/tmp/out"))
+                    adapter.run("smoke", "float", archive, wheelhouse, Path(temporary) / "out")
 
     def test_timeout_is_bounded_and_translated_to_safe_error(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -123,7 +123,7 @@ class PyPerformanceAdapterTests(unittest.TestCase):
                  mock.patch.object(benchmark_engine, "run_bounded_command",
                                    side_effect=benchmark_engine.BenchmarkExecutionError("benchmark_timeout")):
                 with self.assertRaisesRegex(adapter.PyPerformanceExecutionError, "benchmark_timeout"):
-                    adapter.run("smoke", "float", archive, wheelhouse, Path("/tmp/out"))
+                    adapter.run("smoke", "float", archive, wheelhouse, Path(temporary) / "out")
 
 
 if __name__ == "__main__":

@@ -25,10 +25,20 @@ from typing import Any, Sequence
 try:
     from scripts import evaluate_synthetic_rag as ki3
     from scripts import validate_independent_rag_dataset as dataset_validator
+    from scripts.evaluate_knowledge_decision_gateway import (
+        EvaluationError as DevelopmentPartitionError,
+        _check_dev_records,
+        parse_development_jsonl,
+    )
     from scripts.knowledge_retrieval import build_index
 except ModuleNotFoundError:  # Direct script invocation from scripts/.
     import evaluate_synthetic_rag as ki3
     import validate_independent_rag_dataset as dataset_validator
+    from evaluate_knowledge_decision_gateway import (
+        EvaluationError as DevelopmentPartitionError,
+        _check_dev_records,
+        parse_development_jsonl,
+    )
     from knowledge_retrieval import build_index
 
 
@@ -43,12 +53,15 @@ REPORT_PATH = DATASET_DIR / "reports" / "development-baseline.json"
 EXPECTED_DATASET_SHA256 = "9e07e8aaaba18d1b1157e76d460e6707acdcea0f3d8b6d8283bafcd21757643e"
 EXPECTED_V1_DATASET_SHA256 = "f9c39f9ef43576aae519c39350031652316029b7d7ff7a291c5c6ac53d8e85e9"
 EXPECTED_V1_REPORT_SHA256 = "a66c1cbbf113e3e0671de707995be6dc8fa730201dabb8ebbedff0795c0ff7c6"
+EXPECTED_V2_DEVELOPMENT_REPORT_SHA256 = "979d2bbf2ec50a3fa0c4988c25d053363efd432b020b8b2f5f7bfe9852a09f38"
 METRIC_CONTRACT_VERSION = "devobs-rag-metrics-v2.0.0"
 SOURCE_COMMIT_SHA = "c4644b44abb3ba36af8293536511174470b4ad9a"
 REPORT_SCHEMA_VERSION = 1
 DEVELOPMENT_SPLIT = "development"
 EXPECTED_DEVELOPMENT_QUERY_COUNT = 80
 EXPECTED_DEVELOPMENT_CHUNK_COUNT = 120
+EXPECTED_QUERY_COUNT = 160
+EXPECTED_CHUNK_COUNT = 240
 TOP_K = 10
 K_VALUES = (1, 3, 5, 10)
 PROJECT_SCOPES = ki3.PROJECT_SCOPES
@@ -80,11 +93,17 @@ def _read_bundle_file(path: Path, limit: int, error_code: str) -> bytes:
         raw = dataset_validator._read_regular_file(path, limit, error_code)
     except dataset_validator.DatasetValidationError as exc:
         _fail(exc.code)
+    except DevelopmentPartitionError as exc:
+        _fail(exc.code)
     return raw
 
 
 def load_dataset_bundle(dataset_dir: Path = DATASET_DIR) -> dict[str, Any]:
-    """Validate exact on-disk bytes, then parse those same bytes for execution."""
+    """Hash the complete bundle but decode and return development rows only.
+
+    Sealed JSONL lines remain opaque bytes. They are not passed to a JSON
+    decoder, retrieval index, scorer, evaluator, calibration step, or report.
+    """
     if (not isinstance(dataset_dir, Path) or dataset_dir.is_symlink()
             or dataset_dir.resolve(strict=False) != DATASET_DIR.resolve(strict=False)):
         _fail("dataset_path_invalid")
@@ -92,33 +111,61 @@ def load_dataset_bundle(dataset_dir: Path = DATASET_DIR) -> dict[str, Any]:
     corpus_bytes = _read_bundle_file(CORPUS_PATH, dataset_validator.MAX_JSONL_BYTES, "corpus_unavailable")
     query_bytes = _read_bundle_file(QUERIES_PATH, dataset_validator.MAX_JSONL_BYTES, "queries_unavailable")
     try:
-        validation = dataset_validator.validate_dataset_bytes(corpus_bytes, query_bytes, manifest_bytes)
+        dataset_sha256 = dataset_validator.verify_dataset_fingerprint_bytes(corpus_bytes, query_bytes)
         manifest = dataset_validator.parse_json_bytes(manifest_bytes, "manifest_invalid")
-        corpus = dataset_validator.parse_jsonl_bytes(corpus_bytes, "corpus")
-        queries = dataset_validator.parse_jsonl_bytes(query_bytes, "queries")
+        if type(manifest) is not dict or type(manifest.get("files")) is not list:
+            _fail("manifest_invalid")
+        files_by_path = {
+            item.get("path"): item for item in manifest["files"] if type(item) is dict
+        }
+        for filename, raw, kind, count in (
+            ("synthetic_corpus.jsonl", corpus_bytes, "corpus", EXPECTED_CHUNK_COUNT),
+            ("synthetic_queries.jsonl", query_bytes, "queries", EXPECTED_QUERY_COUNT),
+        ):
+            metadata = files_by_path.get(filename)
+            if (type(metadata) is not dict or metadata.get("kind") != kind
+                    or metadata.get("record_count") != count
+                    or metadata.get("sha256") != hashlib.sha256(raw).hexdigest()
+                    or len(raw.splitlines()) != count):
+                _fail("manifest_file_fingerprint_invalid")
+        corpus = parse_development_jsonl(corpus_bytes, "corpus")
+        queries = parse_development_jsonl(query_bytes, "queries")
+        _check_dev_records(manifest, corpus, queries)
         v1_fingerprints = dataset_validator.verify_historical_fingerprints()
     except dataset_validator.DatasetValidationError as exc:
         _fail(exc.code)
-    if validation.get("dataset_sha256") != EXPECTED_DATASET_SHA256:
+    if dataset_sha256 != EXPECTED_DATASET_SHA256:
         _fail("dataset_fingerprint_mismatch")
     if v1_fingerprints != {
         "dataset_sha256": EXPECTED_V1_DATASET_SHA256,
         "historical_report_sha256": EXPECTED_V1_REPORT_SHA256,
     }:
         _fail("historical_v1_fingerprint_mismatch")
+    v2_report_bytes = _read_bundle_file(
+        REPORT_PATH, dataset_validator.MAX_HISTORICAL_REPORT_BYTES, "v2_report_unavailable",
+    )
+    v2_report_sha256 = hashlib.sha256(v2_report_bytes).hexdigest()
+    if v2_report_sha256 != EXPECTED_V2_DEVELOPMENT_REPORT_SHA256:
+        _fail("historical_v2_report_fingerprint_mismatch")
     contract_bytes = _read_bundle_file(METRIC_CONTRACT_PATH, dataset_validator.MAX_CONTRACT_BYTES,
                                        "metric_contract_unavailable")
     return {
-        "manifest_bytes": manifest_bytes,
-        "corpus_bytes": corpus_bytes,
-        "query_bytes": query_bytes,
         "manifest": manifest,
         "corpus": corpus,
         "queries": queries,
-        "dataset_sha256": validation["dataset_sha256"],
+        "dataset_sha256": dataset_sha256,
         "metric_contract_sha256": hashlib.sha256(contract_bytes).hexdigest(),
         "v1_fingerprints": v1_fingerprints,
+        "v2_development_report_sha256": v2_report_sha256,
+        "development_evidence_sha256": development_evidence_fingerprint(corpus, queries),
     }
+
+
+def development_evidence_fingerprint(
+    corpus: Sequence[dict[str, Any]], queries: Sequence[dict[str, Any]],
+) -> str:
+    """Fingerprint only the parsed development rows used by the evaluator."""
+    return hashlib.sha256(_canonical_json({"corpus": list(corpus), "queries": list(queries)})).hexdigest()
 
 
 def _validate_bundle(bundle: Any) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
@@ -129,22 +176,6 @@ def _validate_bundle(bundle: Any) -> tuple[dict[str, Any], list[dict[str, Any]],
         _fail("dataset_bundle_invalid")
     if bundle.get("dataset_sha256") != EXPECTED_DATASET_SHA256:
         _fail("dataset_fingerprint_mismatch")
-    raw_manifest, raw_corpus, raw_queries = (
-        bundle.get("manifest_bytes"), bundle.get("corpus_bytes"), bundle.get("query_bytes"),
-    )
-    if any(type(raw) is not bytes for raw in (raw_manifest, raw_corpus, raw_queries)):
-        _fail("dataset_bundle_bytes_missing")
-    if dataset_validator.fingerprint_dataset(raw_corpus, raw_queries) != EXPECTED_DATASET_SHA256:
-        _fail("dataset_fingerprint_mismatch")
-    try:
-        dataset_validator.validate_dataset_bytes(raw_corpus, raw_queries, raw_manifest)
-        byte_manifest = dataset_validator.parse_json_bytes(raw_manifest, "manifest_invalid")
-        byte_corpus = dataset_validator.parse_jsonl_bytes(raw_corpus, "corpus")
-        byte_queries = dataset_validator.parse_jsonl_bytes(raw_queries, "queries")
-    except dataset_validator.DatasetValidationError as exc:
-        _fail(exc.code)
-    if (byte_manifest != manifest or byte_corpus != corpus or byte_queries != queries):
-        _fail("dataset_parsed_evidence_mismatch")
     if manifest.get("dataset_sha256") != EXPECTED_DATASET_SHA256:
         _fail("dataset_fingerprint_mismatch")
     contract_meta = manifest.get("metric_contract")
@@ -164,20 +195,25 @@ def _validate_bundle(bundle: Any) -> tuple[dict[str, Any], list[dict[str, Any]],
         "historical_report_sha256": EXPECTED_V1_REPORT_SHA256,
     }:
         _fail("historical_v1_fingerprint_mismatch")
-    development_queries = [row for row in queries if type(row) is dict and row.get("split") == DEVELOPMENT_SPLIT]
-    development_chunks = [row for row in corpus if type(row) is dict and row.get("split") == DEVELOPMENT_SPLIT]
-    if (len(queries) != 160 or len(corpus) != 240
-            or len(development_queries) != EXPECTED_DEVELOPMENT_QUERY_COUNT
-            or len(development_chunks) != EXPECTED_DEVELOPMENT_CHUNK_COUNT):
+    if bundle.get("v2_development_report_sha256") != EXPECTED_V2_DEVELOPMENT_REPORT_SHA256:
+        _fail("historical_v2_report_fingerprint_mismatch")
+    if (len(queries) != EXPECTED_DEVELOPMENT_QUERY_COUNT
+            or len(corpus) != EXPECTED_DEVELOPMENT_CHUNK_COUNT):
         _fail("development_partition_count_invalid")
     if any(type(row) is not dict for row in corpus + queries):
         _fail("dataset_record_invalid")
-    query_ids = [row.get("query_id") for row in development_queries]
-    chunk_ids = [row.get("chunk_id") for row in development_chunks]
+    if any(row.get("split") != DEVELOPMENT_SPLIT for row in corpus + queries):
+        _fail("mixed_partition_input_denied")
+    evidence_hash = bundle.get("development_evidence_sha256")
+    if (type(evidence_hash) is not str
+            or evidence_hash != development_evidence_fingerprint(corpus, queries)):
+        _fail("development_evidence_fingerprint_mismatch")
+    query_ids = [row.get("query_id") for row in queries]
+    chunk_ids = [row.get("chunk_id") for row in corpus]
     if (any(type(item) is not str or not item for item in query_ids + chunk_ids)
             or len(query_ids) != len(set(query_ids)) or len(chunk_ids) != len(set(chunk_ids))):
         _fail("development_identifier_invalid")
-    return manifest, development_chunks, development_queries
+    return manifest, corpus, queries
 
 
 def _round(value: float | None) -> float | None:

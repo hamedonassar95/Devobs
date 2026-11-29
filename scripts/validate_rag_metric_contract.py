@@ -3,14 +3,21 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import math
+import os
 import stat
 import sys
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
+
+try:
+    from scripts.knowledge_evaluation_access import SealedAccessError, require_sealed_access
+except ModuleNotFoundError:  # Direct script execution from scripts/.
+    from knowledge_evaluation_access import SealedAccessError, require_sealed_access
 
 try:
     from scripts.evaluate_synthetic_rag import (
@@ -538,7 +545,15 @@ def build_contract_review_report(
     }
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--confirm-sealed-evaluation", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        require_sealed_access(args.confirm_sealed_evaluation, os.environ)
+    except SealedAccessError as exc:
+        print(f"RAG metric contract validation failed: {exc.code}", file=sys.stderr)
+        return 2
     try:
         contract_raw = _read_bounded_regular_file(CONTRACT_PATH, MAX_CONTRACT_BYTES, "contract_unavailable")
         schema_raw = _read_bounded_regular_file(SCHEMA_PATH, MAX_CONTRACT_BYTES, "contract_schema_unavailable")

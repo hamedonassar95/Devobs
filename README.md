@@ -81,10 +81,14 @@ targets were not met. No answer generation or production integration is
 enabled.
 
 [KI evaluation CI separation](docs/knowledge/EVALUATION_CI_ISOLATION.md)
-keeps routine Python CI away from decoding or evaluating the frozen held-out
-records. The controlled held-out workflow is manual, main-only, and fails closed
-until reviewer protection for its GitHub environment is verified. Frozen
-dataset and historical report checks in routine CI are byte-only.
+keeps routine Python CI away from decoding or evaluating frozen held-out
+records. Legacy V1 tests use generated synthetic fixtures; V2 benchmark and
+decision tests use development records only. Frozen dataset and historical
+report checks are raw-byte-only. The controlled workflow is manual and
+main-only, but held-out execution remains unavailable because no executor is
+configured and environment protection has not passed its fail-closed checks.
+The holdout is procedural, not confidential: public-repository records remain
+accessible outside routine CI.
 
 ## Offline Performance Intelligence foundation
 

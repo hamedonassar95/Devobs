@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class SuiteClassificationTests(unittest.TestCase):
-    def test_known_heldout_test_ids_are_controlled(self):
+    def test_known_rag_and_policy_tests_remain_in_standard_ci(self):
         ids = [
             "tests.test_rag_evaluation_engine.RAGEvaluationEngineTests.test_approved_dataset_and_counts_are_reported",
             "tests.test_synthetic_evaluation.SyntheticEvaluationDatasetTests.test_valid_dataset_has_required_minimum_and_deterministic_summary",
@@ -25,32 +25,7 @@ class SuiteClassificationTests(unittest.TestCase):
             "tests.test_rag_metric_contract.PrecisionFeasibilityTests.test_hand_calculated_fixed_k_bounds_and_normalization",
         ]
         actual = suite_runner.classify_test_ids(ids, suite_runner.inventory_digest(ids))
-        self.assertEqual([actual[item] for item in ids], ["controlled", "controlled", "controlled", "controlled", "standard", "standard"])
-
-        def forbidden_heldout_case(case):
-            case.fail("a standard selection must never execute this controlled case")
-
-        def standard_metric_case(case):
-            case.assertTrue(True)
-
-        HeldoutCase = type("RAGEvaluationEngineTests", (unittest.TestCase,), {
-            "__module__": "tests.test_rag_evaluation_engine",
-            "test_approved_dataset_and_counts_are_reported": forbidden_heldout_case,
-        })
-        MetricCase = type("RAGEvaluationMetricsTests", (unittest.TestCase,), {
-            "__module__": "tests.test_rag_evaluation_engine",
-            "test_hand_calculated_binary_relevance_metrics": standard_metric_case,
-        })
-        heldout_case = HeldoutCase("test_approved_dataset_and_counts_are_reported")
-        metric_case = MetricCase("test_hand_calculated_binary_relevance_metrics")
-        selected, counts = suite_runner.select_test_cases(
-            [heldout_case, metric_case],
-            {heldout_case.id(): "controlled", metric_case.id(): "standard"},
-            "standard",
-            authorized=False,
-        )
-        self.assertEqual([case.id() for case in selected], [metric_case.id()])
-        self.assertEqual(counts, {"standard": 1, "controlled": 1})
+        self.assertEqual(set(actual.values()), {"standard"})
 
     def test_unknown_test_path_fails_closed(self):
         ids = ["other.tests.TestCase.test_unclassified"]
@@ -240,11 +215,14 @@ class FrozenArtifactIntegrityTests(unittest.TestCase):
         hashes = suite_runner.verify_frozen_artifact_hashes(ROOT)
         self.assertEqual(hashes["dataset_sha256"], "f9c39f9ef43576aae519c39350031652316029b7d7ff7a291c5c6ac53d8e85e9")
         self.assertEqual(hashes["historical_report_sha256"], "a66c1cbbf113e3e0671de707995be6dc8fa730201dabb8ebbedff0795c0ff7c6")
+        self.assertEqual(hashes["v2_dataset_sha256"], "9e07e8aaaba18d1b1157e76d460e6707acdcea0f3d8b6d8283bafcd21757643e")
+        self.assertEqual(hashes["v2_development_report_sha256"], "979d2bbf2ec50a3fa0c4988c25d053363efd432b020b8b2f5f7bfe9852a09f38")
 
     def test_byte_hash_verification_does_not_parse_json_records(self):
         with mock.patch.object(suite_runner.json, "loads", side_effect=AssertionError("must remain byte-only")):
             result = suite_runner.verify_frozen_artifact_hashes(ROOT)
         self.assertEqual(result["dataset_sha256"], "f9c39f9ef43576aae519c39350031652316029b7d7ff7a291c5c6ac53d8e85e9")
+        self.assertEqual(result["v2_dataset_sha256"], "9e07e8aaaba18d1b1157e76d460e6707acdcea0f3d8b6d8283bafcd21757643e")
 
     def test_development_split_evaluation_uses_only_temporary_synthetic_records(self):
         from scripts.knowledge_retrieval import build_index
