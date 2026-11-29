@@ -1,3 +1,15 @@
+## Verified merged KI-3 reconciliation PR #793 (2026-11-29)
+
+- **VERIFIED (GitHub):** [PR #793](https://github.com/hamedonassar95/Devobs/pull/793) merged exact head `a613c276cd0b335b38e258f68fc2bb200ae0479c` at main SHA `8eacf9cda8ef91b37f6ede008838acb8e31e7e84`. Exact-head CI `46246908702` and CodeQL `46246906989` succeeded; push CI `46246907211` succeeded. Post-merge main CI `46247480126` and CodeQL `46247479511` succeeded on the merge SHA.
+- **VERIFIED (scope):** The change pins line endings for the existing frozen KI-3 V1 fixtures so byte-level checks remain reproducible across checkouts. It does not change the V1 content, labels, or historical results.
+- **RECONCILIATION:** Adding the previously omitted merged records for PRs #798 and #793 takes the offline ledger from **325 to 327** entries; its PR-number-ordered `latest_pr` is **798**. P01 remains **BLOCKED / NO-GO**, AI-9 **BLOCKED**, and Codex runtime **OPEN**.
+
+## Verified merged RAG metric feasibility contract PR #798 (2026-11-29)
+
+- **VERIFIED (GitHub):** [PR #798](https://github.com/hamedonassar95/Devobs/pull/798) merged exact head `b509f358bd862a7d303947210f2168d1c3529c1f` as `b09c83cc2b170f2ccbdf65670d0b41a6f683998d`. Exact-head CI `46208440060` and CodeQL `46208437286` succeeded. Post-merge main CI `46209009942` and CodeQL `46209009835` succeeded on the merge SHA.
+- **VERIFIED (scope):** The new versioned metric contract keeps its proposed thresholds inactive and `PENDING_HUMAN_REVIEW`, adds mathematical feasibility checks and normalized precision diagnostics, and preserves historical `BELOW_TARGET` evidence. No acceptance threshold or production gate was activated.
+- **LIMITS:** AI 2027 is a speculative forecasting reference; its content was not ingested, and its license remains unknown. P01 remains **BLOCKED / NO-GO**, AI-9 **BLOCKED**, and Codex runtime **OPEN**.
+
 ## Verified merged PR #789; KI-2 deterministic local ingestion (2026-11-27)
 
 - **VERIFIED (GitHub):** [PR #789](https://github.com/hamedonassar95/Devobs/pull/789) merged exact head `e75f88d615b2066d5b560200de1e4afcc4a99b6d` as `origin/main` SHA `d1ccb4d681a775404a0ac1e74977d9c2507fd83e` at `2026-11-27T04:24:01Z`. Exact-head CI [45935847760](https://github.com/hamedonassar95/Devobs/actions/runs/45935847760) and CodeQL [45935843199](https://github.com/hamedonassar95/Devobs/actions/runs/45935843199) succeeded. Post-merge main CI [45939715685](https://github.com/hamedonassar95/Devobs/actions/runs/45939715685) and CodeQL [45939715054](https://github.com/hamedonassar95/Devobs/actions/runs/45939715054) succeeded on the exact merge SHA; production-release and controlled-incident-drill jobs were skipped by their policy conditions.

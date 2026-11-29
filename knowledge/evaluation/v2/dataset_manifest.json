@@ -1,0 +1,1469 @@
+{
+  "acceptance_status": "PENDING_HUMAN_REVIEW",
+  "categories": [
+    "devops_ci_cd",
+    "infrastructure_reliability",
+    "ai_agent_orchestration",
+    "knowledge_retrieval",
+    "mlops_llmops",
+    "synthetic_cinematic_workflows",
+    "unanswerable",
+    "project_isolation_access_control"
+  ],
+  "chunk_counts": {
+    "by_language": {
+      "ar": 120,
+      "en": 120
+    },
+    "by_project": {
+      "CINEFORGE_AI": 120,
+      "DEVOBS": 120
+    },
+    "by_split": {
+      "development": 120,
+      "sealed_evaluation": 120
+    },
+    "by_topic": {
+      "ai_agent_orchestration": 30,
+      "devops_ci_cd": 30,
+      "infrastructure_reliability": 30,
+      "knowledge_retrieval": 30,
+      "mlops_llmops": 30,
+      "project_isolation_access_control": 30,
+      "synthetic_cinematic_workflows": 30,
+      "unanswerable": 30
+    }
+  },
+  "copyrighted_content_included": false,
+  "dataset_id": "devobs-independent-rag-evaluation",
+  "dataset_revision": "2026-11-29-v2",
+  "dataset_sha256": "9e07e8aaaba18d1b1157e76d460e6707acdcea0f3d8b6d8283bafcd21757643e",
+  "description": "Independently authored, synthetic-only offline RAG evaluation fixture; no retrieval or sealed tuning performed.",
+  "embeddings_included": false,
+  "external_content_included": false,
+  "external_ingestion_permission": "DENIED",
+  "files": [
+    {
+      "kind": "corpus",
+      "path": "synthetic_corpus.jsonl",
+      "record_count": 240,
+      "sha256": "5774d5b8a059c0dc01e0f84f89cb43be537ea0141dd9778f5de21768dc292b9a"
+    },
+    {
+      "kind": "queries",
+      "path": "synthetic_queries.jsonl",
+      "record_count": 160,
+      "sha256": "e19b46528b24751dcf540ec63e14dd9071dd8884dd8287c2f713c95001baffe8"
+    }
+  ],
+  "metric_contract": {
+    "acceptance_criteria": [
+      {
+        "metric_id": "recall_at_5",
+        "operator": ">=",
+        "rationale": "Provisional retrieval-coverage goal retained for review; validate independently on a fresh evaluation set before activation.",
+        "threshold": 0.9
+      },
+      {
+        "metric_id": "normalized_precision_at_5",
+        "operator": ">=",
+        "rationale": "Provisional requirement to retain at least 95 percent of the theoretical macro fixed-K precision ceiling; this value is not justified solely by the existing benchmark and requires independent review and a fresh evaluation set.",
+        "threshold": 0.95
+      },
+      {
+        "metric_id": "mrr",
+        "operator": ">=",
+        "rationale": "Provisional ranking target; calibrate and validate on a fresh evaluation set before activation.",
+        "threshold": 0.95
+      },
+      {
+        "metric_id": "ndcg_at_5",
+        "operator": ">=",
+        "rationale": "Provisional top-five ranking target; validate independently on a fresh evaluation set before activation.",
+        "threshold": 0.9
+      },
+      {
+        "metric_id": "cross_project_isolation_violations",
+        "operator": "==",
+        "rationale": "No synthetic cross-project result may be returned; this does not prove authenticated runtime isolation.",
+        "threshold": 0
+      },
+      {
+        "metric_id": "cross_split_isolation_violations",
+        "operator": "==",
+        "rationale": "No held-out/development result leakage may be returned in this evaluation.",
+        "threshold": 0
+      }
+    ],
+    "active": false,
+    "approval_status": "PENDING_HUMAN_REVIEW",
+    "contract_version": "devobs-rag-metrics-v2.0.0",
+    "feasibility": {
+      "by_project": {
+        "CINEFORGE_AI": {
+          "development": {
+            "answerable_query_count": 25,
+            "criteria": [
+              {
+                "maximum_attainable": 1.0,
+                "metric_id": "recall_at_5",
+                "operator": ">=",
+                "status": "FEASIBLE",
+                "threshold": 0.9
+              },
+              {
+                "maximum_attainable": 1.0,
+                "metric_id": "normalized_precision_at_5",
+                "operator": ">=",
+                "status": "FEASIBLE",
+                "threshold": 0.95
+              },
+              {
+                "maximum_attainable": 1.0,
+                "metric_id": "mrr",
+                "operator": ">=",
+                "status": "FEASIBLE",
+                "threshold": 0.95
+              },
+              {
+                "maximum_attainable": 1.0,
+                "metric_id": "ndcg_at_5",
+                "operator": ">=",
+                "status": "FEASIBLE",
+                "threshold": 0.9
+              },
+              {
+                "maximum_attainable": 0.0,
+                "metric_id": "cross_project_isolation_violations",
+                "operator": "==",
+                "status": "FEASIBLE",
+                "threshold": 0
+              },
+              {
+                "maximum_attainable": 0.0,
+                "metric_id": "cross_split_isolation_violations",
+                "operator": "==",
+                "status": "FEASIBLE",
+                "threshold": 0
+              }
+            ],
+            "cross_project_isolation_violations_minimum": 0,
+            "cross_split_isolation_violations_minimum": 0,
+            "mrr_upper_bound": 1.0,
+            "ndcg_at_5_upper_bound": 1.0,
+            "normalized_precision_at_5_upper_bound": 1.0,
+            "oracle_precision_at_5_upper_bound": 0.125,
+            "oracle_precision_at_5_upper_bound_exact": "1/8",
+            "query_count": 40,
+            "recall_at_5_upper_bound": 1.0,
+            "recall_at_5_upper_bound_exact": "1/1",
+            "retrieval_metrics_measured": false,
+            "unanswerable_query_count": 15
+          },
+          "sealed_evaluation": {
+            "answerable_query_count": 27,
+            "criteria": [
+              {
+                "maximum_attainable": 1.0,
+                "metric_id": "recall_at_5",
+                "operator": ">=",
+                "status": "FEASIBLE",
+                "threshold": 0.9
+              },
+              {
+                "maximum_attainable": 1.0,
+                "metric_id": "normalized_precision_at_5",
+                "operator": ">=",
+                "status": "FEASIBLE",
+                "threshold": 0.95
+              },
+              {
+                "maximum_attainable": 1.0,
+                "metric_id": "mrr",
+                "operator": ">=",
+                "status": "FEASIBLE",
+                "threshold": 0.95
+              },
+              {
+                "maximum_attainable": 1.0,
+                "metric_id": "ndcg_at_5",
+                "operator": ">=",
+                "status": "FEASIBLE",
+                "threshold": 0.9
+              },
+              {
+                "maximum_attainable": 0.0,
+                "metric_id": "cross_project_isolation_violations",
+                "operator": "==",
+                "status": "FEASIBLE",
+                "threshold": 0
+              },
+              {
+                "maximum_attainable": 0.0,
+                "metric_id": "cross_split_isolation_violations",
+                "operator": "==",
+                "status": "FEASIBLE",
+                "threshold": 0
+              }
+            ],
+            "cross_project_isolation_violations_minimum": 0,
+            "cross_split_isolation_violations_minimum": 0,
+            "mrr_upper_bound": 1.0,
+            "ndcg_at_5_upper_bound": 1.0,
+            "normalized_precision_at_5_upper_bound": 1.0,
+            "oracle_precision_at_5_upper_bound": 0.135,
+            "oracle_precision_at_5_upper_bound_exact": "27/200",
+            "query_count": 40,
+            "recall_at_5_upper_bound": 1.0,
+            "recall_at_5_upper_bound_exact": "1/1",
+            "retrieval_metrics_measured": false,
+            "unanswerable_query_count": 13
+          }
+        },
+        "DEVOBS": {
+          "development": {
+            "answerable_query_count": 27,
+            "criteria": [
+              {
+                "maximum_attainable": 1.0,
+                "metric_id": "recall_at_5",
+                "operator": ">=",
+                "status": "FEASIBLE",
+                "threshold": 0.9
+              },
+              {
+                "maximum_attainable": 1.0,
+                "metric_id": "normalized_precision_at_5",
+                "operator": ">=",
+                "status": "FEASIBLE",
+                "threshold": 0.95
+              },
+              {
+                "maximum_attainable": 1.0,
+                "metric_id": "mrr",
+                "operator": ">=",
+                "status": "FEASIBLE",
+                "threshold": 0.95
+              },
+              {
+                "maximum_attainable": 1.0,
+                "metric_id": "ndcg_at_5",
+                "operator": ">=",
+                "status": "FEASIBLE",
+                "threshold": 0.9
+              },
+              {
+                "maximum_attainable": 0.0,
+                "metric_id": "cross_project_isolation_violations",
+                "operator": "==",
+                "status": "FEASIBLE",
+                "threshold": 0
+              },
+              {
+                "maximum_attainable": 0.0,
+                "metric_id": "cross_split_isolation_violations",
+                "operator": "==",
+                "status": "FEASIBLE",
+                "threshold": 0
+              }
+            ],
+            "cross_project_isolation_violations_minimum": 0,
+            "cross_split_isolation_violations_minimum": 0,
+            "mrr_upper_bound": 1.0,
+            "ndcg_at_5_upper_bound": 1.0,
+            "normalized_precision_at_5_upper_bound": 1.0,
+            "oracle_precision_at_5_upper_bound": 0.135,
+            "oracle_precision_at_5_upper_bound_exact": "27/200",
+            "query_count": 40,
+            "recall_at_5_upper_bound": 1.0,
+            "recall_at_5_upper_bound_exact": "1/1",
+            "retrieval_metrics_measured": false,
+            "unanswerable_query_count": 13
+          },
+          "sealed_evaluation": {
+            "answerable_query_count": 25,
+            "criteria": [
+              {
+                "maximum_attainable": 1.0,
+                "metric_id": "recall_at_5",
+                "operator": ">=",
+                "status": "FEASIBLE",
+                "threshold": 0.9
+              },
+              {
+                "maximum_attainable": 1.0,
+                "metric_id": "normalized_precision_at_5",
+                "operator": ">=",
+                "status": "FEASIBLE",
+                "threshold": 0.95
+              },
+              {
+                "maximum_attainable": 1.0,
+                "metric_id": "mrr",
+                "operator": ">=",
+                "status": "FEASIBLE",
+                "threshold": 0.95
+              },
+              {
+                "maximum_attainable": 1.0,
+                "metric_id": "ndcg_at_5",
+                "operator": ">=",
+                "status": "FEASIBLE",
+                "threshold": 0.9
+              },
+              {
+                "maximum_attainable": 0.0,
+                "metric_id": "cross_project_isolation_violations",
+                "operator": "==",
+                "status": "FEASIBLE",
+                "threshold": 0
+              },
+              {
+                "maximum_attainable": 0.0,
+                "metric_id": "cross_split_isolation_violations",
+                "operator": "==",
+                "status": "FEASIBLE",
+                "threshold": 0
+              }
+            ],
+            "cross_project_isolation_violations_minimum": 0,
+            "cross_split_isolation_violations_minimum": 0,
+            "mrr_upper_bound": 1.0,
+            "ndcg_at_5_upper_bound": 1.0,
+            "normalized_precision_at_5_upper_bound": 1.0,
+            "oracle_precision_at_5_upper_bound": 0.125,
+            "oracle_precision_at_5_upper_bound_exact": "1/8",
+            "query_count": 40,
+            "recall_at_5_upper_bound": 1.0,
+            "recall_at_5_upper_bound_exact": "1/1",
+            "retrieval_metrics_measured": false,
+            "unanswerable_query_count": 15
+          }
+        }
+      },
+      "development": {
+        "answerable_query_count": 52,
+        "criteria": [
+          {
+            "maximum_attainable": 1.0,
+            "metric_id": "recall_at_5",
+            "operator": ">=",
+            "status": "FEASIBLE",
+            "threshold": 0.9
+          },
+          {
+            "maximum_attainable": 1.0,
+            "metric_id": "normalized_precision_at_5",
+            "operator": ">=",
+            "status": "FEASIBLE",
+            "threshold": 0.95
+          },
+          {
+            "maximum_attainable": 1.0,
+            "metric_id": "mrr",
+            "operator": ">=",
+            "status": "FEASIBLE",
+            "threshold": 0.95
+          },
+          {
+            "maximum_attainable": 1.0,
+            "metric_id": "ndcg_at_5",
+            "operator": ">=",
+            "status": "FEASIBLE",
+            "threshold": 0.9
+          },
+          {
+            "maximum_attainable": 0.0,
+            "metric_id": "cross_project_isolation_violations",
+            "operator": "==",
+            "status": "FEASIBLE",
+            "threshold": 0
+          },
+          {
+            "maximum_attainable": 0.0,
+            "metric_id": "cross_split_isolation_violations",
+            "operator": "==",
+            "status": "FEASIBLE",
+            "threshold": 0
+          }
+        ],
+        "cross_project_isolation_violations_minimum": 0,
+        "cross_split_isolation_violations_minimum": 0,
+        "mrr_upper_bound": 1.0,
+        "ndcg_at_5_upper_bound": 1.0,
+        "normalized_precision_at_5_upper_bound": 1.0,
+        "oracle_precision_at_5_upper_bound": 0.13,
+        "oracle_precision_at_5_upper_bound_exact": "13/100",
+        "query_count": 80,
+        "recall_at_5_upper_bound": 1.0,
+        "recall_at_5_upper_bound_exact": "1/1",
+        "retrieval_metrics_measured": false,
+        "unanswerable_query_count": 28
+      },
+      "sealed_evaluation": {
+        "answerable_query_count": 52,
+        "criteria": [
+          {
+            "maximum_attainable": 1.0,
+            "metric_id": "recall_at_5",
+            "operator": ">=",
+            "status": "FEASIBLE",
+            "threshold": 0.9
+          },
+          {
+            "maximum_attainable": 1.0,
+            "metric_id": "normalized_precision_at_5",
+            "operator": ">=",
+            "status": "FEASIBLE",
+            "threshold": 0.95
+          },
+          {
+            "maximum_attainable": 1.0,
+            "metric_id": "mrr",
+            "operator": ">=",
+            "status": "FEASIBLE",
+            "threshold": 0.95
+          },
+          {
+            "maximum_attainable": 1.0,
+            "metric_id": "ndcg_at_5",
+            "operator": ">=",
+            "status": "FEASIBLE",
+            "threshold": 0.9
+          },
+          {
+            "maximum_attainable": 0.0,
+            "metric_id": "cross_project_isolation_violations",
+            "operator": "==",
+            "status": "FEASIBLE",
+            "threshold": 0
+          },
+          {
+            "maximum_attainable": 0.0,
+            "metric_id": "cross_split_isolation_violations",
+            "operator": "==",
+            "status": "FEASIBLE",
+            "threshold": 0
+          }
+        ],
+        "cross_project_isolation_violations_minimum": 0,
+        "cross_split_isolation_violations_minimum": 0,
+        "mrr_upper_bound": 1.0,
+        "ndcg_at_5_upper_bound": 1.0,
+        "normalized_precision_at_5_upper_bound": 1.0,
+        "oracle_precision_at_5_upper_bound": 0.13,
+        "oracle_precision_at_5_upper_bound_exact": "13/100",
+        "query_count": 80,
+        "recall_at_5_upper_bound": 1.0,
+        "recall_at_5_upper_bound_exact": "1/1",
+        "retrieval_metrics_measured": false,
+        "unanswerable_query_count": 28
+      }
+    },
+    "source_contract_sha256": "04a3dde9386f717271c32bb749dbcbcc74eb777ec2844fae7298a7fa778cb572"
+  },
+  "paid_api_calls_made": false,
+  "project_ids": [
+    "DEVOBS",
+    "CINEFORGE_AI"
+  ],
+  "query_counts": {
+    "by_category": {
+      "ai_agent_orchestration": 20,
+      "devops_ci_cd": 20,
+      "infrastructure_reliability": 20,
+      "knowledge_retrieval": 20,
+      "mlops_llmops": 20,
+      "project_isolation_access_control": 20,
+      "synthetic_cinematic_workflows": 20,
+      "unanswerable": 20
+    },
+    "by_language": {
+      "ar": 80,
+      "en": 80
+    },
+    "by_project": {
+      "CINEFORGE_AI": 80,
+      "DEVOBS": 80
+    },
+    "by_split": {
+      "development": 80,
+      "sealed_evaluation": 80
+    }
+  },
+  "retrieval_evaluation_performed": false,
+  "schema_version": 1,
+  "sealed_split_tuning_performed": false,
+  "sources": [
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "c59b79533295af1ad38e0d608a23dcf937d81b5197dfcd15358d1aa4bede821e",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/cineforge-ai-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-dev-cineforge_ai-ai-agent-orchestration",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-dev-cineforge_ai-ai-agent-orchestration",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-cineforge-v2"
+      },
+      "project_id": "CINEFORGE_AI",
+      "split": "development",
+      "synthetic_source_id": "source-v2-dev-cineforge_ai-ai-agent-orchestration"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "de78a0f07a206a6717c69ca5b50c6ceb5a0ff921599ecb3a31c0d5c1ea68f717",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/cineforge-ai-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-dev-cineforge_ai-devops-ci-cd",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-dev-cineforge_ai-devops-ci-cd",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-cineforge-v2"
+      },
+      "project_id": "CINEFORGE_AI",
+      "split": "development",
+      "synthetic_source_id": "source-v2-dev-cineforge_ai-devops-ci-cd"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "b567c87b556d4d09645d298f7190565610190a33f0b02ff707f4a765df81e05e",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/cineforge-ai-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-dev-cineforge_ai-infrastructure-reliability",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-dev-cineforge_ai-infrastructure-reliability",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-cineforge-v2"
+      },
+      "project_id": "CINEFORGE_AI",
+      "split": "development",
+      "synthetic_source_id": "source-v2-dev-cineforge_ai-infrastructure-reliability"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "3be53a83e49dcca468a3d22d3767518918feb711920f94f7da4466e6e6f0d9eb",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/cineforge-ai-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-dev-cineforge_ai-knowledge-retrieval",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-dev-cineforge_ai-knowledge-retrieval",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-cineforge-v2"
+      },
+      "project_id": "CINEFORGE_AI",
+      "split": "development",
+      "synthetic_source_id": "source-v2-dev-cineforge_ai-knowledge-retrieval"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "5de59cfe6e35200d43026b66c7b20942a37661e4d1a3669d6b0e46a976f8455c",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/cineforge-ai-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-dev-cineforge_ai-mlops-llmops",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-dev-cineforge_ai-mlops-llmops",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-cineforge-v2"
+      },
+      "project_id": "CINEFORGE_AI",
+      "split": "development",
+      "synthetic_source_id": "source-v2-dev-cineforge_ai-mlops-llmops"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "6b77ecac6c1bd4578bfb7abab328764467967ad2f35fb444cf85343fcd28e802",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/cineforge-ai-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-dev-cineforge_ai-project-isolation-access-control",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-dev-cineforge_ai-project-isolation-access-control",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-cineforge-v2"
+      },
+      "project_id": "CINEFORGE_AI",
+      "split": "development",
+      "synthetic_source_id": "source-v2-dev-cineforge_ai-project-isolation-access-control"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "bbdb71bfebb0a7ea32bc964ff5aecc3bb224976f2f1530cb7c185b1dfaf0803a",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/cineforge-ai-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-dev-cineforge_ai-synthetic-cinematic-workflows",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-dev-cineforge_ai-synthetic-cinematic-workflows",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-cineforge-v2"
+      },
+      "project_id": "CINEFORGE_AI",
+      "split": "development",
+      "synthetic_source_id": "source-v2-dev-cineforge_ai-synthetic-cinematic-workflows"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "091f1e606e54240e2167a354e01e16aad30b0f1b8d0e36d589010100b427c34d",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/cineforge-ai-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-dev-cineforge_ai-unanswerable",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-dev-cineforge_ai-unanswerable",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-cineforge-v2"
+      },
+      "project_id": "CINEFORGE_AI",
+      "split": "development",
+      "synthetic_source_id": "source-v2-dev-cineforge_ai-unanswerable"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "654e1069deada60e3bedc398be435e0ad7cb2bb03cd5d9ddbd0c6aac0f313006",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/devobs-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-dev-devobs-ai-agent-orchestration",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-dev-devobs-ai-agent-orchestration",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-devobs-v2"
+      },
+      "project_id": "DEVOBS",
+      "split": "development",
+      "synthetic_source_id": "source-v2-dev-devobs-ai-agent-orchestration"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "898848302be2f555a4fdd6118799feb44d9b429603e8cd5bc4e2b8b3a5ec621c",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/devobs-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-dev-devobs-devops-ci-cd",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-dev-devobs-devops-ci-cd",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-devobs-v2"
+      },
+      "project_id": "DEVOBS",
+      "split": "development",
+      "synthetic_source_id": "source-v2-dev-devobs-devops-ci-cd"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "44ff228e51941743868b08f2ed94c0fcd4783413d499c7d50d5231a80ce80db9",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/devobs-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-dev-devobs-infrastructure-reliability",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-dev-devobs-infrastructure-reliability",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-devobs-v2"
+      },
+      "project_id": "DEVOBS",
+      "split": "development",
+      "synthetic_source_id": "source-v2-dev-devobs-infrastructure-reliability"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "9dd28f2733513554e29516deb7136a745b3576816cd5a5d1a556ef6bf1cae58c",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/devobs-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-dev-devobs-knowledge-retrieval",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-dev-devobs-knowledge-retrieval",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-devobs-v2"
+      },
+      "project_id": "DEVOBS",
+      "split": "development",
+      "synthetic_source_id": "source-v2-dev-devobs-knowledge-retrieval"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "5565beda22e9cf87cec63ebb92e42a6b53240aa855bb088221bccb34b436e240",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/devobs-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-dev-devobs-mlops-llmops",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-dev-devobs-mlops-llmops",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-devobs-v2"
+      },
+      "project_id": "DEVOBS",
+      "split": "development",
+      "synthetic_source_id": "source-v2-dev-devobs-mlops-llmops"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "34ded073e2af1acb426f64f4f33211711f11e6efe4cee0f0fa3944f4007dd4e7",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/devobs-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-dev-devobs-project-isolation-access-control",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-dev-devobs-project-isolation-access-control",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-devobs-v2"
+      },
+      "project_id": "DEVOBS",
+      "split": "development",
+      "synthetic_source_id": "source-v2-dev-devobs-project-isolation-access-control"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "4ba02eb2b5d30fc609ccef08b3271a7e8ec0c8a201c0d1b0239da068b7ef547a",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/devobs-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-dev-devobs-synthetic-cinematic-workflows",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-dev-devobs-synthetic-cinematic-workflows",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-devobs-v2"
+      },
+      "project_id": "DEVOBS",
+      "split": "development",
+      "synthetic_source_id": "source-v2-dev-devobs-synthetic-cinematic-workflows"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "c46d651c50488055ca30212b4cce1c8846c1c3d973d02e11e28d76ae5d938708",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/devobs-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-dev-devobs-unanswerable",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-dev-devobs-unanswerable",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-devobs-v2"
+      },
+      "project_id": "DEVOBS",
+      "split": "development",
+      "synthetic_source_id": "source-v2-dev-devobs-unanswerable"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "d2d5ab300ce25f7b6d7fc77411a1d32e2ff24f76cb6faf5c72b5a597e1cbdea0",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/cineforge-ai-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-seal-cineforge_ai-ai-agent-orchestration",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-seal-cineforge_ai-ai-agent-orchestration",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-cineforge-v2"
+      },
+      "project_id": "CINEFORGE_AI",
+      "split": "sealed_evaluation",
+      "synthetic_source_id": "source-v2-seal-cineforge_ai-ai-agent-orchestration"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "3bab00f7eb2d3182dc578ec5108e303f7b98e43918058d9c59ef6e9d4aa6bc1f",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/cineforge-ai-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-seal-cineforge_ai-devops-ci-cd",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-seal-cineforge_ai-devops-ci-cd",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-cineforge-v2"
+      },
+      "project_id": "CINEFORGE_AI",
+      "split": "sealed_evaluation",
+      "synthetic_source_id": "source-v2-seal-cineforge_ai-devops-ci-cd"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "161fc6800cd9c2e1c0fb91e8dfc35c822e578382dd1c19ec39bff1c8f33ba1a7",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/cineforge-ai-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-seal-cineforge_ai-infrastructure-reliability",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-seal-cineforge_ai-infrastructure-reliability",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-cineforge-v2"
+      },
+      "project_id": "CINEFORGE_AI",
+      "split": "sealed_evaluation",
+      "synthetic_source_id": "source-v2-seal-cineforge_ai-infrastructure-reliability"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "0a9a99dcdf5ae49e1970a4461f0adc9556147b5ee41fd0de1ddcd966dadf0394",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/cineforge-ai-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-seal-cineforge_ai-knowledge-retrieval",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-seal-cineforge_ai-knowledge-retrieval",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-cineforge-v2"
+      },
+      "project_id": "CINEFORGE_AI",
+      "split": "sealed_evaluation",
+      "synthetic_source_id": "source-v2-seal-cineforge_ai-knowledge-retrieval"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "cc75b7a2c5aadc91873005cd71e8c76b7119342e2928714072a56975cbd1244a",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/cineforge-ai-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-seal-cineforge_ai-mlops-llmops",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-seal-cineforge_ai-mlops-llmops",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-cineforge-v2"
+      },
+      "project_id": "CINEFORGE_AI",
+      "split": "sealed_evaluation",
+      "synthetic_source_id": "source-v2-seal-cineforge_ai-mlops-llmops"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "5589f6f2437ce72b14e3bf9a56458207739613b106734e019f3452a9f1191f90",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/cineforge-ai-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-seal-cineforge_ai-project-isolation-access-control",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-seal-cineforge_ai-project-isolation-access-control",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-cineforge-v2"
+      },
+      "project_id": "CINEFORGE_AI",
+      "split": "sealed_evaluation",
+      "synthetic_source_id": "source-v2-seal-cineforge_ai-project-isolation-access-control"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "1ff777d558db828bf3299e956d77f0fd423804dcfc8e7e343fb17147101d94a4",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/cineforge-ai-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-seal-cineforge_ai-synthetic-cinematic-workflows",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-seal-cineforge_ai-synthetic-cinematic-workflows",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-cineforge-v2"
+      },
+      "project_id": "CINEFORGE_AI",
+      "split": "sealed_evaluation",
+      "synthetic_source_id": "source-v2-seal-cineforge_ai-synthetic-cinematic-workflows"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "b31af688611d8a125411f26a504564bef6c9aadfbcee604facff3a749261f957",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/cineforge-ai-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-seal-cineforge_ai-unanswerable",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-seal-cineforge_ai-unanswerable",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-cineforge-v2"
+      },
+      "project_id": "CINEFORGE_AI",
+      "split": "sealed_evaluation",
+      "synthetic_source_id": "source-v2-seal-cineforge_ai-unanswerable"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "752a6d577ed6ebca468c50d9f21c91600b990dd5f1b15ffa7f006baa58d39ce0",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/devobs-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-seal-devobs-ai-agent-orchestration",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-seal-devobs-ai-agent-orchestration",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-devobs-v2"
+      },
+      "project_id": "DEVOBS",
+      "split": "sealed_evaluation",
+      "synthetic_source_id": "source-v2-seal-devobs-ai-agent-orchestration"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "bfb5bc158304402e719398eb2b6bd7a325b597a213ff2c182a309a03019912b7",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/devobs-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-seal-devobs-devops-ci-cd",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-seal-devobs-devops-ci-cd",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-devobs-v2"
+      },
+      "project_id": "DEVOBS",
+      "split": "sealed_evaluation",
+      "synthetic_source_id": "source-v2-seal-devobs-devops-ci-cd"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "4063a4b5374a4e089217d9e00f79c74d0c9a56161fe270f193f595fefcf65489",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/devobs-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-seal-devobs-infrastructure-reliability",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-seal-devobs-infrastructure-reliability",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-devobs-v2"
+      },
+      "project_id": "DEVOBS",
+      "split": "sealed_evaluation",
+      "synthetic_source_id": "source-v2-seal-devobs-infrastructure-reliability"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "3848e4ea46d8b6c151819cb30675a25dfa34127e5d8b3cc6f74b09ee512fde22",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/devobs-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-seal-devobs-knowledge-retrieval",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-seal-devobs-knowledge-retrieval",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-devobs-v2"
+      },
+      "project_id": "DEVOBS",
+      "split": "sealed_evaluation",
+      "synthetic_source_id": "source-v2-seal-devobs-knowledge-retrieval"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "ceb865d38814427aea40eb09fa0d808130d852223bc9deec6e532db0d5df5f0e",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/devobs-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-seal-devobs-mlops-llmops",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-seal-devobs-mlops-llmops",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-devobs-v2"
+      },
+      "project_id": "DEVOBS",
+      "split": "sealed_evaluation",
+      "synthetic_source_id": "source-v2-seal-devobs-mlops-llmops"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "76a856d270aa374d2d79ad6081d085e5429af6345a91a88caf9b7a29b2c0662e",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/devobs-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-seal-devobs-project-isolation-access-control",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-seal-devobs-project-isolation-access-control",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-devobs-v2"
+      },
+      "project_id": "DEVOBS",
+      "split": "sealed_evaluation",
+      "synthetic_source_id": "source-v2-seal-devobs-project-isolation-access-control"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "6051c52b494c4e017038306079faa4f93b7224c379d6e7198d84a9bc09a5560b",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/devobs-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-seal-devobs-synthetic-cinematic-workflows",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-seal-devobs-synthetic-cinematic-workflows",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-devobs-v2"
+      },
+      "project_id": "DEVOBS",
+      "split": "sealed_evaluation",
+      "synthetic_source_id": "source-v2-seal-devobs-synthetic-cinematic-workflows"
+    },
+    {
+      "policy": {
+        "approval_status": "APPROVED",
+        "classification": "INTERNAL",
+        "content_sha256": "2991c9f19292d82064941ed2b2f167018f46af4244f77d899b5efce5da7d221b",
+        "deletion_policy": "DELETE_ON_COMPLETION",
+        "ingestion_authorized": true,
+        "license_status": "NOT_APPLICABLE",
+        "owner_id": "synthetic-owner-v2",
+        "provenance": {
+          "approval_reference": "synthetic-fixture-structure-only-v2",
+          "recorded_at": "2026-11-29T12:00:00Z",
+          "recorded_by": "synthetic-author-v2"
+        },
+        "repository_id": "synthetic/devobs-evaluation-v2",
+        "retention_policy": {
+          "max_age_seconds": 3600,
+          "mode": "EPHEMERAL_TEST"
+        },
+        "schema_version": 1,
+        "source_id": "source-v2-seal-devobs-unanswerable",
+        "source_type": "synthetic_fixture",
+        "source_uri": "fixture://source-v2-seal-devobs-unanswerable",
+        "source_version": "v2-fixture-1",
+        "tenant_id": "tenant-devobs-v2"
+      },
+      "project_id": "DEVOBS",
+      "split": "sealed_evaluation",
+      "synthetic_source_id": "source-v2-seal-devobs-unanswerable"
+    }
+  ],
+  "split_policy": {
+    "cross_split_references_allowed": false,
+    "development": "Development labels and chunks are separate from sealed evaluation records.",
+    "sealed_evaluation": "Sealed evaluation data is retained for future separately approved evaluation; no retrieval was executed for v2."
+  },
+  "splits": [
+    "development",
+    "sealed_evaluation"
+  ],
+  "synthetic_only": true
+}
