@@ -79,6 +79,13 @@ synthetic fixtures. Routine V2 evaluation decodes only development records;
 frozen full-dataset evaluation remains disabled until a separately reviewed
 approval process exists. The public holdout is procedural, not confidential.
 
+[Knowledge Decision Gateway V1](docs/knowledge/KNOWLEDGE_DECISION_GATEWAY.md)
+adds an offline `ANSWER` / `CLARIFY` / `ABSTAIN` decision experiment evaluated
+only on the 80-query, 120-chunk V2 development partition. Its policy is
+production-disabled and pending human review; three proposed diagnostic
+targets were not met. No answer generation or production integration is
+enabled.
+
 ## Offline Performance Intelligence foundation
 
 [Performance Intelligence](docs/PERFORMANCE_INTELLIGENCE.md) documents the
