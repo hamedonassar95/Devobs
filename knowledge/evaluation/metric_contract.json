@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "contract_version": "devobs-rag-metrics-v2.0.0",
+  "approval_status": "PENDING_HUMAN_REVIEW",
+  "metric_definitions_sha256": "b91131bfc93b225861ffb591630ac602db8928be83df2c72b8af3363a6e01a4b",
+  "dataset": {
+    "dataset_id": "devobs-synthetic-rag-evaluation",
+    "revision": "2026-11-28-v1",
+    "sha256": "f9c39f9ef43576aae519c39350031652316029b7d7ff7a291c5c6ac53d8e85e9"
+  },
+  "metrics": [
+    {
+      "metric_id": "precision_at_k",
+      "definition_version": "fixed-k-macro-v1",
+      "formula": "mean_q(number_of_unique_relevant_results_in_top_k(q) / k)",
+      "aggregation": "MACRO_ARITHMETIC_MEAN_OVER_ALL_QUERIES_IN_SCOPE",
+      "eligibility": "Only query results authorized by matching declared project_id and split are included; all queries including UNANSWERABLE remain in the population, with zero relevant labels contributing zero precision.",
+      "theoretical_bounds": {
+        "mathematical_range": [0, 1],
+        "dataset_upper_bound": "mean_q(min(number_of_scope_eligible_relevant_chunks(q), k) / k)"
+      },
+      "zero_denominator": "A query with no retrieved results has precision zero because the denominator remains k. An empty query population is invalid evidence."
+    },
+    {
+      "metric_id": "oracle_precision_at_k",
+      "definition_version": "fixed-k-macro-oracle-v1",
+      "formula": "mean_q(min(number_of_scope_eligible_relevant_chunks(q), k) / k)",
+      "aggregation": "MACRO_ARITHMETIC_MEAN_OVER_THE_SAME_ALL_QUERY_POPULATION_AS_PRECISION_AT_K",
+      "eligibility": "Uses the same project, split, authorization, query population, and fixed k denominator as precision_at_k; UNANSWERABLE queries have an empty relevant set and remain in the denominator.",
+      "theoretical_bounds": {
+        "mathematical_range": [0, 1],
+        "dataset_upper_bound": "The value of this metric is the fixed dataset and scope upper bound for precision_at_k."
+      },
+      "zero_denominator": "If the selected query population is empty, reject the evidence. If it contains no eligible relevant chunks, the oracle is zero."
+    },
+    {
+      "metric_id": "normalized_precision_at_k",
+      "definition_version": "ratio_of_macro_fixed-k-v1",
+      "formula": "macro_precision_at_k / macro_oracle_precision_at_k",
+      "aggregation": "RATIO_OF_THE_TWO_MACRO_AGGREGATES_OVER_THE_IDENTICAL_QUERY_POPULATION; DO_NOT_AVERAGE_PER_QUERY_RATIOS",
+      "eligibility": "Exactly the same query, project, split, authorization, and denominator rules as precision_at_k and oracle_precision_at_k.",
+      "theoretical_bounds": {
+        "mathematical_range": [0, 1],
+        "dataset_upper_bound_when_oracle_positive": 1
+      },
+      "zero_denominator": "If macro_oracle_precision_at_k is zero, return null with UNDEFINED_ZERO_ORACLE_DENOMINATOR; any acceptance threshold is INVALID_TARGET because the metric has no signal."
+    },
+    {
+      "metric_id": "micro_precision_at_k",
+      "definition_version": "pooled-returned-results-v1",
+      "formula": "sum_q(relevant_unique_results_in_top_k(q)) / sum_q(unique_returned_results_in_top_k(q))",
+      "aggregation": "MICRO_POOLED_OVER_ACTUALLY_RETURNED_UNIQUE_RESULTS; UNANSWERABLE_QUERY_FALSE_POSITIVES_REMAIN_IN_THE_DENOMINATOR",
+      "eligibility": "Only in-scope returned results are admitted; the metric is diagnostic and is not used to normalize or replace historical macro precision.",
+      "theoretical_bounds": {
+        "mathematical_range": [0, 1],
+        "dataset_upper_bound": "At most one; the observed-result denominator makes the attainable value depend on the eligible labels and returned-result count. The metric is undefined when the returned-result count is zero."
+      },
+      "zero_denominator": "If no unique results are returned in the selected group, return null with UNDEFINED_ZERO_RETURNED_RESULTS."
+    },
+    {
+      "metric_id": "recall_at_5",
+      "definition_version": "answerable-macro-v1",
+      "formula": "mean_answerable_q(relevant_unique_results_in_top_5(q) / number_of_scope_eligible_relevant_chunks(q))",
+      "aggregation": "MACRO_ARITHMETIC_MEAN_OVER_ANSWERABLE_QUERIES_WITH_NONEMPTY_RELEVANCE",
+      "eligibility": "Only ANSWERABLE queries with nonempty in-scope relevance labels; retrieval failures score zero. UNANSWERABLE queries are excluded as in the existing KI-3 metric contract.",
+      "theoretical_bounds": {
+        "mathematical_range": [0, 1],
+        "dataset_upper_bound": "Computed from the relevant label counts and k=5 within each authorized project and split partition."
+      },
+      "zero_denominator": "If there are no eligible answerable queries, return null and do not accept a threshold."
+    },
+    {
+      "metric_id": "mrr",
+      "definition_version": "first-relevant-reciprocal-rank-v1",
+      "formula": "mean_answerable_q(1 / rank_of_first_relevant_result(q)); zero when no relevant result is retrieved",
+      "aggregation": "MACRO_ARITHMETIC_MEAN_OVER_ANSWERABLE_QUERIES_WITH_NONEMPTY_RELEVANCE",
+      "eligibility": "Only ANSWERABLE queries with nonempty in-scope relevance labels; result ranking and first-hit behavior reuse the existing KI-3 implementation.",
+      "theoretical_bounds": {
+        "mathematical_range": [0, 1],
+        "dataset_upper_bound": 1
+      },
+      "zero_denominator": "If there are no eligible answerable queries, return null and do not accept a threshold."
+    },
+    {
+      "metric_id": "ndcg_at_5",
+      "definition_version": "binary-label-ki3-gain-discount-v1",
+      "formula": "DCG@5 / IDCG@5 using the existing KI-3 gain (2^relevance - 1) and log2(rank + 1) discount; binary labels use relevance grade 1",
+      "aggregation": "MACRO_ARITHMETIC_MEAN_OVER_ANSWERABLE_QUERIES_WITH_NONEMPTY_RELEVANCE",
+      "eligibility": "Only ANSWERABLE queries with nonempty in-scope relevance labels; actual retrieved ordering is measured, not asserted by an agent.",
+      "theoretical_bounds": {
+        "mathematical_range": [0, 1],
+        "dataset_upper_bound": 1
+      },
+      "zero_denominator": "If there are no eligible answerable queries or no ideal DCG, return null and do not accept a threshold."
+    },
+    {
+      "metric_id": "cross_project_isolation_violations",
+      "definition_version": "declared-project-scope-count-v1",
+      "formula": "count(returned results whose declared project_id differs from the query project_id)",
+      "aggregation": "SUM_OF_VIOLATIONS_OVER_ALL_EVALUATED_QUERIES",
+      "eligibility": "All evaluation results; this is a synthetic declared-scope check, not authenticated runtime tenant isolation.",
+      "theoretical_bounds": {
+        "mathematical_range": [0, 2000],
+        "acceptance_value": 0
+      },
+      "zero_denominator": "A zero query population is invalid evidence, not proof of zero violations."
+    },
+    {
+      "metric_id": "cross_split_isolation_violations",
+      "definition_version": "declared-split-scope-count-v1",
+      "formula": "count(returned results whose split differs from the query split)",
+      "aggregation": "SUM_OF_VIOLATIONS_OVER_ALL_EVALUATED_QUERIES",
+      "eligibility": "All evaluation results; split filtering is a local dataset control and not a storage security boundary.",
+      "theoretical_bounds": {
+        "mathematical_range": [0, 2000],
+        "acceptance_value": 0
+      },
+      "zero_denominator": "A zero query population is invalid evidence, not proof of zero violations."
+    }
+  ],
+  "historical_contract_reference": {
+    "contract_version": "devobs-rag-evaluator-v1",
+    "report_path": "knowledge/evaluation/reports/ki3-baseline.json",
+    "report_sha256": "a66c1cbbf113e3e0671de707995be6dc8fa730201dabb8ebbedff0795c0ff7c6",
+    "recorded_acceptance_status": "BELOW_TARGET",
+    "recorded_failed_quality_gates": ["precision_at_5", "mrr", "ndcg_at_5"],
+    "recorded_thresholds": {
+      "recall_at_5": 0.9,
+      "precision_at_5": 0.8,
+      "mrr": 0.95,
+      "ndcg_at_5": 0.9
+    },
+    "disposition": "PRESERVE_REPORT_BYTES_AND_RECORDED_BELOW_TARGET_STATUS; NEW_FEASIBILITY_DIAGNOSTIC_DOES_NOT_REWRITE_HISTORY"
+  },
+  "proposed_acceptance": {
+    "approval_status": "PENDING_HUMAN_REVIEW",
+    "active": false,
+    "independent_human_review_required": true,
+    "fresh_evaluation_set_required_before_activation": true,
+    "criteria": [
+      {"metric_id": "recall_at_5", "operator": ">=", "threshold": 0.9, "rationale": "Provisional retrieval-coverage goal retained for review; validate independently on a fresh evaluation set before activation."},
+      {"metric_id": "normalized_precision_at_5", "operator": ">=", "threshold": 0.95, "rationale": "Provisional requirement to retain at least 95 percent of the theoretical macro fixed-K precision ceiling; this value is not justified solely by the existing benchmark and requires independent review and a fresh evaluation set."},
+      {"metric_id": "mrr", "operator": ">=", "threshold": 0.95, "rationale": "Provisional ranking target; calibrate and validate on a fresh evaluation set before activation."},
+      {"metric_id": "ndcg_at_5", "operator": ">=", "threshold": 0.9, "rationale": "Provisional top-five ranking target; validate independently on a fresh evaluation set before activation."},
+      {"metric_id": "cross_project_isolation_violations", "operator": "==", "threshold": 0, "rationale": "No synthetic cross-project result may be returned; this does not prove authenticated runtime isolation."},
+      {"metric_id": "cross_split_isolation_violations", "operator": "==", "threshold": 0, "rationale": "No held-out/development result leakage may be returned in this evaluation."}
+    ]
+  },
+  "research_reference": {
+    "title": "AI 2027",
+    "url": "https://ai-2027.com/",
+    "publication_date": "2025-04-03",
+    "publication_date_status": "TASK_PROVIDED_NOT_INDEPENDENTLY_VERIFIED",
+    "classification": "SPECULATIVE_FORECASTING_REFERENCE",
+    "license_status": "UNKNOWN",
+    "content_ingestion": "DENIED",
+    "use_boundary": "Defensive evaluation controls are Devobs engineering decisions and are not attributed to the publication's speculative forecasts."
+  }
+}

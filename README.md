@@ -39,6 +39,27 @@ bytes; do not regenerate or re-encode those fixtures. This does not establish
 authenticated tenant isolation, production search quality, storage, or runtime
 readiness.
 
+[Research source rights and relevance assessment](docs/knowledge/RESEARCH_RIGHTS_ASSESSMENT.md)
+records metadata-only evidence for the registry's RAG evaluation source. The
+assessment remains `PENDING_HUMAN_REVIEW`; external ingestion remains `DENIED`,
+and no copyrighted source content, embeddings, or paid evaluation calls are
+included.
+
+[The synthetic RAG evaluation dataset](docs/knowledge/SYNTHETIC_EVALUATION.md)
+adds independently authored English and Arabic development/holdout fixtures
+with project-scope challenge cases. It preserves the KI-3 baseline and does not
+measure retrieval metrics, ingest external content, or change runtime behavior.
+
+[Offline synthetic RAG evaluation engine](docs/knowledge/RAG_EVALUATION_ENGINE.md)
+measures the existing KI-3 BM25 retriever against that checksum-pinned dataset,
+records every query outcome, and fails closed on invalid evidence or isolation
+violations. Its measured quality status is `BELOW_TARGET`; all results remain
+synthetic, and evaluation success does not authorize production changes.
+
+[Versioned RAG metric contract](docs/knowledge/RAG_METRIC_CONTRACT.md) defines
+fixed-K Precision feasibility, oracle-normalized diagnostics, historical result
+integrity, and proposed acceptance criteria that remain pending human review.
+
 ## Offline Performance Intelligence foundation
 
 [Performance Intelligence](docs/PERFORMANCE_INTELLIGENCE.md) documents the
@@ -708,3 +729,10 @@ python3 -m unittest discover -s tests -p 'test_graphify_portfolio.py' -v
 exercise anonymous denial, synthetic tenant and owner isolation, and an explicitly
 experimental owner policy. The suite runs only against a demo project on localhost;
 the production Firestore rules remain deny-all.
+
+## Governed research knowledge registry
+
+[Research knowledge registry](docs/knowledge/RESEARCH_REGISTRY.md) and its
+[Devobs/CineForge-AI integration matrix](docs/knowledge/RESEARCH_INTEGRATION_MATRIX.md)
+track bibliographic metadata and original, project-specific research proposals
+only. All external content ingestion remains denied; the projects remain isolated.

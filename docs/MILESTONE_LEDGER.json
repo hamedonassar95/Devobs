@@ -3522,6 +3522,61 @@
       "ci_run_id": 46105446364,
       "verification": "VERIFIED 2026-11-28 (GitHub): PR #790 merged exact head 8e1d1f4984abc7195e3b73363ee66e0ad031fe25 as main SHA f6c3e948d6ad09a4a1de9d16b7e5b02a59ed6826. Exact-head PR checks passed including CI, security, CodeQL, Python 3.12/3.15, postgres-rls, site-contract, terraform and container build. Post-merge main CI 46105446364 SUCCESS and main CodeQL 46105446010 SUCCESS on the exact merge SHA. KI-3 acceptance reconciliation (Option A) verified dataset integrity on main: evaluator dataset_sha256()==EXPECTED_DATASET_SHA256==a7269c6b45f2e146c7bb38cb29a07d8e08f736921d64071957b0e9ee99a1fcc0 (ki3-synthetic-v1), and KI-3 regression tests passed (79 tests, exit 0). PR #791 was closed unmerged; its remediation evidence was reconciled without changing KI-3 fixtures/evaluator logic.",
       "limitations": "KI-3 is a deterministic, in-memory lexical BM25 baseline over validated synthetic KI-2 records only. It does not establish authenticated tenant isolation, production search quality, durable storage, external inference, or runtime readiness. PR #791 closed unmerged with a push-CI security failure (run 45952925412, Gitleaks reported 2 finding(s); contents suppressed) while PR CI passed; merge SHA on main passed security/CI, but this reconciliation does not claim full-history secret-scan clearance beyond verified CI evidence. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
+    },
+    {
+      "id": "verified-ki3-acceptance-reconciliation-pr792",
+      "area": "DOCUMENTATION",
+      "title": "docs: reconcile KI-3 acceptance evidence",
+      "pr_number": 792,
+      "pr_head_sha": "fe8de369a723ba9af716e1418c34600358e49508",
+      "merge_sha": "2bffbadc266e05af48371218621310f784b9d2a0",
+      "ci_run_id": 46159896438,
+      "verification": "VERIFIED 2026-11-28 (GitHub): PR #792 merged exact head fe8de369a723ba9af716e1418c34600358e49508 as 2bffbadc266e05af48371218621310f784b9d2a0. Exact-head PR CI 46159896438 and CodeQL 46159893282 SUCCESS. Current main descendant d86373afdea243b0b8620ca40b197868fa57371b passed main CI 46198124395 and CodeQL 46198123974.",
+      "limitations": "Documentation and offline acceptance reconciliation only; no retrieval algorithm or dataset labels were changed. The acceptance result remains a synthetic lexical baseline and does not establish natural-query quality, authenticated tenant isolation, or production readiness. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
+    },
+    {
+      "id": "verified-research-knowledge-registry-pr794",
+      "area": "AI_GOVERNANCE",
+      "title": "feat(knowledge): add governed research registry",
+      "pr_number": 794,
+      "pr_head_sha": "24107026677a3ab437e3aaff262c4ba16696c9a6",
+      "merge_sha": "8b3c2e0197739990eaf6c38f3343da37a1d04940",
+      "ci_run_id": 46192870612,
+      "verification": "VERIFIED 2026-11-28 (GitHub): PR #794 merged exact head 24107026677a3ab437e3aaff262c4ba16696c9a6 as 8b3c2e0197739990eaf6c38f3343da37a1d04940. Exact-head PR CI 46192870612 and CodeQL 46192867237 SUCCESS. Current main descendant d86373afdea243b0b8620ca40b197868fa57371b passed main CI 46198124395 and CodeQL 46198123974.",
+      "limitations": "Metadata-only research source registry and deterministic validation. It does not grant content ingestion, establish licenses where unknown, copy source texts, or authorize paid services. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
+    },
+    {
+      "id": "verified-rag-source-rights-assessment-pr795",
+      "area": "AI_GOVERNANCE",
+      "title": "docs(knowledge): assess RAG source rights and relevance",
+      "pr_number": 795,
+      "pr_head_sha": "cfc0f6cedf282c6140483a6b10be5006db799dca",
+      "merge_sha": "24107026677a3ab437e3aaff262c4ba16696c9a6",
+      "ci_run_id": 46192527430,
+      "verification": "VERIFIED 2026-11-28 (GitHub): PR #795 merged exact head cfc0f6cedf282c6140483a6b10be5006db799dca as 24107026677a3ab437e3aaff262c4ba16696c9a6. Exact-head CI 46192527430 SUCCESS. A CodeQL run was not listed on the PR #795 head; PR #794 then ran CodeQL 46192867237 SUCCESS on the merge commit 24107026677a3ab437e3aaff262c4ba16696c9a6 containing these changes. Current main descendant d86373afdea243b0b8620ca40b197868fa57371b passed main CI 46198124395 and CodeQL 46198123974.",
+      "limitations": "Metadata-based rights/relevance assessment remains PENDING_HUMAN_REVIEW and ingestion remains DENIED. No copyrighted source content, embeddings, or external API calls were added. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
+    },
+    {
+      "id": "verified-synthetic-rag-evaluation-dataset-pr796",
+      "area": "AI_GOVERNANCE",
+      "title": "feat(knowledge): add synthetic RAG evaluation dataset",
+      "pr_number": 796,
+      "pr_head_sha": "8eeee4fa4e1bba57e5080bb8cf2fad640e3c01f6",
+      "merge_sha": "d86373afdea243b0b8620ca40b197868fa57371b",
+      "ci_run_id": 46197056418,
+      "verification": "VERIFIED 2026-11-28 (GitHub): PR #796 merged exact head 8eeee4fa4e1bba57e5080bb8cf2fad640e3c01f6 as current main d86373afdea243b0b8620ca40b197868fa57371b. Exact-head PR CI 46197056418 and CodeQL 46197053490 SUCCESS. Current main CI 46198124395 and CodeQL 46198123974 SUCCESS on the exact merge SHA. Production-release and controlled-incident-drill jobs were skipped by their policy conditions.",
+      "limitations": "The dataset contains 128 independently authored synthetic queries and 192 synthetic chunks; its approved SHA-256 is f9c39f9ef43576aae519c39350031652316029b7d7ff7a291c5c6ac53d8e85e9. It defines no measured retrieval results. Project labels are fixtures, CineForge-AI examples are synthetic, external ingestion is DENIED, and no retrieval engine, generation model, production integration, or deployment was enabled. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
+    },
+    {
+      "id": "verified-rag-evaluation-engine-pr797",
+      "area": "QUALITY",
+      "title": "feat(knowledge): add offline RAG evaluation engine",
+      "pr_number": 797,
+      "pr_head_sha": "f51560eb8d454107b50c21dd34a5079d299b2d13",
+      "merge_sha": "4d671492aeff52f1bfa3bfae5fe0d6b06ffcfcb7",
+      "ci_run_id": 46203168011,
+      "verification": "VERIFIED 2026-11-28 (GitHub): PR #797 merged exact head f51560eb8d454107b50c21dd34a5079d299b2d13 as main SHA 4d671492aeff52f1bfa3bfae5fe0d6b06ffcfcb7. Exact-head CI 46203168011 and CodeQL 46203166170 SUCCESS. Post-merge main CI 46203959319 and CodeQL 46203959198 SUCCESS on the exact merge SHA. Production-release and controlled-incident-drill jobs were skipped by policy conditions.",
+      "limitations": "The offline deterministic evaluator measured the approved synthetic dataset and preserved 28 failed query records. Overall historical acceptance remains BELOW_TARGET: Recall@5 0.930556, raw Precision@5 0.145652, MRR 0.882176, nDCG@5 0.891037. The raw precision target 0.80 exceeds the frozen dataset's maximum 0.156522; labels and dataset were not changed. No generation metrics were measured, and declared project scopes do not prove runtime authorization or production retrieval quality. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
     }
   ],
   "gates": [

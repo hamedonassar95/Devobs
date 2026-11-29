@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devobs.local/schemas/rag-metric-contract-v2.schema.json",
+  "title": "Devobs RAG metric contract v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "contract_version",
+    "approval_status",
+    "metric_definitions_sha256",
+    "dataset",
+    "metrics",
+    "historical_contract_reference",
+    "proposed_acceptance",
+    "research_reference"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "contract_version": { "const": "devobs-rag-metrics-v2.0.0" },
+    "approval_status": { "const": "PENDING_HUMAN_REVIEW" },
+    "metric_definitions_sha256": { "$ref": "#/$defs/sha256" },
+    "dataset": { "$ref": "#/$defs/dataset" },
+    "metrics": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "items": { "$ref": "#/$defs/metric" }
+    },
+    "historical_contract_reference": { "$ref": "#/$defs/historical" },
+    "proposed_acceptance": { "$ref": "#/$defs/proposedAcceptance" },
+    "research_reference": { "$ref": "#/$defs/researchReference" }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "dataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dataset_id", "revision", "sha256"],
+      "properties": {
+        "dataset_id": { "const": "devobs-synthetic-rag-evaluation" },
+        "revision": { "const": "2026-11-28-v1" },
+        "sha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metric_id",
+        "definition_version",
+        "formula",
+        "aggregation",
+        "eligibility",
+        "theoretical_bounds",
+        "zero_denominator"
+      ],
+      "properties": {
+        "metric_id": {
+          "enum": [
+            "precision_at_k",
+            "oracle_precision_at_k",
+            "normalized_precision_at_k",
+            "micro_precision_at_k",
+            "recall_at_5",
+            "mrr",
+            "ndcg_at_5",
+            "cross_project_isolation_violations",
+            "cross_split_isolation_violations"
+          ]
+        },
+        "definition_version": { "type": "string", "minLength": 1 },
+        "formula": { "type": "string", "minLength": 1 },
+        "aggregation": { "type": "string", "minLength": 1 },
+        "eligibility": { "type": "string", "minLength": 1 },
+        "theoretical_bounds": { "$ref": "#/$defs/bounds" },
+        "zero_denominator": { "type": "string", "minLength": 1 }
+      }
+    },
+    "bounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mathematical_range"],
+      "properties": {
+        "mathematical_range": {
+          "type": "array",
+          "prefixItems": [
+            { "type": "number", "minimum": 0 },
+            { "type": "number", "minimum": 0 }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "dataset_upper_bound": {
+          "anyOf": [
+            { "type": "string", "minLength": 1 },
+            { "type": "number", "minimum": 0 }
+          ]
+        },
+        "dataset_upper_bound_when_oracle_positive": { "type": "number", "minimum": 0, "maximum": 1 },
+        "acceptance_value": { "type": "number", "minimum": 0 }
+      }
+    },
+    "historical": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "report_path",
+        "report_sha256",
+        "recorded_acceptance_status",
+        "recorded_failed_quality_gates",
+        "recorded_thresholds",
+        "disposition"
+      ],
+      "properties": {
+        "contract_version": { "const": "devobs-rag-evaluator-v1" },
+        "report_path": { "const": "knowledge/evaluation/reports/ki3-baseline.json" },
+        "report_sha256": { "$ref": "#/$defs/sha256" },
+        "recorded_acceptance_status": { "const": "BELOW_TARGET" },
+        "recorded_failed_quality_gates": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "recorded_thresholds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["recall_at_5", "precision_at_5", "mrr", "ndcg_at_5"],
+          "properties": {
+            "recall_at_5": { "const": 0.9 },
+            "precision_at_5": { "const": 0.8 },
+            "mrr": { "const": 0.95 },
+            "ndcg_at_5": { "const": 0.9 }
+          }
+        },
+        "disposition": { "type": "string", "minLength": 1 }
+      }
+    },
+    "criterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["metric_id", "operator", "threshold", "rationale"],
+      "properties": {
+        "metric_id": {
+          "enum": [
+            "recall_at_5",
+            "normalized_precision_at_5",
+            "mrr",
+            "ndcg_at_5",
+            "cross_project_isolation_violations",
+            "cross_split_isolation_violations"
+          ]
+        },
+        "operator": { "enum": [">=", "=="] },
+        "threshold": { "type": "number", "minimum": 0, "maximum": 1 },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    },
+    "proposedAcceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approval_status",
+        "active",
+        "independent_human_review_required",
+        "fresh_evaluation_set_required_before_activation",
+        "criteria"
+      ],
+      "properties": {
+        "approval_status": { "const": "PENDING_HUMAN_REVIEW" },
+        "active": { "const": false },
+        "independent_human_review_required": { "const": true },
+        "fresh_evaluation_set_required_before_activation": { "const": true },
+        "criteria": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": { "$ref": "#/$defs/criterion" }
+        }
+      }
+    },
+    "researchReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "url",
+        "publication_date",
+        "publication_date_status",
+        "classification",
+        "license_status",
+        "content_ingestion",
+        "use_boundary"
+      ],
+      "properties": {
+        "title": { "const": "AI 2027" },
+        "url": { "const": "https://ai-2027.com/" },
+        "publication_date": { "const": "2025-04-03" },
+        "publication_date_status": { "const": "TASK_PROVIDED_NOT_INDEPENDENTLY_VERIFIED" },
+        "classification": { "const": "SPECULATIVE_FORECASTING_REFERENCE" },
+        "license_status": { "const": "UNKNOWN" },
+        "content_ingestion": { "const": "DENIED" },
+        "use_boundary": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}
