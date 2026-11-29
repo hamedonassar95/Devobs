@@ -24,6 +24,7 @@ from scripts.evaluate_synthetic_rag import (
 from scripts.validate_rag_metric_contract import (
     EXPECTED_DATASET_SHA256,
     MetricContractError,
+    _matches_historical_report_except_runtime_python_version,
     build_contract_review_report,
     load_contract,
     validate_metric_contract,
@@ -248,6 +249,15 @@ class VersionedContractTests(unittest.TestCase):
         self.assertEqual(evidence["acceptance_status"], "BELOW_TARGET")
         self.assertEqual(evidence["failed_query_count"], 28)
         self.assertEqual(BASELINE_PATH.read_bytes(), original)
+
+    def test_historical_reproduction_normalizes_only_runtime_python_version(self):
+        raw = BASELINE_PATH.read_bytes()
+        evaluation = json.loads(raw)
+        self.assertTrue(_matches_historical_report_except_runtime_python_version(evaluation, raw))
+        evaluation["runtime"]["python_version"] = "3.15.2"
+        self.assertTrue(_matches_historical_report_except_runtime_python_version(evaluation, raw))
+        evaluation["overall_metrics"]["precision_at_5"] = 0.0
+        self.assertFalse(_matches_historical_report_except_runtime_python_version(evaluation, raw))
 
     def test_review_report_does_not_activate_proposed_criteria(self):
         queries = [json.loads(line) for line in (ROOT / "knowledge/evaluation/synthetic_queries.jsonl").read_text().splitlines()]

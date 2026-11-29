@@ -126,7 +126,13 @@ contract validator verifies the bytes, checksum, `BELOW_TARGET` outcome,
 three failed gates, and 28 retained failed-query records. It also runs the
 existing evaluator in memory and independently recomputes Precision@5 from
 the actual per-query retrieval IDs before comparing it with the evaluator's
-aggregate.
+aggregate. Reproduction compares every report field and byte except the
+environment-only `runtime.python_version` value: the checked-in report records
+Python 3.12.14, while hosted validation also uses other patch/minor versions.
+The validator substitutes the historical version only for this comparison;
+the historical report file itself remains checksum-pinned and byte-for-byte
+unchanged. Any difference in metrics, labels, counts, query evidence, or other
+report fields still fails validation.
 
 The current held-out diagnostic is:
 

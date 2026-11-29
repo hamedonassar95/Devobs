@@ -351,6 +351,31 @@ def verify_historical_report(contract: dict[str, Any], raw_report: bytes) -> dic
     }
 
 
+def _matches_historical_report_except_runtime_python_version(
+    evaluation_report: dict[str, Any], raw_report: bytes
+) -> bool:
+    """Compare all evidence exactly while normalizing interpreter metadata only."""
+    historical = _parse_json(raw_report, "historical_report_invalid")
+    if type(historical) is not dict:
+        _fail("historical_report_invalid")
+    current_runtime = evaluation_report.get("runtime")
+    historical_runtime = historical.get("runtime")
+    if (
+        type(current_runtime) is not dict
+        or set(current_runtime) != {"python_version"}
+        or type(current_runtime.get("python_version")) is not str
+        or not current_runtime["python_version"]
+        or type(historical_runtime) is not dict
+        or set(historical_runtime) != {"python_version"}
+        or type(historical_runtime.get("python_version")) is not str
+        or not historical_runtime["python_version"]
+    ):
+        _fail("historical_runtime_metadata_invalid")
+    normalized = dict(evaluation_report)
+    normalized["runtime"] = historical_runtime
+    return render_report(normalized).encode("utf-8") == raw_report
+
+
 def build_contract_review_report(
     contract: dict[str, Any],
     dataset_sha256: str,
@@ -362,7 +387,7 @@ def build_contract_review_report(
     if dataset_sha256 != EXPECTED_DATASET_SHA256 or contract["dataset"]["sha256"] != dataset_sha256:
         _fail("approved_dataset_checksum_mismatch")
     historical = verify_historical_report(contract, historical_report_bytes)
-    if render_report(evaluation_report).encode("utf-8") != historical_report_bytes:
+    if not _matches_historical_report_except_runtime_python_version(evaluation_report, historical_report_bytes):
         _fail("historical_report_reproduction_mismatch")
     if evaluation_report.get("acceptance_status") != "BELOW_TARGET":
         _fail("historical_report_status_changed")
