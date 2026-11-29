@@ -534,8 +534,14 @@ def main() -> int:
         report = build_contract_review_report(contract, dataset_sha, queries, corpus, evaluation, history)
         sys.stdout.write(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n")
         return 0 if report["contract_status"] == "PENDING_HUMAN_REVIEW" else 2
-    except (MetricContractError, RAGEvaluationError):
-        print("RAG metric contract validation failed: validation_error", file=sys.stderr)
+    except (MetricContractError, RAGEvaluationError) as exc:
+        # Validator codes are fixed constants; avoid echoing source or report data.
+        code = (
+            exc.code
+            if type(exc.code) is str and exc.code.isascii() and exc.code.replace("_", "").isalnum()
+            else "validation_error"
+        )
+        print(f"RAG metric contract validation failed: {code}", file=sys.stderr)
         return 2
     except Exception:
         print("RAG metric contract validation failed: internal_error", file=sys.stderr)

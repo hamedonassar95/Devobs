@@ -3,14 +3,18 @@
 from __future__ import annotations
 
 import copy
+import contextlib
 import hashlib
+import io
 import json
 import math
 import pathlib
 import subprocess
 import sys
+import tempfile
 import unittest
 from fractions import Fraction
+from unittest import mock
 
 from scripts.evaluate_synthetic_rag import (
     RAGEvaluationError,
@@ -25,6 +29,7 @@ from scripts.validate_rag_metric_contract import (
     validate_metric_contract,
     verify_historical_report,
 )
+from scripts import validate_rag_metric_contract as metric_contract_cli
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -288,6 +293,24 @@ class VersionedContractTests(unittest.TestCase):
         self.assertEqual(repeated.returncode, 0)
         self.assertEqual(result.stdout, repeated.stdout)
         self.assertEqual(hashlib.sha256(BASELINE_PATH.read_bytes()).hexdigest(), hashlib.sha256(original).hexdigest())
+
+    def test_cli_reports_only_a_fixed_validation_code(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = pathlib.Path(directory) / "target.json"
+            target.write_text("synthetic", encoding="utf-8")
+            link = pathlib.Path(directory) / "contract.json"
+            link.symlink_to(target)
+            stderr = io.StringIO()
+            stdout = io.StringIO()
+            with (
+                mock.patch.object(metric_contract_cli, "CONTRACT_PATH", link),
+                contextlib.redirect_stderr(stderr),
+                contextlib.redirect_stdout(stdout),
+            ):
+                result = metric_contract_cli.main()
+            self.assertEqual(result, 2)
+            self.assertEqual(stderr.getvalue(), "RAG metric contract validation failed: contract_unavailable\n")
+            self.assertEqual(stdout.getvalue(), "")
 
 
 if __name__ == "__main__":
