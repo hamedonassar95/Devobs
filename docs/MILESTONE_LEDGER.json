@@ -3664,7 +3664,7 @@
       "merge_sha": "6ff1a2ba4daba0bc88a7200736fcde485c4b3326",
       "ci_run_id": 46317954808,
       "verification": "VERIFIED 2026-11-29 (GitHub): PR #805 merged exact head 6bf1b1ae417386297d4a9ad2b123514501e6d18e as main SHA 6ff1a2ba4daba0bc88a7200736fcde485c4b3326. Exact-head CI 46317954808 and CodeQL 46317952811 SUCCESS. Post-merge main CI 46319441268 and CodeQL 46319441221 SUCCESS on the exact merge SHA.",
-      "limitations": "Approved literal paths only. Either verification script requires separate approval of its transitive inputs and invocation. The sealed V2 partition remains EXPOSED_NOT_INDEPENDENT. Gateway V2 optimization, P01 and AI-9 remain BLOCKED. Codex runtime OPEN. Metric contract remains PENDING_HUMAN_REVIEW."
+      "limitations": "Approved literal paths only. Either verification script requires separate approval of its transitive inputs and invocation. The sealed V2 partition remains EXPOSED_NOT_INDEPENDENT. Gateway V2 optimization is BLOCKED. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN. Metric contract remains PENDING_HUMAN_REVIEW."
     }
   ],
   "gates": [
