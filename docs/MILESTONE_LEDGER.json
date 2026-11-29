@@ -3643,6 +3643,17 @@
       "ci_run_id": 46311975308,
       "verification": "VERIFIED 2026-11-29 (GitHub): PR #803 merged exact head 75a0bbe78d8bfa361c4d3dfc9b1afbf1b7743fdc as main SHA 5a019511b0971e072266cf5308183ea769a9b023. Exact-head CI 46311975308 and CodeQL 46311972791 SUCCESS. Post-merge main CI 46312892812 and CodeQL 46312892572 SUCCESS on the exact merge SHA. PR #801 is closed and unmerged.",
       "limitations": "Gateway V1 results are synthetic development diagnostics. The sealed V2 partition is EXPOSED_NOT_INDEPENDENT; Gateway V2 optimization is BLOCKED pending human review of the incident remediation. The metric contract remains inactive and PENDING_HUMAN_REVIEW. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
+    },
+    {
+      "id": "verified-ki-evaluation-exposure-remediation-pr804",
+      "area": "AI_GOVERNANCE",
+      "title": "Record sealed knowledge evaluation exposure and default-deny access policy",
+      "pr_number": 804,
+      "pr_head_sha": "02e0c2647f3fed177d6665acdfae72b3ac9a95fd",
+      "merge_sha": "39fbea6bc537ae6d86e12acfb91f65ecc0b1044a",
+      "ci_run_id": 46314756558,
+      "verification": "VERIFIED 2026-11-29 (GitHub): PR #804 merged exact head 02e0c2647f3fed177d6665acdfae72b3ac9a95fd as main SHA 39fbea6bc537ae6d86e12acfb91f65ecc0b1044a. Exact-head CI 46314756558 and CodeQL 46314753957 SUCCESS. Post-merge main CI 46317109129 and CodeQL 46317108767 SUCCESS on the exact merge SHA.",
+      "limitations": "The metadata-only checker is procedural. The sealed V2 partition remains EXPOSED_NOT_INDEPENDENT, and Gateway V2 optimization is BLOCKED pending human review. Development-only artifacts, evaluator runtime isolation, and replacement holdout remain pending. Metric contract remains inactive and PENDING_HUMAN_REVIEW. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
     }
   ],
   "gates": [

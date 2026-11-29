@@ -82,7 +82,10 @@ approval process exists.
 The [KI evaluation exposure incident](docs/knowledge/EVALUATION_EXPOSURE_INCIDENT.md)
 classifies the existing sealed V2 partition as `EXPOSED_NOT_INDEPENDENT`.
 Follow the [evaluation access policy](docs/knowledge/EVALUATION_ACCESS_POLICY.md)
-for development work. Gateway V2 optimization awaits human review of the remediation.
+for development work. The workspace allowlist amendment requires owner
+approval and merge before the new paths can be used. The two verification
+scripts require a separate review of their transitive file inputs before
+development-session execution. Gateway V2 optimization remains blocked.
 
 [Knowledge Decision Gateway V1](docs/knowledge/KNOWLEDGE_DECISION_GATEWAY.md)
 adds an offline `ANSWER` / `CLARIFY` / `ABSTAIN` decision experiment evaluated

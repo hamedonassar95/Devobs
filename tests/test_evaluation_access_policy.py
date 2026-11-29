@@ -120,6 +120,35 @@ class EvaluationAccessPolicyTests(unittest.TestCase):
             target.parent.symlink_to(outside, target_is_directory=True)
             self.assertEqual(self.run_check(self.allowed), (1, "DENIED: argument 1: linked path"))
 
+    def test_workspace_amendment_uses_literal_paths_and_denies_missing_files(self):
+        approved_policy = access.ROOT / access.POLICY_PATH
+        allowed, restricted = access.load_policy(approved_policy)
+        additions = (
+            "scripts/export_ki_development_workspace.py",
+            "scripts/validate_ki_development_workspace.py",
+            "knowledge/evaluation/development_workspace.schema.json",
+            "knowledge/evaluation/development_workspace.json",
+            "tests/test_ki_development_workspace.py",
+            "docs/knowledge/DEVELOPMENT_ONLY_WORKSPACE.md",
+            "scripts/check_agent_spec.py",
+            "scripts/check_action_pins.py",
+        )
+        self.assertTrue(allowed.isdisjoint(restricted))
+        self.write_policy(allowed_files=sorted(allowed), restricted_files=sorted(restricted))
+
+        existing = self.root / "README.md"
+        existing.write_bytes(b"synthetic approved input")
+        self.assertEqual(self.run_check("README.md"), (0, "ALLOWED: 1 explicit file path(s)"))
+        for entry in additions:
+            with self.subTest(entry=entry):
+                self.assertIn(entry, allowed)
+                self.assertEqual(self.run_check(entry), (1, "DENIED: argument 1: path metadata unavailable"))
+        for entry in restricted:
+            with self.subTest(entry=entry):
+                self.assertEqual(self.run_check(entry), (1, "DENIED: argument 1: restricted file"))
+        self.assertEqual(self.run_check("scripts"), (1, "DENIED: argument 1: file is outside the allowlist"))
+        self.assertEqual(self.run_check("scripts/*"), (1, "DENIED: argument 1: invalid path specification"))
+
     def test_policy_symlink_is_denied(self):
         other = self.policy_path.rename(self.root / "other.json")
         self.policy_path.symlink_to(other)

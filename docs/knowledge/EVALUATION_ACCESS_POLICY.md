@@ -41,6 +41,33 @@ without copying records or raw output. Leave the files intact and await the
 owner's containment and restart decision. Do not recover contaminated context
 for subsequent development.
 
+## Development-only workspace paths
+
+The eight entries below take effect for development-agent access after owner
+approval and merge to main. The six workspace files may be listed before
+creation. Runtime access validation still denies missing targets and requires
+an unlinked regular file at each literal path.
+
+| Literal path | Justification |
+| --- | --- |
+| `scripts/export_ki_development_workspace.py` | Review the deterministic exporter for approved development inputs. |
+| `scripts/validate_ki_development_workspace.py` | Review the fail-closed validator for the exported workspace. |
+| `knowledge/evaluation/development_workspace.schema.json` | Review the machine-readable export manifest schema. |
+| `knowledge/evaluation/development_workspace.json` | Review approved paths, versions, counts and fingerprints in the workspace contract. |
+| `tests/test_ki_development_workspace.py` | Verify the exporter and validator with independent synthetic fixtures. |
+| `docs/knowledge/DEVELOPMENT_ONLY_WORKSPACE.md` | Review the operating instructions, runtime boundary and approval conditions. |
+| `scripts/check_agent_spec.py` | Review the existing agent specification check for future verification. |
+| `scripts/check_action_pins.py` | Review the existing GitHub Actions pin check for future verification. |
+
+Listing an executable grants access to the literal file under the approved
+policy. Before either verification script may run in the development session,
+a separate reviewed inspection must identify its transitive file inputs,
+including imports, subprocess inputs and configuration-dependent reads.
+Approve each required input and the exact invocation before execution.
+Directory operands, globs, recursive searches and unrestricted indexing
+remain prohibited. Frozen evaluation artifacts retain their raw-byte-only
+integrity exception.
+
 ## Future independent holdout
 
 1. Store a fresh holdout outside the development repository in separate
