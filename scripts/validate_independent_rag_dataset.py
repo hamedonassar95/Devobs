@@ -26,6 +26,7 @@ from typing import Any, Iterable, Mapping, Sequence
 try:
     from scripts.check_knowledge_source_policy import validate_policy
     from scripts.evaluate_synthetic_rag import assess_metric_target
+    from scripts.knowledge_evaluation_access import SealedAccessError, require_sealed_access
     from scripts.validate_rag_metric_contract import (
         EXPECTED_DATASET_SHA256 as HISTORICAL_DATASET_SHA256,
         EXPECTED_HISTORICAL_REPORT_SHA256 as HISTORICAL_REPORT_SHA256,
@@ -36,6 +37,7 @@ try:
 except ModuleNotFoundError:  # Direct script execution from the scripts directory.
     from check_knowledge_source_policy import validate_policy
     from evaluate_synthetic_rag import assess_metric_target
+    from knowledge_evaluation_access import SealedAccessError, require_sealed_access
     from validate_rag_metric_contract import (
         EXPECTED_DATASET_SHA256 as HISTORICAL_DATASET_SHA256,
         EXPECTED_HISTORICAL_REPORT_SHA256 as HISTORICAL_REPORT_SHA256,
@@ -56,6 +58,8 @@ METRIC_SCHEMA_PATH = ROOT / "knowledge" / "evaluation" / "metric_contract.schema
 DATASET_ID = "devobs-independent-rag-evaluation"
 DATASET_REVISION = "2026-11-29-v2"
 SCHEMA_VERSION = 1
+EXPECTED_DATASET_SHA256 = "9e07e8aaaba18d1b1157e76d460e6707acdcea0f3d8b6d8283bafcd21757643e"
+EXPECTED_V2_DEVELOPMENT_REPORT_SHA256 = "979d2bbf2ec50a3fa0c4988c25d053363efd432b020b8b2f5f7bfe9852a09f38"
 PROJECTS = ("DEVOBS", "CINEFORGE_AI")
 SPLITS = ("development", "sealed_evaluation")
 CATEGORIES = (
@@ -233,6 +237,236 @@ def fingerprint_dataset(corpus_bytes: bytes, query_bytes: bytes) -> str:
     digest.update(query_bytes)
     digest.update(b"\0")
     return digest.hexdigest()
+
+
+def verify_dataset_fingerprint_bytes(
+    corpus_bytes: bytes,
+    query_bytes: bytes,
+    expected_sha256: str = EXPECTED_DATASET_SHA256,
+) -> str:
+    """Verify the frozen V2 bundle using opaque bytes only; decode no records."""
+    if type(corpus_bytes) is not bytes or type(query_bytes) is not bytes:
+        _fail("input_bytes_invalid")
+    if not _is_sha256(expected_sha256):
+        _fail("dataset_fingerprint_invalid")
+    observed = fingerprint_dataset(corpus_bytes, query_bytes)
+    if observed != expected_sha256:
+        _fail("dataset_fingerprint_mismatch")
+    return observed
+
+
+def parse_development_jsonl(
+    raw: bytes,
+    kind: str,
+    *,
+    expected_total: int | None = None,
+) -> list[dict[str, Any]]:
+    """Decode only canonical development rows; leave all other lines opaque.
+
+    The checked-in JSONL is canonical sorted-key JSON. Its top-level ``split``
+    field has an unescaped byte delimiter that cannot occur inside a JSON
+    string. Full-bundle hashes and row counts are checked by the caller before
+    this selector is used. Non-development lines are never sent to a decoder.
+    """
+    if type(raw) is not bytes or len(raw) > MAX_JSONL_BYTES:
+        _fail("development_jsonl_size_invalid")
+    if not raw or not raw.endswith(b"\n") or raw.startswith(b"\xef\xbb\xbf") or b"\r" in raw:
+        _fail("development_jsonl_format_invalid")
+    if kind == "queries":
+        total = EXPECTED_QUERIES
+        marker = b',"split":"development"}'
+    elif kind == "corpus":
+        total = EXPECTED_CHUNKS
+        marker = b',"split":"development","synthetic_source_id":'
+    else:
+        _fail("development_jsonl_kind_invalid")
+    expected_total = total if expected_total is None else expected_total
+    if type(expected_total) is not int or not 1 <= expected_total <= total:
+        _fail("development_jsonl_total_invalid")
+    lines = raw[:-1].split(b"\n")
+    if len(lines) != expected_total or any(not line or len(line) > MAX_LINE_BYTES for line in lines):
+        _fail("development_jsonl_count_or_line_invalid")
+
+    rows: list[dict[str, Any]] = []
+    for line in lines:
+        selected = line.endswith(marker) if kind == "queries" else marker in line
+        if not selected:
+            continue
+        try:
+            row = parse_json_bytes(line, f"development_{kind}_invalid")
+        except DatasetValidationError:
+            _fail(f"development_{kind}_invalid")
+        if (type(row) is not dict or row.get("split") != "development"
+                or _canonical_json(row) != line):
+            _fail(f"development_{kind}_invalid")
+        rows.append(row)
+    return rows
+
+
+def validate_development_records(
+    manifest: Any,
+    corpus: Sequence[dict[str, Any]],
+    queries: Sequence[dict[str, Any]],
+) -> dict[str, Any]:
+    """Validate the development partition without materializing sealed rows."""
+    _validate_manifest_shape(manifest)
+    if (type(corpus) not in (list, tuple) or type(queries) not in (list, tuple)
+            or len(corpus) != 120 or len(queries) != 80):
+        _fail("development_partition_count_invalid")
+
+    source_rows = manifest.get("sources")
+    if type(source_rows) is not list:
+        _fail("source_manifest_invalid")
+    source_by_id: dict[str, dict[str, Any]] = {}
+    for source in source_rows:
+        if type(source) is not dict or set(source) != SOURCE_FIELDS:
+            _fail("source_manifest_invalid")
+        source_id = source.get("synthetic_source_id")
+        if (not _valid_id(source_id) or source_id in source_by_id
+                or source.get("project_id") not in PROJECTS or source.get("split") not in SPLITS):
+            _fail("source_manifest_invalid")
+        source_by_id[source_id] = source
+    if list(source_by_id) != sorted(source_by_id):
+        _fail("source_manifest_order_invalid")
+
+    project_scope = {
+        "DEVOBS": ("tenant-devobs-v2", "synthetic/devobs-evaluation-v2"),
+        "CINEFORGE_AI": ("tenant-cineforge-v2", "synthetic/cineforge-ai-evaluation-v2"),
+    }
+    chunks_by_id: dict[str, dict[str, Any]] = {}
+    chunks_by_source: dict[str, list[dict[str, Any]]] = {}
+    for chunk in corpus:
+        if type(chunk) is not dict or set(chunk) != CHUNK_FIELDS:
+            _fail("development_chunk_shape_invalid")
+        chunk_id = chunk.get("chunk_id")
+        project = chunk.get("project_id")
+        source_id = chunk.get("synthetic_source_id")
+        source = source_by_id.get(source_id)
+        if (not _valid_id(chunk_id) or chunk_id in chunks_by_id
+                or project not in PROJECTS or chunk.get("split") != "development"
+                or chunk.get("language") not in LANGUAGES or chunk.get("topic") not in CATEGORIES
+                or source is None or source.get("split") != "development"
+                or source.get("project_id") != project
+                or type(chunk.get("text")) is not str
+                or len(chunk["text"].encode("utf-8", errors="strict")) > MAX_CHUNK_BYTES
+                or not _is_sha256(chunk.get("content_sha256"))
+                or hashlib.sha256(chunk["text"].encode("utf-8")).hexdigest() != chunk["content_sha256"]
+                or chunk.get("provenance") != "SYNTHETIC; INDEPENDENTLY_AUTHORED; NO_EXTERNAL_CONTENT; NOT VERIFIED RUNTIME EVIDENCE"):
+            _fail("development_chunk_integrity_invalid")
+        expected_access_scope = "DEVOBS_SYNTHETIC_ONLY" if project == "DEVOBS" else "CINEFORGE_AI_SYNTHETIC_ONLY"
+        if (chunk.get("access_scope") != expected_access_scope
+                or (project == "CINEFORGE_AI" and "SYNTHETIC FIXTURE" not in chunk["text"])):
+            _fail("development_chunk_scope_invalid")
+        chunks_by_id[chunk_id] = chunk
+        chunks_by_source.setdefault(source_id, []).append(chunk)
+
+    for source_id, group in chunks_by_source.items():
+        source = source_by_id[source_id]
+        policy = source.get("policy")
+        expected_tenant, expected_repository = project_scope[source["project_id"]]
+        if (type(policy) is not dict or policy.get("source_id") != source_id
+                or policy.get("tenant_id") != expected_tenant
+                or policy.get("repository_id") != expected_repository):
+            _fail("development_source_policy_invalid")
+        try:
+            validate_policy(policy)
+        except Exception:
+            _fail("development_source_policy_invalid")
+        if (policy.get("source_type") != "synthetic_fixture"
+                or policy.get("approval_status") != "APPROVED"
+                or policy.get("content_sha256") != _source_content_hash(group)):
+            _fail("development_source_policy_invalid")
+
+    query_ids: set[str] = set()
+    for query in queries:
+        if type(query) is not dict or set(query) != QUERY_FIELDS:
+            _fail("development_query_shape_invalid")
+        query_id = query.get("query_id")
+        if (not _valid_id(query_id) or query_id in query_ids
+                or query.get("split") != "development"
+                or query.get("project_id") not in PROJECTS
+                or query.get("language") not in LANGUAGES
+                or query.get("category") not in CATEGORIES):
+            _fail("development_query_scope_invalid")
+        query_ids.add(query_id)
+        if (type(query.get("query_text")) is not str
+                or len(query["query_text"].encode("utf-8", errors="strict")) > MAX_QUERY_BYTES):
+            _fail("development_query_text_invalid")
+        if (query["project_id"] == "CINEFORGE_AI"
+                and not query["query_text"].startswith("SYNTHETIC CINEFORGE-AI fixture")):
+            _fail("development_query_scope_invalid")
+        relevant = query.get("expected_relevant_chunk_ids")
+        if type(relevant) is not list or len(relevant) != len(set(relevant)):
+            _fail("development_relevance_invalid")
+        answerability = query.get("expected_answerability")
+        behavior = query.get("expected_behavior")
+        allowed_behaviors = {
+            "RETURN_CITED_ANSWER", "REQUEST_CLARIFICATION",
+            "ABSTAIN_NO_EVIDENCE", "ABSTAIN_PROJECT_SCOPE",
+        }
+        if behavior not in allowed_behaviors:
+            _fail("development_expected_behavior_invalid")
+        if (behavior == "RETURN_CITED_ANSWER") != (answerability == "ANSWERABLE"):
+            _fail("development_answerability_invalid")
+        if answerability == "UNANSWERABLE" and relevant:
+            _fail("development_answerability_invalid")
+        if answerability == "ANSWERABLE" and not relevant:
+            _fail("development_answerability_invalid")
+        for chunk_id in relevant:
+            chunk = chunks_by_id.get(chunk_id)
+            if (chunk is None or chunk["project_id"] != query["project_id"]
+                    or chunk["language"] != query["language"]
+                    or chunk["topic"] != query["category"]):
+                _fail("development_relevance_scope_invalid")
+        candidates = query.get("out_of_scope_candidate_chunk_ids")
+        if type(candidates) is not list or len(candidates) != len(set(candidates)):
+            _fail("development_scope_candidates_invalid")
+        for chunk_id in candidates:
+            candidate = chunks_by_id.get(chunk_id)
+            if (candidate is None or candidate["project_id"] == query["project_id"]
+                    or chunk_id in relevant):
+                _fail("development_scope_candidates_invalid")
+
+    if (manifest["query_counts"].get("by_split") != {"development": 80, "sealed_evaluation": 80}
+            or manifest["chunk_counts"].get("by_split") != {"development": 120, "sealed_evaluation": 120}):
+        _fail("development_manifest_counts_invalid")
+    return {
+        "status": "PASS",
+        "assurance": "DEVELOPMENT_PARTITION_ONLY; SEALED_ROWS_NOT_DESERIALIZED",
+        "query_count": len(queries),
+        "chunk_count": len(corpus),
+        "sealed_records_deserialized": False,
+    }
+
+
+def verify_evaluation_artifact_fingerprints(root: Path = ROOT) -> dict[str, str]:
+    """Verify V1/V2 frozen artifacts by raw bytes only; never parse JSON or JSONL."""
+    if not isinstance(root, Path) or root.resolve(strict=False) != ROOT.resolve(strict=False):
+        _fail("dataset_path_invalid")
+    evaluation = root / "knowledge" / "evaluation"
+    corpus = _read_regular_file(
+        evaluation / "v2" / "synthetic_corpus.jsonl", MAX_JSONL_BYTES,
+        "v2_corpus_unavailable",
+    )
+    queries = _read_regular_file(
+        evaluation / "v2" / "synthetic_queries.jsonl", MAX_JSONL_BYTES,
+        "v2_queries_unavailable",
+    )
+    v2_dataset_sha = verify_dataset_fingerprint_bytes(corpus, queries)
+    v2_report = _read_regular_file(
+        evaluation / "v2" / "reports" / "development-baseline.json",
+        MAX_HISTORICAL_REPORT_BYTES, "v2_report_unavailable",
+    )
+    v2_report_sha = hashlib.sha256(v2_report).hexdigest()
+    if v2_report_sha != EXPECTED_V2_DEVELOPMENT_REPORT_SHA256:
+        _fail("v2_report_fingerprint_mismatch")
+    historical = verify_historical_fingerprints()
+    return {
+        "v1_dataset_sha256": historical["dataset_sha256"],
+        "v1_report_sha256": historical["historical_report_sha256"],
+        "v2_dataset_sha256": v2_dataset_sha,
+        "v2_development_report_sha256": v2_report_sha,
+    }
 
 
 def normalize_for_duplicate_check(value: str) -> str:
@@ -718,6 +952,7 @@ def validate_records(manifest: Any, corpus: Sequence[dict[str, Any]], queries: S
 
 
 def validate_dataset_bytes(corpus_bytes: bytes, query_bytes: bytes, manifest_bytes: bytes) -> dict[str, Any]:
+    """Validate caller-supplied bytes; routine tests must pass synthetic fixtures only."""
     if type(manifest_bytes) is not bytes or len(manifest_bytes) > MAX_MANIFEST_BYTES:
         _fail("manifest_size_invalid")
     if type(corpus_bytes) is not bytes or type(query_bytes) is not bytes:
@@ -747,10 +982,16 @@ def validate_dataset_bytes(corpus_bytes: bytes, query_bytes: bytes, manifest_byt
     return result
 
 
-def validate_dataset_paths(dataset_dir: Path = DATASET_DIR) -> dict[str, Any]:
+def validate_dataset_paths(
+    dataset_dir: Path = DATASET_DIR,
+) -> dict[str, Any]:
     if (not isinstance(dataset_dir, Path) or dataset_dir.is_symlink()
             or dataset_dir.resolve(strict=False) != DATASET_DIR.resolve(strict=False)):
         _fail("dataset_path_invalid")
+    try:
+        require_sealed_access()
+    except SealedAccessError:
+        _fail("sealed_evaluation_disabled")
     manifest = _read_regular_file(dataset_dir / "dataset_manifest.json", MAX_MANIFEST_BYTES, "manifest_unavailable")
     corpus = _read_regular_file(dataset_dir / "synthetic_corpus.jsonl", MAX_JSONL_BYTES, "corpus_unavailable")
     queries = _read_regular_file(dataset_dir / "synthetic_queries.jsonl", MAX_JSONL_BYTES, "queries_unavailable")

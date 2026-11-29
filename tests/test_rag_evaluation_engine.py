@@ -12,7 +12,6 @@ from pathlib import Path
 from unittest import mock
 
 from scripts.evaluate_synthetic_rag import (
-    EXPECTED_DATASET_SHA256,
     RAGEvaluationError,
     evaluate_dataset_bytes,
     main,
@@ -21,18 +20,14 @@ from scripts.evaluate_synthetic_rag import (
     _source_id_for_chunk,
 )
 from scripts.validate_synthetic_evaluation import DatasetValidationError, validate_dataset_bytes
+from tests.fixtures.knowledge.legacy_rag_synthetic import build_synthetic_v1_dataset
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "knowledge" / "evaluation"
 
 
 def dataset_bytes() -> tuple[bytes, bytes, bytes]:
-    return (
-        (DATA / "synthetic_corpus.jsonl").read_bytes(),
-        (DATA / "synthetic_queries.jsonl").read_bytes(),
-        (DATA / "dataset_manifest.json").read_bytes(),
-    )
+    return build_synthetic_v1_dataset()
 
 
 class RAGEvaluationMetricsTests(unittest.TestCase):
@@ -71,18 +66,20 @@ class RAGEvaluationEngineTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.corpus_bytes, cls.query_bytes, cls.manifest_bytes = dataset_bytes()
+        cls.synthetic_dataset_sha256 = json.loads(cls.manifest_bytes)["dataset_sha256"]
 
     def evaluate(self, runner=None):
-        return evaluate_dataset_bytes(
-            self.corpus_bytes,
-            self.query_bytes,
-            self.manifest_bytes,
-            retrieval_runner=runner,
-        )
+        with mock.patch("scripts.evaluate_synthetic_rag.APPROVED_DATASET_SHA256", self.synthetic_dataset_sha256):
+            return evaluate_dataset_bytes(
+                self.corpus_bytes,
+                self.query_bytes,
+                self.manifest_bytes,
+                retrieval_runner=runner,
+            )
 
     def test_approved_dataset_and_counts_are_reported(self):
         report = self.evaluate()
-        self.assertEqual(report["dataset"]["dataset_sha256"], EXPECTED_DATASET_SHA256)
+        self.assertEqual(report["dataset"]["dataset_sha256"], self.synthetic_dataset_sha256)
         self.assertEqual(report["counts"]["evaluated_query_count"], 128)
         self.assertEqual(report["counts"]["evaluated_corpus_chunk_count"], 192)
         self.assertEqual(report["counts"]["query_count_by_split"], {"development": 36, "evaluation": 92})
@@ -135,7 +132,7 @@ class RAGEvaluationEngineTests(unittest.TestCase):
         first = render_report(self.evaluate())
         second = render_report(self.evaluate())
         self.assertEqual(first, second)
-        self.assertIn(EXPECTED_DATASET_SHA256, first)
+        self.assertIn(self.synthetic_dataset_sha256, first)
         self.assertNotIn("SYNTHETIC NOTE:", first)
         self.assertNotIn("SYNTHETIC SCENARIO", first)
 
@@ -196,13 +193,18 @@ class RAGEvaluationEngineTests(unittest.TestCase):
         self.assertEqual(report["acceptance_status"], "BLOCKED")
 
     def test_retrieval_failure_is_preserved_and_blocks_acceptance(self):
+        target = next(
+            query for query in self.evaluate()["per_query"]
+            if query["category"] == "ai_agent_orchestration"
+            and query["language"] == "ar"
+        )
         def failing_runner(_index, query, _top_k):
-            if query["query_id"] == "query-ai_agent_orchestration-ar-01":
+            if query["query_id"] == target["query_id"]:
                 raise RuntimeError("private details must not be serialized")
             return []
 
         report = self.evaluate(failing_runner)
-        failed = next(item for item in report["per_query"] if item["query_id"] == "query-ai_agent_orchestration-ar-01")
+        failed = next(item for item in report["per_query"] if item["query_id"] == target["query_id"])
         self.assertEqual(failed["status"], "RETRIEVAL_FAILED")
         self.assertEqual(report["acceptance_status"], "BLOCKED")
         self.assertNotIn("private details", render_report(report))
@@ -214,8 +216,9 @@ class RAGEvaluationEngineTests(unittest.TestCase):
             "answer_relevance": "NOT_MEASURED",
             "citation_accuracy": "NOT_MEASURED",
         })
-        self.assertEqual(report["breakdowns"]["by_answerability"]["UNANSWERABLE"]["query_count"], 32)
-        self.assertIn("unanswerable_empty_result_rate", report["breakdowns"]["by_answerability"]["UNANSWERABLE"]["metrics"])
+        unanswerable = report["breakdowns"]["by_answerability"]["UNANSWERABLE"]
+        self.assertEqual(unanswerable["query_count"], 32)
+        self.assertIn("unanswerable_empty_result_rate", unanswerable["metrics"])
         self.assertEqual(report["research_reference"]["classification"], "SPECULATIVE_FORECASTING_REFERENCE")
         self.assertEqual(report["research_reference"]["license_status"], "UNKNOWN")
         self.assertEqual(report["research_reference"]["content_ingestion"], "DENIED")
@@ -255,23 +258,37 @@ class RAGEvaluationEngineTests(unittest.TestCase):
         self.assertEqual(precision_gate["target_feasibility"], "UNATTAINABLE_UNDER_CURRENT_LABEL_DENSITY")
         self.assertTrue(all("query_id" in item and "reason_codes" in item for item in report["failed_queries"]))
 
-    def test_cli_reports_checked_in_baseline(self):
+    def test_cli_evaluates_only_explicit_synthetic_fixture_bytes(self):
         stdout = io.StringIO()
-        with mock.patch("sys.stdout", stdout):
-            result = main([])
-        self.assertEqual(result, 1)  # Completed measurements; held-out quality targets remain below threshold.
+        with tempfile.TemporaryDirectory() as directory:
+            paths = {
+                "corpus": Path(directory) / "synthetic-corpus.jsonl",
+                "queries": Path(directory) / "synthetic-queries.jsonl",
+                "manifest": Path(directory) / "synthetic-manifest.json",
+            }
+            paths["corpus"].write_bytes(self.corpus_bytes)
+            paths["queries"].write_bytes(self.query_bytes)
+            paths["manifest"].write_bytes(self.manifest_bytes)
+            argv = [
+                "--corpus", str(paths["corpus"]), "--queries", str(paths["queries"]),
+                "--manifest", str(paths["manifest"]),
+            ]
+            with mock.patch("sys.stdout", stdout), \
+                    mock.patch("scripts.evaluate_synthetic_rag.APPROVED_DATASET_SHA256", self.synthetic_dataset_sha256):
+                result = main(argv)
+        self.assertNotEqual(result, 0)  # Synthetic quality/isolation failures remain visible.
         parsed = json.loads(stdout.getvalue())
-        self.assertEqual(parsed["dataset"]["dataset_sha256"], EXPECTED_DATASET_SHA256)
+        self.assertEqual(parsed["dataset"]["dataset_sha256"], self.synthetic_dataset_sha256)
 
-    def test_cli_rejects_missing_evidence_with_nonzero_status(self):
+    def test_default_cli_denies_frozen_evaluation_before_file_reads(self):
         stdout = io.StringIO()
         stderr = io.StringIO()
-        with mock.patch("scripts.evaluate_synthetic_rag._read_local_file", side_effect=RAGEvaluationError("evidence_missing")), \
+        with mock.patch("scripts.evaluate_synthetic_rag._read_local_file", side_effect=AssertionError("frozen input read")), \
                 mock.patch("sys.stdout", stdout), mock.patch("sys.stderr", stderr):
             result = main([])
         self.assertEqual(result, 2)
         self.assertEqual(stdout.getvalue(), "")
-        self.assertIn("validation_error", stderr.getvalue())
+        self.assertIn("sealed_evaluation_disabled", stderr.getvalue())
 
     def test_no_network_dependency(self):
         with mock.patch.object(socket, "create_connection", side_effect=AssertionError("network")), \

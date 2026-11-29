@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any, Callable, Sequence
 
 try:
+    from scripts.knowledge_evaluation_access import SealedAccessError, require_sealed_access
     from scripts.check_knowledge_source_policy import validate_policy
     from scripts.knowledge_ingestion import ChunkingConfig, IngestionError, KnowledgeIngestionEngine
     from scripts.knowledge_retrieval import DEFAULT_B, DEFAULT_K1, MAX_CORPUS_RECORDS, build_index
@@ -43,6 +44,7 @@ try:
         validate_dataset_bytes,
     )
 except ModuleNotFoundError:  # Direct `python3 scripts/evaluate_synthetic_rag.py` invocation.
+    from knowledge_evaluation_access import SealedAccessError, require_sealed_access
     from check_knowledge_source_policy import validate_policy
     from knowledge_ingestion import ChunkingConfig, IngestionError, KnowledgeIngestionEngine
     from knowledge_retrieval import DEFAULT_B, DEFAULT_K1, MAX_CORPUS_RECORDS, build_index
@@ -1025,14 +1027,25 @@ def render_report(report: dict[str, Any]) -> str:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.parse_args(argv)
+    parser.add_argument("--corpus", type=Path, default=DEFAULT_CORPUS)
+    parser.add_argument("--queries", type=Path, default=DEFAULT_QUERIES)
+    parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
+    args = parser.parse_args(argv)
     try:
+        frozen_paths = {path.resolve(strict=False) for path in (DEFAULT_CORPUS, DEFAULT_QUERIES, DEFAULT_MANIFEST)}
+        supplied_paths = (args.corpus.resolve(strict=False), args.queries.resolve(strict=False),
+                          args.manifest.resolve(strict=False))
+        if any(path in frozen_paths for path in supplied_paths):
+            require_sealed_access()
         report = evaluate_dataset_bytes(
-            _read_local_file(DEFAULT_CORPUS, MAX_JSONL_BYTES),
-            _read_local_file(DEFAULT_QUERIES, MAX_JSONL_BYTES),
-            _read_local_file(DEFAULT_MANIFEST, MAX_MANIFEST_BYTES),
+            _read_local_file(args.corpus, MAX_JSONL_BYTES),
+            _read_local_file(args.queries, MAX_JSONL_BYTES),
+            _read_local_file(args.manifest, MAX_MANIFEST_BYTES),
         )
         sys.stdout.write(render_report(report))
+    except SealedAccessError as exc:
+        print(f"synthetic RAG evaluation failed: {exc.code}", file=sys.stderr)
+        return 2
     except RAGEvaluationError:
         print("synthetic RAG evaluation failed: validation_error", file=sys.stderr)
         return 2

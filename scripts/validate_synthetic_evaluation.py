@@ -502,11 +502,14 @@ def validate_dataset_paths(corpus_path: Path, query_path: Path, manifest_path: P
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--corpus", type=Path, default=DEFAULT_CORPUS)
-    parser.add_argument("--queries", type=Path, default=DEFAULT_QUERIES)
-    parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
+    parser.add_argument("--corpus", type=Path, required=True)
+    parser.add_argument("--queries", type=Path, required=True)
+    parser.add_argument("--manifest", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
+        frozen_paths = {path.resolve(strict=False) for path in (DEFAULT_CORPUS, DEFAULT_QUERIES, DEFAULT_MANIFEST)}
+        if any(path.resolve(strict=False) in frozen_paths for path in (args.corpus, args.queries, args.manifest)):
+            _fail("frozen_evaluation_disabled")
         result = validate_dataset_paths(args.corpus, args.queries, args.manifest)
     except DatasetValidationError as exc:
         print(json.dumps({"ok": False, "error_code": exc.code}, sort_keys=True, separators=(",", ":")))
