@@ -20,6 +20,16 @@ metric contract `devobs-rag-metrics-v2.0.0` remains inactive and
 `PENDING_HUMAN_REVIEW`. No evaluation result changes an approval gate or
 authorizes deployment, production data access, or runtime activation.
 
+## Recovery provenance
+
+This recovery uses Gateway commit
+`5bcc4381f670952d57ef9a4ca7c4f2cc53aaaa82` from PR #801 history, reapplied
+on the post-#802 `main` baseline. The sibling Gateway commit
+`6f4911fb9ca67b5d7492a6bfe3e58ce12882d04f` has the same parent and an
+identical tree; it adds no distinct implementation and is not applied a second
+time. PR #801 also contains separate CI-isolation history now merged by #802;
+those isolation changes are not reintroduced here.
+
 ## Design
 
 [`scripts/knowledge_decision_gateway.py`](../../scripts/knowledge_decision_gateway.py)
