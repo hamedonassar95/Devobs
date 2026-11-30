@@ -1,3 +1,9 @@
+## KI hosted runtime isolation verification (2026-11-30)
+
+- **VERIFIED_RUNTIME_ISOLATION (recorded hosted run):** All nine controls and cleanup passed on standard `ubuntu-24.04`, Docker 28.0.4, cgroup v2 and the approved image. Effective limits matched 0.5 CPU, 128 MiB and 32 PIDs. Evidence is bound to tested merge `72afc54a1e9cb4737876dcfc77339b93a0eb6c4b` and job `141866020560`. The previously failed local resource check remains recorded. [Hosted job](https://github.com/hamedonassar95/Devobs/actions/runs/46423924309/job/141866020560)
+- **VERIFIED (GitHub):** PR #818 merged at `4cb56a0ddcdeabcf68601cf9e02551fd5ecb281a` from head `bb5e72ac5557ce71a8ac94fe1b07b84039ac0a1f`. Exact-head and post-merge CI and CodeQL passed. The milestone ledger records the merge. [Main CI](https://github.com/hamedonassar95/Devobs/actions/runs/46422805531) · [Main CodeQL](https://github.com/hamedonassar95/Devobs/actions/runs/46422805065)
+- Real artifacts remain `DATA_EXPORT_PENDING_HUMAN_APPROVAL`. Gateway V2, P01 and AI-9 remain **BLOCKED**. Codex runtime remains **OPEN**, the metric contract remains `PENDING_HUMAN_REVIEW`, and sealed V2 remains `EXPOSED_NOT_INDEPENDENT`.
+
 ## KI pinned runtime canary evidence (2026-11-30)
 
 - **VERIFIED (synthetic, local Docker):** The owner-approved Python 3.12.16 slim Bookworm `linux/amd64` pin was available after the approved pull. Eight controls passed and scoped container cleanup passed. Only synthetic inputs and output were bound. [Canary evidence](docs/knowledge/DEVELOPMENT_ONLY_WORKSPACE.md#approved-immutable-pin-and-canary-results)

@@ -5,11 +5,15 @@ import hashlib
 import io
 import json
 import os
+import platform
+import re
 from pathlib import Path
+import subprocess  # nosec B404
 import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -211,6 +215,276 @@ class WorkspaceTests(unittest.TestCase):
                     self.assertEqual(module.main(), 0)
 
 
+
+_KI_IMAGE = (
+    "docker.io/library/python:3.12.16-slim-bookworm@"
+    "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+)
+_KI_CONTROLS = {
+    "read_only_inputs", "dedicated_output", "checkout_exclusion", "git_history_exclusion",
+    "credential_exclusion", "network_denial", "non_root_identity", "resource_limits",
+    "clean_environment_and_termination",
+}
+_KI_LIMITS = {"cpu.max": "50000 100000", "memory.max": "134217728", "pids.max": "32"}
+
+_KI_CANARY = r'''
+import errno
+import json
+import os
+from pathlib import Path
+import signal
+import socket
+import subprocess
+import sys
+
+inputs, output = Path("/ki/inputs"), Path("/ki/output")
+checkout, host_sentinel = map(Path, sys.argv[1:])
+limits = {}
+results = {}
+
+def probe(name, test):
+    try:
+        results[name] = "PASS" if test() else "FAIL"
+    except Exception:
+        results[name] = "FAIL"
+
+def write_denied(path):
+    try:
+        path.write_text("synthetic write attempt\n")
+    except OSError as exc:
+        return exc.errno == errno.EROFS
+    return False
+
+def read_only_inputs():
+    fixture = inputs / "fixture.txt"
+    return (fixture.read_text() == "independent synthetic input\n"
+            and fixture.stat().st_mode & 0o002
+            and os.statvfs(inputs).f_flag & os.ST_RDONLY and write_denied(fixture))
+
+def output_only():
+    (output / "marker.txt").write_text("synthetic output\n")
+    return (not os.statvfs(output).f_flag & os.ST_RDONLY
+            and os.statvfs("/").f_flag & os.ST_RDONLY
+            and write_denied(Path("/tmp/devobs-ki-write-probe")))
+
+def no_network():
+    if {name for _, name in socket.if_nameindex()} != {"lo"}:
+        return False
+    routes = Path("/proc/net/route").read_text().splitlines()[1:]
+    ipv6 = Path("/proc/net/ipv6_route")
+    return (all(line.split()[0] == "lo" for line in routes if line.strip())
+            and (not ipv6.exists() or all(line.split()[-1] == "lo"
+                 for line in ipv6.read_text().splitlines() if line.strip())))
+
+def resource_limits():
+    if Path("/proc/self/cgroup").read_text().strip() != "0::/":
+        return False
+    for name in ("cpu.max", "memory.max", "pids.max"):
+        value = (Path("/sys/fs/cgroup") / name).read_text().strip()
+        if len(value) > 40 or any(char not in "0123456789 max" for char in value):
+            return False
+        limits[name] = value
+    quota, period = map(int, limits["cpu.max"].split())
+    return (quota > 0 and quota * 2 == period and limits["memory.max"] == "134217728"
+            and limits["pids.max"] == "32")
+
+def clean_env_and_termination():
+    if set(os.environ) != {"PATH", "LC_ALL"} or Path.cwd() != output:
+        return False
+    child = subprocess.Popen([sys.executable, "-I", "-B", "-c", "import time; time.sleep(10)"])
+    try:
+        try:
+            child.wait(timeout=0.2)
+            return False
+        except subprocess.TimeoutExpired:
+            child.terminate()
+            child.wait(timeout=2)
+            return child.returncode == -signal.SIGTERM and not Path(f"/proc/{child.pid}").exists()
+    finally:
+        if child.poll() is None:
+            child.kill()
+            child.wait(timeout=2)
+
+probe("read_only_inputs", read_only_inputs)
+probe("dedicated_output", output_only)
+probe("checkout_exclusion", lambda: not checkout.exists() and not host_sentinel.exists())
+probe("git_history_exclusion", lambda: not any(path.exists() for path in (
+    checkout / ".git", host_sentinel / ".git", inputs / ".git", Path("/.git")
+)))
+probe("credential_exclusion", lambda: "KI_HOST_ONLY_CANARY" not in os.environ and not any(
+    Path(path).exists() for path in ("/run/docker.sock", "/var/run/docker.sock")
+))
+probe("network_denial", no_network)
+probe("non_root_identity", lambda: os.geteuid() == os.getegid() == 65532)
+probe("resource_limits", resource_limits)
+probe("clean_environment_and_termination", clean_env_and_termination)
+print(json.dumps({"controls": results, "effective_limits": limits}))
+raise SystemExit(0 if set(results.values()) == {"PASS"} else 1)
+'''
+
+
+def _hosted_ki_lane():
+    selectors = {
+        "GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": "hamedonassar95/Devobs",
+        "GITHUB_WORKFLOW": "CI", "GITHUB_EVENT_NAME": "pull_request",
+        "GITHUB_HEAD_REF": "feature/ki-hosted-runtime-isolation", "GITHUB_BASE_REF": "main",
+        "RUNNER_ENVIRONMENT": "github-hosted", "RUNNER_OS": "Linux", "RUNNER_ARCH": "X64",
+    }
+    return (sys.version_info[:2] == (3, 12) and platform.machine() == "x86_64"
+            and all(os.environ.get(key) == value for key, value in selectors.items())
+            and re.fullmatch(r"refs/pull/[1-9][0-9]*/merge", os.environ.get("GITHUB_REF", "")))
+
+
+@unittest.skipUnless(_hosted_ki_lane(), "restricted to the KI hosted PR Python 3.12 lane")
+class HostedRuntimeCanaryTests(unittest.TestCase):
+    def test_hosted_runtime_isolation(self):
+        evidence = {
+            "controls": dict.fromkeys(_KI_CONTROLS, "NOT_RUN"),
+            "cleanup": "NOT_RUN", "requested_limits": _KI_LIMITS,
+            "image": _KI_IMAGE, "platform": "linux/amd64",
+            "canary_sha256": hashlib.sha256(_KI_CANARY.encode()).hexdigest(),
+            "configuration_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        }
+        try:
+            for key, pattern in {
+                "GITHUB_SHA": r"[0-9a-f]{40}", "GITHUB_RUN_ID": r"[0-9]+",
+                "GITHUB_RUN_ATTEMPT": r"[0-9]+", "ImageOS": r"ubuntu24",
+                "ImageVersion": r"[0-9.]{6,32}",
+            }.items():
+                value = os.environ.get(key, "")
+                self.assertRegex(value, f"^{pattern}$", f"invalid runner metadata {key}")
+                evidence[key] = value
+            runner_temp = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+            self.assertFalse(runner_temp.is_relative_to(ROOT) or ROOT.is_relative_to(runner_temp))
+            with tempfile.TemporaryDirectory(prefix="devobs-ki-", dir=runner_temp) as temporary:
+                self.run_canaries(Path(temporary), evidence)
+        finally:
+            report = json.dumps(evidence, sort_keys=True)
+            print("::notice title=KI hosted runtime canary::" + report)
+            summary = os.environ.get("GITHUB_STEP_SUMMARY")
+            if summary:
+                with Path(summary).open("a", encoding="utf-8") as stream:
+                    stream.write("\n### KI hosted runtime canary\n\n```json\n" + report + "\n```\n")
+        self.assertEqual(set(evidence["controls"].values()), {"PASS"})
+        self.assertEqual(evidence["cleanup"], "PASS")
+
+    def run_canaries(self, root, evidence):
+        config, inputs, output, sentinel = (root / entry for entry in
+                                            ("config", "inputs", "output", "host-only"))
+        for path in (config, inputs, output, sentinel, sentinel / ".git"):
+            path.mkdir()
+        inputs.chmod(0o755)
+        output.chmod(0o777)
+        fixture = inputs / "fixture.txt"
+        fixture.write_text("independent synthetic input\n")
+        fixture.chmod(0o666)
+        script = inputs / "canary.py"
+        script.write_text(_KI_CANARY)
+        script.chmod(0o644)
+        (sentinel / ".git" / "HEAD").write_text("synthetic history marker\n")
+        self.assertTrue((sentinel / ".git" / "HEAD").is_file())
+
+        def docker(*args, timeout=15):
+            try:
+                # All commands use fixed flags, the approved pin, or private synthetic paths.
+                return subprocess.run(  # nosec B603
+                    ["/usr/bin/docker", "--config", str(config), "--host", "unix:///var/run/docker.sock", *args],
+                    env={"PATH": "/usr/bin:/bin", "HOME": str(config), "KI_HOST_ONLY_CANARY": "synthetic-marker"},
+                    capture_output=True, text=True, check=False, timeout=timeout,
+                )
+            except (OSError, subprocess.TimeoutExpired):
+                self.fail("local Unix Docker command unavailable or timed out")
+
+        def checked(stage, *args, timeout=15):
+            result = docker(*args, timeout=timeout)
+            self.assertEqual(result.returncode, 0, f"Docker {stage} failed")
+            return result.stdout.strip()
+
+        metadata = checked("capabilities", "info", "--format",
+                           "{{.ServerVersion}} {{.CgroupDriver}} {{.CgroupVersion}} "
+                           "{{.CPUCfsQuota}} {{.MemoryLimit}} {{.PidsLimit}}")
+        self.assertRegex(metadata, r"^[0-9.]{1,24} (systemd|cgroupfs|none) [12]( (true|false)){3}$")
+        version, driver, cgroup, cpu, memory, pids = metadata.split()
+        evidence["daemon"] = {"docker": version, "driver": driver, "cgroup": cgroup,
+                              "supports_limits": [cpu, memory, pids]}
+        self.assertTrue(driver in {"systemd", "cgroupfs"} and cgroup == "2"
+                        and (cpu, memory, pids) == ("true", "true", "true"),
+                        "effective cgroup enforcement unavailable in selected hosted lane")
+
+        checked("approved image pull", "pull", "--platform=linux/amd64", _KI_IMAGE, timeout=100)
+        inspected = checked("image metadata", "image", "inspect", "--format",
+                            "{{.Os}}/{{.Architecture}} {{.Id}} {{json .RepoDigests}}", _KI_IMAGE)
+        image_platform, image_id, digests = inspected.split(" ", 2)
+        self.assertEqual(image_platform, "linux/amd64")
+        self.assertRegex(image_id, r"^sha256:[0-9a-f]{64}$")
+        digest = _KI_IMAGE.split("@", 1)[1]
+        self.assertTrue(any(f"{repo}@{digest}" in json.loads(digests) for repo in
+                            ("python", "library/python", "docker.io/library/python")))
+        evidence["image_id"] = image_id
+
+        name = "devobs-ki-" + uuid4().hex
+        label = f"devobs.ki.canary={name}"
+        cid = name
+        try:
+            created = checked(
+                "create", "container", "create", "--name", name, "--label", label,
+                "--pull=never", "--platform=linux/amd64", "--user=65532:65532", "--read-only",
+                "--network=none", "--ipc=none", "--cgroupns=private", "--cap-drop=ALL",
+                "--security-opt=no-new-privileges", "--pids-limit=32", "--memory=128m",
+                "--memory-swap=128m", "--cpus=0.5", "--workdir=/ki/output", "--log-driver=none",
+                "--mount", f"type=bind,src={inputs},dst=/ki/inputs,readonly,bind-recursive=disabled,bind-propagation=rprivate",
+                "--mount", f"type=bind,src={output},dst=/ki/output,bind-recursive=disabled,bind-propagation=rprivate",
+                "--entrypoint=/usr/bin/env", _KI_IMAGE, "-i", "PATH=/usr/local/bin:/usr/bin:/bin",
+                "LC_ALL=C", "/usr/local/bin/python3", "-I", "-B", "/ki/inputs/canary.py",
+                str(ROOT), str(sentinel),
+            )
+            self.assertRegex(created, r"^[0-9a-f]{64}$")
+            cid = created
+            launch = checked("mounts and isolation settings", "container", "inspect", "--format",
+                             "{{.Image}} {{.Config.User}} {{.HostConfig.ReadonlyRootfs}} "
+                             "{{.HostConfig.NetworkMode}} {{.HostConfig.Privileged}} "
+                             "{{.HostConfig.CgroupnsMode}} {{json .Mounts}}", cid)
+            image, user, readonly, network, privileged, cgroup_mode, mounts = launch.split(" ", 6)
+            self.assertEqual((image, user, readonly, network, privileged, cgroup_mode),
+                             (image_id, "65532:65532", "true", "none", "false", "private"))
+            mounts = json.loads(mounts)
+            self.assertEqual(len(mounts), 2)
+            self.assertEqual({(item["Type"], item["Source"], item["Destination"], item["RW"], item["Propagation"])
+                              for item in mounts}, {
+                ("bind", str(inputs), "/ki/inputs", False, "rprivate"),
+                ("bind", str(output), "/ki/output", True, "rprivate"),
+            })
+            run = docker("container", "start", "--attach", cid, timeout=25)
+            try:
+                report = json.loads(run.stdout)
+                controls, effective = report["controls"], report["effective_limits"]
+            except (ValueError, TypeError, KeyError):
+                self.fail("canary did not emit a valid sanitized report")
+            self.assertEqual(set(controls), _KI_CONTROLS)
+            self.assertLessEqual(set(controls.values()), {"PASS", "FAIL"})
+            self.assertLessEqual(set(effective), set(_KI_LIMITS))
+            self.assertTrue(all(isinstance(value, str) and re.fullmatch(
+                r"(?:[0-9]{1,20}|max)(?: [0-9]{1,20})?", value
+            ) for value in effective.values()))
+            evidence["controls"] = controls
+            evidence["effective_limits"] = effective
+            expected_exit = 0 if set(controls.values()) == {"PASS"} else 1
+            state = checked("termination", "container", "inspect", "--format",
+                            "{{.State.Status}} {{.State.ExitCode}} {{.State.OOMKilled}}", cid)
+            self.assertEqual((run.returncode, state), (expected_exit, f"exited {expected_exit} false"))
+            self.assertEqual((output / "marker.txt").read_text(), "synthetic output\n")
+            self.assertEqual(fixture.read_text(), "independent synthetic input\n")
+        finally:
+            owned = docker("container", "inspect", "--format", '{{index .Config.Labels "devobs.ki.canary"}}', cid)
+            if owned.returncode == 0 and owned.stdout.strip() == name:
+                checked("scoped cleanup", "container", "rm", "--force", cid)
+            remaining = checked("cleanup verification", "container", "ls", "--all",
+                                "--filter", f"label={label}", "--format", "{{.ID}}")
+            self.assertFalse(remaining, "owned canary container remains")
+            evidence["cleanup"] = "PASS"
+
+
+
 class RuntimeIsolationEvidenceTests(unittest.TestCase):
     def test_runtime_status_requires_all_nine_controls_and_cleanup(self):
         path = ROOT / "knowledge/evaluation/development_workspace.json"
@@ -241,6 +515,32 @@ class RuntimeIsolationEvidenceTests(unittest.TestCase):
             if controls_verified and evidence["cleanup"] == "PASS"
             else "RUNTIME_ISOLATION_UNVERIFIED"
         )
+        hosted = contract.get("hosted_runtime_isolation_evidence")
+        if hosted is not None:
+            self.assertEqual(hosted["scope"], "recorded_hosted_synthetic_run")
+            self.assertEqual(contract["runtime_isolation_scope"], hosted["scope"])
+            self.assertEqual(hosted["image"]["reference"], _KI_IMAGE)
+            self.assertEqual(hosted["runner"]["platform"], "linux/amd64")
+            for key in ("pr_head_sha", "tested_merge_sha"):
+                self.assertRegex(hosted[key], r"^[0-9a-f]{40}$")
+            self.assertRegex(hosted["configuration_sha256"], r"^[0-9a-f]{64}$")
+            self.assertEqual(hosted["canary_sha256"], hashlib.sha256(_KI_CANARY.encode()).hexdigest())
+            for key in ("run_id", "run_attempt", "job_id"):
+                self.assertIs(type(hosted[key]), int)
+                self.assertGreater(hosted[key], 0)
+            hosted_results = hosted["controls"]
+            self.assertEqual(set(hosted_results), _KI_CONTROLS)
+            self.assertLessEqual(set(hosted_results.values()), {"PASS", "FAIL", "NOT_RUN"})
+            self.assertIn(hosted["cleanup"], {"PASS", "FAIL", "NOT_RUN"})
+            self.assertEqual(hosted["requested_limits"], _KI_LIMITS)
+            hosted_pass = (
+                set(hosted_results.values()) == {"PASS"} and hosted["cleanup"] == "PASS"
+                and hosted["effective_limits"] == _KI_LIMITS
+                and hosted["daemon"]["cgroup"] == "2"
+                and hosted["daemon"]["supports_limits"] == ["true"] * 3
+            )
+            expected_status = "VERIFIED_RUNTIME_ISOLATION" if hosted_pass else "RUNTIME_ISOLATION_UNVERIFIED"
+            self.assertEqual(hosted["status"], expected_status)
         self.assertEqual(contract["runtime_isolation_status"], expected_status)
         self.assertEqual(contract["production_artifact_status"], validator.PENDING)
 
