@@ -37,6 +37,28 @@
     }
   },
   "$defs": {
+    "real_artifact_handoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "handoff_version", "scope", "partition", "source_version", "source_commit",
+        "custodian_id", "provenance_reference", "owner_approval_reference", "artifacts"
+      ],
+      "properties": {
+        "handoff_version": { "const": 1 },
+        "scope": { "const": "real_development_artifact_handoff" },
+        "partition": { "const": "development" },
+        "source_version": { "$ref": "#/$defs/handoff_reference" },
+        "source_commit": { "$ref": "#/properties/source_commit" },
+        "custodian_id": { "$ref": "#/$defs/handoff_reference" },
+        "provenance_reference": { "$ref": "#/$defs/handoff_reference" },
+        "owner_approval_reference": { "$ref": "#/$defs/handoff_reference" },
+        "artifacts": { "$ref": "#/properties/artifacts" }
+      }
+    },
+    "handoff_reference": {
+      "type": "string", "minLength": 1, "maxLength": 256, "not": { "pattern": "[^!-~]" }
+    },
     "artifact": {
       "type": "object",
       "additionalProperties": false,

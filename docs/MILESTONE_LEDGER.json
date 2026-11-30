@@ -3665,6 +3665,72 @@
       "ci_run_id": 46317954808,
       "verification": "VERIFIED 2026-11-29 (GitHub): PR #805 merged exact head 6bf1b1ae417386297d4a9ad2b123514501e6d18e as main SHA 6ff1a2ba4daba0bc88a7200736fcde485c4b3326. Exact-head CI 46317954808 and CodeQL 46317952811 SUCCESS. Post-merge main CI 46319441268 and CodeQL 46319441221 SUCCESS on the exact merge SHA.",
       "limitations": "Approved literal paths only. Either verification script requires separate approval of its transitive inputs and invocation. The sealed V2 partition remains EXPOSED_NOT_INDEPENDENT. Gateway V2 optimization is BLOCKED. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN. Metric contract remains PENDING_HUMAN_REVIEW."
+    },
+    {
+      "id": "verified-ki-development-workspace-foundation-pr806",
+      "area": "AI_GOVERNANCE",
+      "title": "Implement KI development-only workspace foundation",
+      "pr_number": 806,
+      "pr_head_sha": "9ae739b445bdf33ffcba9fb093d6753f01005595",
+      "merge_sha": "fa4bec9c85c855eabf29a7d2048682fffcff770f",
+      "ci_run_id": 46320755755,
+      "verification": "VERIFIED 2026-11-30 (GitHub): PR #806 merged exact head 9ae739b445bdf33ffcba9fb093d6753f01005595 as main SHA fa4bec9c85c855eabf29a7d2048682fffcff770f. Exact-head CI 46320755755 and CodeQL 46320752427 SUCCESS. Post-merge main CI 46403508032 and CodeQL 46403507675 SUCCESS on the exact merge SHA.",
+      "limitations": "Implementation and synthetic verification only. Real artifacts remain DATA_EXPORT_PENDING_HUMAN_APPROVAL. Runtime isolation remains RUNTIME_ISOLATION_UNVERIFIED. Gateway V2 optimization is BLOCKED. Sealed V2 remains EXPOSED_NOT_INDEPENDENT. Metric contract remains PENDING_HUMAN_REVIEW. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
+    },
+    {
+      "id": "verified-cosign-installer-pin-update-pr807",
+      "area": "CI_SECURITY",
+      "title": "build(deps): bump sigstore/cosign-installer from 4.1.3 to 4.1.4",
+      "pr_number": 807,
+      "pr_head_sha": "1c3623112fcae45e08895df97ca40a9bd92bd83f",
+      "merge_sha": "8c85af8afcd892e73bc5ad0ca5092c8157821adc",
+      "ci_run_id": 46403585016,
+      "verification": "VERIFIED 2026-11-30 (GitHub): PR #807 merged exact head 1c3623112fcae45e08895df97ca40a9bd92bd83f as main SHA 8c85af8afcd892e73bc5ad0ca5092c8157821adc. Exact-head CI 46403585016 and CodeQL 46403581148 SUCCESS. Post-merge main CI 46404296648 and CodeQL 46404314279 SUCCESS on the exact merge SHA.",
+      "limitations": "Cosign installer workflow pin update and hosted checks. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
+    },
+    {
+      "id": "verified-aws-credentials-action-pin-update-pr808",
+      "area": "CI_SECURITY",
+      "title": "build(deps): bump aws-actions/configure-aws-credentials from 6.3.0 to 6.3.1",
+      "pr_number": 808,
+      "pr_head_sha": "d645cb95812fe5beb7eaabb5e7fb69123e329510",
+      "merge_sha": "e79b5d20272d97bcc4b763c44793f6c1f6ad116f",
+      "ci_run_id": 46404365781,
+      "verification": "VERIFIED 2026-11-30 (GitHub): PR #808 merged exact head d645cb95812fe5beb7eaabb5e7fb69123e329510 as main SHA e79b5d20272d97bcc4b763c44793f6c1f6ad116f. Exact-head CI 46404365781 and CodeQL 46404361860 SUCCESS. Post-merge main CI 46405319003 and CodeQL 46405318188 SUCCESS on the exact merge SHA.",
+      "limitations": "AWS credentials action pin update and hosted checks. No AWS access or operational approval was verified. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
+    },
+    {
+      "id": "verified-gh-aw-actions-setup-pin-update-pr809",
+      "area": "CI_SECURITY",
+      "title": "build(deps): bump github/gh-aw-actions/setup from 1.3.1 to 1.4.0",
+      "pr_number": 809,
+      "pr_head_sha": "f5c0174dbb35729b128db35e5c3a9b0ba1e19068",
+      "merge_sha": "3a7227371e7eded3bd02e0eb05c0aa314afff7b3",
+      "ci_run_id": 46405391780,
+      "verification": "VERIFIED 2026-11-30 (GitHub): PR #809 merged exact head f5c0174dbb35729b128db35e5c3a9b0ba1e19068 as main SHA 3a7227371e7eded3bd02e0eb05c0aa314afff7b3. Exact-head CI 46405391780 and CodeQL 46405387667 SUCCESS. Post-merge main CI 46406108528 and CodeQL 46406108093 SUCCESS on the exact merge SHA.",
+      "limitations": "GitHub Agentic Workflows setup action pin update and hosted checks. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
+    },
+    {
+      "id": "verified-claude-code-action-pin-update-pr810",
+      "area": "CI_SECURITY",
+      "title": "build(deps): bump anthropics/claude-code-action from 1.0.284 to 1.0.290",
+      "pr_number": 810,
+      "pr_head_sha": "0d0ee8b38da2843a6e35a71617a2ef8560aef715",
+      "merge_sha": "7a7276636c4589458bbae4ee4fc5cb601023c0c5",
+      "ci_run_id": 46406170958,
+      "verification": "VERIFIED 2026-11-30 (GitHub): PR #810 merged exact head 0d0ee8b38da2843a6e35a71617a2ef8560aef715 as main SHA 7a7276636c4589458bbae4ee4fc5cb601023c0c5. Exact-head CI 46406170958 and CodeQL 46406165383 SUCCESS. Post-merge main CI 46406899643 and CodeQL 46406899512 SUCCESS on the exact merge SHA.",
+      "limitations": "Claude Code action pin update and hosted checks. No paid inference or operational approval was verified. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
+    },
+    {
+      "id": "verified-react-types-dev-dependency-pr811",
+      "area": "PLATFORM",
+      "title": "build(deps-dev): bump @types/react from 19.3.0 to 19.3.3 in /apps/ai-intelligence-console",
+      "pr_number": 811,
+      "pr_head_sha": "e743b0f7c6556bd27140b098d0e7d26d2746a377",
+      "merge_sha": "e502f25cb3aa7d659bb97c8cb3ce6a5aa6556a86",
+      "ci_run_id": 46407105630,
+      "verification": "VERIFIED 2026-11-30 (GitHub): PR #811 merged exact head e743b0f7c6556bd27140b098d0e7d26d2746a377 as main SHA e502f25cb3aa7d659bb97c8cb3ce6a5aa6556a86. Exact-head CI 46407105630 and CodeQL 46407098408 SUCCESS. Post-merge main CI 46407891085 and CodeQL 46407891310 SUCCESS on the exact merge SHA.",
+      "limitations": "Console development type dependency update and hosted checks. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
     }
   ],
   "gates": [
