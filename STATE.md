@@ -1,3 +1,9 @@
+## KI development artifact approval readiness (2026-11-30)
+
+- Real artifacts remain `DATA_EXPORT_PENDING_HUMAN_APPROVAL`. The [custodian handoff](docs/knowledge/DEVELOPMENT_ONLY_WORKSPACE.md#authorized-custodian-handoff) requires an independent owner decision bound to the exact development-only metadata. The workspace CLI continues to use synthetic fixtures.
+- Runtime remains `RUNTIME_ISOLATION_UNVERIFIED`. Gateway V2 optimization remains **BLOCKED**, the sealed V2 partition remains `EXPOSED_NOT_INDEPENDENT`, and the metric contract remains `PENDING_HUMAN_REVIEW`.
+- **VERIFIED (GitHub, 2026-11-30):** Reconciled merged PRs #806–#811 with exact-head and post-merge evidence in the [milestone ledger](docs/MILESTONE_LEDGER.json). Main at `e502f25cb3aa7d659bb97c8cb3ce6a5aa6556a86` passed [CI 46407891085](https://github.com/hamedonassar95/Devobs/actions/runs/46407891085) and [CodeQL 46407891310](https://github.com/hamedonassar95/Devobs/actions/runs/46407891310).
+
 ## KI development-only workspace foundation (2026-11-29)
 
 - The [workspace tools](docs/knowledge/DEVELOPMENT_ONLY_WORKSPACE.md) export and validate independent synthetic fixtures. Real development artifacts remain `DATA_EXPORT_PENDING_HUMAN_APPROVAL`. Runtime isolation remains `RUNTIME_ISOLATION_UNVERIFIED`. Gateway V2 optimization remains **BLOCKED**.

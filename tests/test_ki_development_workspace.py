@@ -209,3 +209,89 @@ class WorkspaceTests(unittest.TestCase):
                     self.assertIn(validator.PENDING, err.getvalue())
                 with patch.object(sys, "argv", ["workspace", *operands, "--synthetic", *options]):
                     self.assertEqual(module.main(), 0)
+
+
+class RealArtifactHandoffTests(unittest.TestCase):
+    def setUp(self):
+        self.handoff = {
+            "handoff_version": 1,
+            "scope": "real_development_artifact_handoff",
+            "partition": "development",
+            "source_version": "fixture-version",
+            "source_commit": "c" * 40,
+            "custodian_id": "fixture-custodian",
+            "provenance_reference": "fixture-provenance",
+            "owner_approval_reference": "fixture-reference",
+            "artifacts": {
+                "development-queries.jsonl": {"record_count": 80, "sha256": "a" * 64},
+                "development-chunks.jsonl": {"record_count": 120, "sha256": "b" * 64},
+            },
+        }
+        self.fixture_pin = self.metadata_digest(self.handoff)
+
+    @staticmethod
+    def metadata_digest(handoff):
+        return hashlib.sha256(json.dumps(handoff, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+    def check(self, handoff, pin, reference="fixture-reference"):
+        validator.check_real_artifact_handoff(
+            handoff, reviewed_sha256=pin, reviewed_approval_reference=reference,
+        )
+
+    def test_metadata_binding_has_no_artifact_access_or_mode_change(self):
+        schema = json.loads((ROOT / "knowledge/evaluation/development_workspace.schema.json").read_bytes())
+        config = json.loads((ROOT / "knowledge/evaluation/development_workspace.json").read_bytes())
+        definition = schema["$defs"]["real_artifact_handoff"]
+        self.assertEqual(set(definition["required"]), self.handoff.keys())
+        self.assertEqual(definition["properties"]["scope"]["const"], self.handoff["scope"])
+        self.assertEqual(config["real_artifact_handoff"]["scope"], self.handoff["scope"])
+        self.assertFalse(definition["additionalProperties"])
+        with patch.object(validator, "read_file") as read, patch.object(validator, "directory") as directory:
+            self.check(self.handoff, self.fixture_pin)
+            read.assert_not_called()
+            directory.assert_not_called()
+        self.assertEqual(config["supported_scope"], "synthetic_fixture")
+        self.assertEqual(config["production_artifact_status"], validator.PENDING)
+
+    def test_missing_and_inconsistent_metadata_fails_even_with_matching_fixture_pin(self):
+        invalid = [
+            {name: value for name, value in self.handoff.items() if name != required}
+            for required in self.handoff
+        ]
+        invalid.extend(self.handoff | {field: value} for field, value in (
+            ("partition", "sealed_evaluation"), ("scope", "synthetic_fixture"),
+            ("handoff_version", True), ("source_commit", "c" * 39),
+            ("custodian_id", ""), ("provenance_reference", "fixture\nreference"),
+        ))
+        artifacts = self.handoff["artifacts"]
+        query = artifacts["development-queries.jsonl"]
+        chunks = artifacts["development-chunks.jsonl"]
+        for payloads in (
+            {"development-queries.jsonl": query},
+            {"../development-queries.jsonl": query, "development-chunks.jsonl": chunks},
+            artifacts | {"development-queries.jsonl": query | {"record_count": 79}},
+            artifacts | {"development-queries.jsonl": query | {"record_count": True}},
+            artifacts | {"development-chunks.jsonl": chunks | {"sha256": query["sha256"]}},
+            artifacts | {"development-queries.jsonl": query | {"sha256": next(iter(validator.FROZEN_DIGESTS))}},
+        ):
+            invalid.append(self.handoff | {"artifacts": payloads})
+        for example in invalid:
+            with self.subTest(fields=example.keys()), self.assertRaises(validator.WorkspaceError):
+                self.check(example, self.metadata_digest(example))
+
+    def test_valid_shape_requires_independently_matching_owner_binding(self):
+        for pin, reference in ((None, "fixture-reference"), (self.fixture_pin, None),
+                               (self.fixture_pin, "different-fixture-reference"),
+                               ("0" * 64, "fixture-reference")):
+            with self.subTest(pin=pin), self.assertRaisesRegex(validator.WorkspaceError, validator.PENDING):
+                self.check(self.handoff, pin, reference)
+        artifacts = self.handoff["artifacts"]
+        changed_artifacts = {
+            **artifacts,
+            "development-queries.jsonl": artifacts["development-queries.jsonl"] | {"sha256": "d" * 64},
+        }
+        for field, value in (("artifacts", changed_artifacts), ("custodian_id", "other-custodian"),
+                             ("source_version", "other-version"), ("source_commit", "d" * 40),
+                             ("provenance_reference", "other-provenance")):
+            with self.subTest(field=field), self.assertRaisesRegex(validator.WorkspaceError, validator.PENDING):
+                self.check(self.handoff | {field: value}, self.fixture_pin)
