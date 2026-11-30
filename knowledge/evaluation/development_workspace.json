@@ -6,6 +6,12 @@
   "supported_scope": "synthetic_fixture",
   "production_artifact_status": "DATA_EXPORT_PENDING_HUMAN_APPROVAL",
   "runtime_isolation_status": "RUNTIME_ISOLATION_UNVERIFIED",
+  "real_artifact_handoff": {
+    "schema": "development_workspace.schema.json#/$defs/real_artifact_handoff",
+    "scope": "real_development_artifact_handoff",
+    "partition": "development",
+    "required_owner_binding": ["reviewed_sha256", "reviewed_approval_reference"]
+  },
   "artifacts": {
     "development-queries.jsonl": { "record_count": 80 },
     "development-chunks.jsonl": { "record_count": 120 }

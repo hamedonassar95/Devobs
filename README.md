@@ -83,9 +83,9 @@ The [KI evaluation exposure incident](docs/knowledge/EVALUATION_EXPOSURE_INCIDEN
 classifies the existing sealed V2 partition as `EXPOSED_NOT_INDEPENDENT`.
 Follow the [evaluation access policy](docs/knowledge/EVALUATION_ACCESS_POLICY.md)
 for development work. The [development-only workspace](docs/knowledge/DEVELOPMENT_ONLY_WORKSPACE.md)
-supports independent synthetic fixtures. Real artifacts await delivery by an authorized custodian and owner approval,
-and runtime isolation awaits independent verification. Gateway V2 optimization
-remains blocked.
+exports independent synthetic fixtures and documents the separately reviewed
+custodian handoff for real artifacts. Real artifact approval and runtime
+verification remain pending. Gateway V2 optimization remains blocked.
 
 [Knowledge Decision Gateway V1](docs/knowledge/KNOWLEDGE_DECISION_GATEWAY.md)
 adds an offline `ANSWER` / `CLARIFY` / `ABSTAIN` decision experiment evaluated
@@ -110,6 +110,16 @@ bounded execution and sanitized reports. The [complete workload audit](docs/PYPE
 records a disposition for every group; the remaining 25 are explicitly deferred
 for dependencies or side-effect review. The default smoke command remains the
 original eight short groups.
+
+## Push secret scanning
+
+Push CI verifies the exact event revisions before running the unchanged
+Gitleaks 8.24.3 pin. If a force-push leaves the prior tip outside the
+full-depth checkout, CI requests that exact commit from `origin` and verifies
+it before scanning `before..after`. A new ref's all-zero `before` selects the
+full reachable head history. Unverifiable revisions, shallow history,
+scanner failures, and incomplete coverage block CI. See the
+[diagnosis and recovery notes](STATE.md#dependabot-push-secret-scanning--2026-11-30).
 
 ## Firebase security and learning — Phase 1
 

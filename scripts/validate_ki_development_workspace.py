@@ -15,6 +15,8 @@ MANIFEST = "manifest.json"
 FORMAT_VERSION = 1
 ACCESS_POLICY_VERSION = 1
 SCOPE = "synthetic_fixture"
+HANDOFF_SCOPE = "real_development_artifact_handoff"
+HANDOFF_VERSION = 1
 PENDING = "DATA_EXPORT_PENDING_HUMAN_APPROVAL"
 RECORD_COUNTS = {"development-queries.jsonl": 80, "development-chunks.jsonl": 120}
 MAX_ARTIFACT_BYTES = 4 * 1024 * 1024
@@ -186,6 +188,57 @@ def check_contract(source_commit, pins):
             raise WorkspaceError("expected lowercase SHA-256 artifact pins")
         if digest in FROZEN_DIGESTS:
             raise WorkspaceError("frozen artifact pins are denied")
+
+
+def check_real_artifact_handoff(handoff, *, reviewed_sha256, reviewed_approval_reference):
+    """Check in-memory handoff metadata against independently reviewed owner evidence."""
+    if (
+        not isinstance(reviewed_sha256, str)
+        or not re.fullmatch(r"[0-9a-f]{64}", reviewed_sha256)
+        or not isinstance(reviewed_approval_reference, str)
+        or not re.fullmatch(r"[!-~]{1,256}", reviewed_approval_reference)
+    ):
+        raise WorkspaceError(PENDING)
+    if (
+        not isinstance(handoff, dict)
+        or handoff.keys() != {
+            "handoff_version", "scope", "partition", "source_version", "source_commit",
+            "custodian_id", "provenance_reference", "owner_approval_reference", "artifacts",
+        }
+        or type(handoff["handoff_version"]) is not int
+        or handoff["handoff_version"] != HANDOFF_VERSION
+        or handoff["scope"] != HANDOFF_SCOPE
+        or handoff["partition"] != "development"
+    ):
+        raise WorkspaceError("invalid real development handoff")
+    for key in ("source_version", "custodian_id", "provenance_reference", "owner_approval_reference"):
+        if not isinstance(handoff[key], str) or not re.fullmatch(r"[!-~]{1,256}", handoff[key]):
+            raise WorkspaceError("invalid handoff reference")
+
+    artifacts = handoff["artifacts"]
+    if not isinstance(artifacts, dict) or artifacts.keys() != RECORD_COUNTS.keys():
+        raise WorkspaceError("invalid handoff artifact inventory")
+    pins = {}
+    for name, expected_count in RECORD_COUNTS.items():
+        artifact = artifacts[name]
+        if (
+            not isinstance(artifact, dict)
+            or artifact.keys() != {"sha256", "record_count"}
+            or type(artifact["record_count"]) is not int
+            or artifact["record_count"] != expected_count
+        ):
+            raise WorkspaceError("invalid handoff artifact metadata")
+        pins[name] = artifact["sha256"]
+    check_contract(handoff["source_commit"], pins)
+    if len(set(pins.values())) != len(pins):
+        raise WorkspaceError("handoff requires distinct artifact digests")
+
+    canonical = json.dumps(handoff, sort_keys=True, separators=(",", ":")).encode("ascii")
+    if (
+        handoff["owner_approval_reference"] != reviewed_approval_reference
+        or hashlib.sha256(canonical).hexdigest() != reviewed_sha256
+    ):
+        raise WorkspaceError(PENDING)
 
 
 def expected_contract(args):
