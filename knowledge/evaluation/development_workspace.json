@@ -1,0 +1,13 @@
+{
+  "format_version": 1,
+  "access_policy_version": 1,
+  "manifest_path": "manifest.json",
+  "manifest_schema": "development_workspace.schema.json",
+  "supported_scope": "synthetic_fixture",
+  "production_artifact_status": "DATA_EXPORT_PENDING_HUMAN_APPROVAL",
+  "runtime_isolation_status": "RUNTIME_ISOLATION_UNVERIFIED",
+  "artifacts": {
+    "development-queries.jsonl": { "record_count": 80 },
+    "development-chunks.jsonl": { "record_count": 120 }
+  }
+}

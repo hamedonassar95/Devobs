@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KI synthetic development workspace manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_commit", "format_version", "access_policy_version", "scope",
+    "artifact_count", "record_count", "artifacts"
+  ],
+  "properties": {
+    "source_commit": {
+      "type": "string", "pattern": "^[0-9a-f]{40}$", "minLength": 40, "maxLength": 40
+    },
+    "format_version": { "const": 1 },
+    "access_policy_version": { "const": 1 },
+    "scope": { "const": "synthetic_fixture" },
+    "artifact_count": { "const": 2 },
+    "record_count": { "const": 200 },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["development-queries.jsonl", "development-chunks.jsonl"],
+      "properties": {
+        "development-queries.jsonl": {
+          "allOf": [
+            { "$ref": "#/$defs/artifact" },
+            { "properties": { "record_count": { "const": 80 } } }
+          ]
+        },
+        "development-chunks.jsonl": {
+          "allOf": [
+            { "$ref": "#/$defs/artifact" },
+            { "properties": { "record_count": { "const": 120 } } }
+          ]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sha256", "record_count"],
+      "properties": {
+        "sha256": {
+          "type": "string", "pattern": "^[0-9a-f]{64}$", "minLength": 64, "maxLength": 64
+        },
+        "record_count": { "type": "integer" }
+      }
+    }
+  }
+}
