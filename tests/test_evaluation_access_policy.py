@@ -85,6 +85,7 @@ class EvaluationAccessPolicyTests(unittest.TestCase):
         for updates in (
             {"schema_version": True}, {"sealed_v2_status": "INDEPENDENT"},
             {"unexpected": True}, {"allowed_files": []}, {"restricted_files": "fixtures"},
+            {"scopes": {"AI_INFRASTRUCTURE": {"project": "DEVOBS", "status": "PENDING"}}},
             {"allowed_files": [self.restricted.upper()]}, {"allowed_files": ["../source.py"]},
             {"allowed_files": ["fixtures"]}, {"allowed_files": [self.allowed] * 2},
             {"allowed_files": [".git/config"]}, {"restricted_files": [None]},
@@ -159,3 +160,74 @@ class EvaluationAccessPolicyTests(unittest.TestCase):
         before = hashlib.sha256(target.read_bytes()).hexdigest()
         self.assertEqual(self.run_check(self.restricted)[0], 1)
         self.assertEqual(hashlib.sha256(target.read_bytes()).hexdigest(), before)
+
+    def test_inactive_scope_design_with_independent_synthetic_grants(self):
+        # Exercise the proposed decision rules in a test-only model. The live
+        # checker continues to accept only the existing schema and allowlist.
+        writable = "source/writable.py"
+        entrypoint = "source/safe_test.py"
+        linked = "source/linked.py"
+        for path in (writable, entrypoint):
+            (self.root / path).write_text("synthetic\n", encoding="utf-8")
+        (self.root / linked).symlink_to(self.root / self.restricted)
+
+        grants = {
+            self.allowed: {"READ"},
+            writable: {"MODIFY"},
+            entrypoint: {"READ", "EXECUTE"},
+            self.restricted: {"READ", "MODIFY", "EXECUTE"},
+            linked: {"READ"},
+        }
+        argv = ("python3", "-I", entrypoint)
+        reviewed_inputs = frozenset({entrypoint, self.allowed})
+
+        def allows(path, operation, *, project="DEVOBS", approved=True, merged=True, bundle=None):
+            try:
+                parts = access.canonical_parts(path)
+                if path.casefold() == self.restricted.casefold():
+                    return False
+                if not approved or not merged or project != "DEVOBS" or operation not in grants.get(path, ()):
+                    return False
+                access.regular_file(self.root, parts)
+            except (OSError, access.PolicyError):
+                return False
+            if operation == "EXECUTE":
+                return bundle == (argv, reviewed_inputs) and all(
+                    allows(item, "READ", project=project) for item in reviewed_inputs
+                )
+            return True
+
+        cases = (
+            ("inactive proposal", self.allowed, "READ", {"approved": False}, False),
+            ("unmerged proposal", self.allowed, "READ", {"merged": False}, False),
+            ("exact read grant", self.allowed, "READ", {}, True),
+            ("read cannot create", self.allowed, "CREATE", {}, False),
+            ("read cannot modify", self.allowed, "MODIFY", {}, False),
+            ("write grant", writable, "MODIFY", {}, True),
+            ("write cannot execute", writable, "EXECUTE", {}, False),
+            ("global denial wins", self.restricted, "READ", {}, False),
+            ("global write denial wins", self.restricted, "MODIFY", {}, False),
+            ("global execution denial wins", self.restricted, "EXECUTE", {}, False),
+            ("unknown path", self.unlisted, "READ", {}, False),
+            ("traversal", "source/../" + self.restricted, "READ", {}, False),
+            ("linked leaf", linked, "READ", {}, False),
+            ("another project", self.allowed, "READ", {"project": "CINEFORGE_AI"}, False),
+            ("execution without a bundle", entrypoint, "EXECUTE", {}, False),
+            ("reviewed execution bundle", entrypoint, "EXECUTE", {"bundle": (argv, reviewed_inputs)}, True),
+            ("unapproved extra input", entrypoint, "EXECUTE",
+             {"bundle": (argv, reviewed_inputs | {self.unlisted})}, False),
+            ("restricted input", entrypoint, "EXECUTE",
+             {"bundle": (argv, reviewed_inputs | {self.restricted})}, False),
+            ("changed argv", entrypoint, "EXECUTE", {"bundle": (argv + ("--debug",), reviewed_inputs)}, False),
+        )
+        for label, path, operation, context, expected in cases:
+            with self.subTest(label=label):
+                self.assertEqual(allows(path, operation, **context), expected)
+
+        reviewed_inputs |= {self.restricted}
+        self.assertFalse(allows(entrypoint, "EXECUTE", bundle=(argv, reviewed_inputs)))
+
+        self.assertEqual(self.run_check(self.allowed)[0], 0)
+        for path in (writable, entrypoint, self.restricted, linked):
+            with self.subTest(legacy_path=path):
+                self.assertEqual(self.run_check(path)[0], 1)
