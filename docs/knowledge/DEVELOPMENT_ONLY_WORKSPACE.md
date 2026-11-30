@@ -213,3 +213,37 @@ The local failed-resource result remains in the workspace contract.
 Hosted verification requires affirmative evidence for all nine controls on
 an exact tested configuration. Real-artifact admission remains
 `DATA_EXPORT_PENDING_HUMAN_APPROVAL`.
+
+### Hosted canary evidence
+
+**VERIFIED_RUNTIME_ISOLATION** for the exact GitHub-hosted synthetic run
+below. The local resource-limit failure remains separately recorded.
+
+- PR head `e17e2a20a10286404d213863486a941357af03ca` and tested merge commit `72afc54a1e9cb4737876dcfc77339b93a0eb6c4b`.
+- Standard `ubuntu-24.04`, `linux/amd64`, runner image `20261122.23.1`,
+  GitHub Actions runner `GitHub Actions 1000035140`, Python 3.12.
+- Docker `28.0.4`, cgroup v2, driver `systemd`.
+  CPU quota, memory limit and PID limit support were reported available.
+- Approved image `docker.io/library/python:3.12.16-slim-bookworm@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d`.
+- Tested configuration SHA-256 `0e13d80d2dd09c102dbfe1bba792e2a2bc26701786dede32e9180c0667505799` and canary
+  source SHA-256 `f62de4b326c02b8ed45bd96076cbf23d177e3e6f4ecf6bc0ec10466e283d7ca9`.
+- Run `46423924309`, attempt `1`, job `141866020560`.
+  Its sanitized check annotation carried the matrix, effective values,
+  and scoped cleanup result. [Hosted canary job](https://github.com/hamedonassar95/Devobs/actions/runs/46423924309/job/141866020560)
+
+| Control | Result | Effective evidence |
+| --- | --- | --- |
+| Read-only inputs | PASS | Fixture read succeeded and write returned `EROFS`. |
+| Dedicated writable output | PASS | Output marker verified and root write returned `EROFS`. |
+| Original checkout exclusion | PASS | Synthetic-only mounts verified. Checkout and host sentinel were absent. |
+| Git-history exclusion | PASS | Git paths and the synthetic unmounted Git marker were absent. |
+| Credential exclusion | PASS | Parent-only environment marker and runtime socket paths were absent. |
+| Network denial | PASS | Network mode `none`, loopback only, and no non-loopback routes. |
+| Non-root execution | PASS | Effective UID and GID were both `65532`. |
+| CPU, memory and PID enforcement | PASS | The process cgroup reported `cpu.max=50000 100000`, `memory.max=134217728`, and `pids.max=32`, matching the requested limits. |
+| Clean environment and process termination | PASS | Allowlisted environment, bounded child termination and reap, and expected container exit. |
+
+Scoped cleanup verified that the uniquely labeled container was absent.
+The recorded result applies to this run, configuration, and image digest.
+Real-artifact release continues to require separate approval and reviewed
+activation. Gateway V2 remains blocked.

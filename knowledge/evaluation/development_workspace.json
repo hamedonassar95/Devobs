@@ -5,7 +5,7 @@
   "manifest_schema": "development_workspace.schema.json",
   "supported_scope": "synthetic_fixture",
   "production_artifact_status": "DATA_EXPORT_PENDING_HUMAN_APPROVAL",
-  "runtime_isolation_status": "RUNTIME_ISOLATION_UNVERIFIED",
+  "runtime_isolation_status": "VERIFIED_RUNTIME_ISOLATION",
   "runtime_isolation_evidence": {
     "scope": "independent_synthetic_canaries",
     "source_commit": "81def4e21f1b2b18a9e424b442ddc09ecd576c0d",
@@ -63,5 +63,62 @@
     "development-chunks.jsonl": {
       "record_count": 120
     }
+  },
+  "runtime_isolation_scope": "recorded_hosted_synthetic_run",
+  "hosted_runtime_isolation_evidence": {
+    "scope": "recorded_hosted_synthetic_run",
+    "status": "VERIFIED_RUNTIME_ISOLATION",
+    "pr_head_sha": "e17e2a20a10286404d213863486a941357af03ca",
+    "tested_merge_sha": "72afc54a1e9cb4737876dcfc77339b93a0eb6c4b",
+    "configuration_sha256": "0e13d80d2dd09c102dbfe1bba792e2a2bc26701786dede32e9180c0667505799",
+    "canary_sha256": "f62de4b326c02b8ed45bd96076cbf23d177e3e6f4ecf6bc0ec10466e283d7ca9",
+    "run_id": 46423924309,
+    "run_attempt": 1,
+    "job_id": 141866020560,
+    "runner": {
+      "label": "ubuntu-24.04",
+      "environment": "github-hosted",
+      "name": "GitHub Actions 1000035140",
+      "image_os": "ubuntu24",
+      "image_version": "20261122.23.1",
+      "platform": "linux/amd64",
+      "python": "3.12"
+    },
+    "image": {
+      "reference": "docker.io/library/python:3.12.16-slim-bookworm@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+      "local_image_id": "sha256:f4a31709c79ea38eafccf1234211e87d36625b5f9752d3df28319b43b48c0f23"
+    },
+    "daemon": {
+      "cgroup": "2",
+      "docker": "28.0.4",
+      "driver": "systemd",
+      "supports_limits": [
+        "true",
+        "true",
+        "true"
+      ]
+    },
+    "requested_limits": {
+      "cpu.max": "50000 100000",
+      "memory.max": "134217728",
+      "pids.max": "32"
+    },
+    "effective_limits": {
+      "cpu.max": "50000 100000",
+      "memory.max": "134217728",
+      "pids.max": "32"
+    },
+    "controls": {
+      "checkout_exclusion": "PASS",
+      "clean_environment_and_termination": "PASS",
+      "credential_exclusion": "PASS",
+      "dedicated_output": "PASS",
+      "git_history_exclusion": "PASS",
+      "network_denial": "PASS",
+      "non_root_identity": "PASS",
+      "read_only_inputs": "PASS",
+      "resource_limits": "PASS"
+    },
+    "cleanup": "PASS"
   }
 }

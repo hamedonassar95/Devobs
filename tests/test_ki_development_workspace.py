@@ -515,6 +515,32 @@ class RuntimeIsolationEvidenceTests(unittest.TestCase):
             if controls_verified and evidence["cleanup"] == "PASS"
             else "RUNTIME_ISOLATION_UNVERIFIED"
         )
+        hosted = contract.get("hosted_runtime_isolation_evidence")
+        if hosted is not None:
+            self.assertEqual(hosted["scope"], "recorded_hosted_synthetic_run")
+            self.assertEqual(contract["runtime_isolation_scope"], hosted["scope"])
+            self.assertEqual(hosted["image"]["reference"], _KI_IMAGE)
+            self.assertEqual(hosted["runner"]["platform"], "linux/amd64")
+            for key in ("pr_head_sha", "tested_merge_sha"):
+                self.assertRegex(hosted[key], r"^[0-9a-f]{40}$")
+            self.assertRegex(hosted["configuration_sha256"], r"^[0-9a-f]{64}$")
+            self.assertEqual(hosted["canary_sha256"], hashlib.sha256(_KI_CANARY.encode()).hexdigest())
+            for key in ("run_id", "run_attempt", "job_id"):
+                self.assertIs(type(hosted[key]), int)
+                self.assertGreater(hosted[key], 0)
+            hosted_results = hosted["controls"]
+            self.assertEqual(set(hosted_results), _KI_CONTROLS)
+            self.assertLessEqual(set(hosted_results.values()), {"PASS", "FAIL", "NOT_RUN"})
+            self.assertIn(hosted["cleanup"], {"PASS", "FAIL", "NOT_RUN"})
+            self.assertEqual(hosted["requested_limits"], _KI_LIMITS)
+            hosted_pass = (
+                set(hosted_results.values()) == {"PASS"} and hosted["cleanup"] == "PASS"
+                and hosted["effective_limits"] == _KI_LIMITS
+                and hosted["daemon"]["cgroup"] == "2"
+                and hosted["daemon"]["supports_limits"] == ["true"] * 3
+            )
+            expected_status = "VERIFIED_RUNTIME_ISOLATION" if hosted_pass else "RUNTIME_ISOLATION_UNVERIFIED"
+            self.assertEqual(hosted["status"], expected_status)
         self.assertEqual(contract["runtime_isolation_status"], expected_status)
         self.assertEqual(contract["production_artifact_status"], validator.PENDING)
 
