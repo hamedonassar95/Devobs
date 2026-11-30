@@ -21,8 +21,8 @@ class MilestoneLedgerTests(unittest.TestCase):
         self.data = copy.deepcopy(self.record)
 
     def assert_current_summary(self, summary):
-        self.assertEqual(summary["merged_milestones"], 347)
-        self.assertEqual(summary["latest_pr"], 819)
+        self.assertEqual(summary["merged_milestones"], 348)
+        self.assertEqual(summary["latest_pr"], 820)
 
     def test_current_merged_evidence_and_gates_validate(self):
         result = validate(self.data)
@@ -125,7 +125,7 @@ class MilestoneLedgerTests(unittest.TestCase):
         self.assert_current_summary(validate(self.data))
 
     def test_pr819_reconciliation_preserves_evidence_and_gate_states(self):
-        entry = self.data["milestones"][-1]
+        entry = next(item for item in self.data["milestones"] if item["pr_number"] == 819)
         self.assertEqual(entry["pr_head_sha"], "57723b2ceb367ea90b26fdf03779d85b82406491")
         self.assertEqual(entry["merge_sha"], "aeaec91fe35fef3afdb59e0dcbc00fa7dc55ba26")
         for state in ("Gateway V2 BLOCKED", "PENDING_HUMAN_REVIEW", "EXPOSED_NOT_INDEPENDENT",
@@ -136,6 +136,16 @@ class MilestoneLedgerTests(unittest.TestCase):
             "p01-managed-saas": "BLOCKED",
             "codex-agent-runtime-acceptance": "OPEN",
         })
+
+    def test_pr820_reconciliation_preserves_inactive_scope(self):
+        entry = next(item for item in self.data["milestones"] if item["pr_number"] == 820)
+        self.assertEqual(entry["pr_head_sha"], "d21d82251be16e7a240b71fb7716fbbdc0064fc5")
+        self.assertEqual(entry["merge_sha"], "ca2bc3e534efc5f18f34e26d7447fa1ade543c3f")
+        self.assertEqual(entry["ci_run_id"], 46488734938)
+        self.assertIn("CodeQL 46488726087 SUCCESS", entry["verification"])
+        self.assertIn("Post-merge main CI 46490448666 and CodeQL 46490447711 SUCCESS", entry["verification"])
+        self.assertIn("AI_INFRASTRUCTURE_SCOPE_PENDING_OWNER_REVIEW", entry["limitations"])
+        self.assert_current_summary(validate(self.data))
 
     def test_pr784_merge_is_recorded_with_exact_ci_and_gates_preserved(self):
         result = validate(self.data)

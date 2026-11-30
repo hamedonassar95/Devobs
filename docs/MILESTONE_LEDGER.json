@@ -3819,6 +3819,17 @@
       "ci_run_id": 46475583021,
       "verification": "VERIFIED 2026-11-30 (GitHub): PR #819 merged to main. Exact-head CI 46475583021 and CodeQL 46475570074 SUCCESS. Post-merge main CI 46484169643 and CodeQL 46484167536 SUCCESS on the exact merge SHA.",
       "limitations": "Hosted synthetic isolation evidence applies to the configuration and tested merge recorded in STATE.md. Gateway V2 BLOCKED, P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN, metric contract PENDING_HUMAN_REVIEW, sealed V2 EXPOSED_NOT_INDEPENDENT, and real data export DATA_EXPORT_PENDING_HUMAN_APPROVAL."
+    },
+    {
+      "id": "verified-ai-infrastructure-access-proposal-pr820",
+      "area": "AI_GOVERNANCE",
+      "title": "Record proposed least-privilege AI infrastructure access scope",
+      "pr_number": 820,
+      "pr_head_sha": "d21d82251be16e7a240b71fb7716fbbdc0064fc5",
+      "merge_sha": "ca2bc3e534efc5f18f34e26d7447fa1ade543c3f",
+      "ci_run_id": 46488734938,
+      "verification": "VERIFIED 2026-11-30 (GitHub): PR #820 merged to main. Exact-head CI 46488734938, push CI 46488680325 and CodeQL 46488726087 SUCCESS. Post-merge main CI 46490448666 and CodeQL 46490447711 SUCCESS on the exact merge SHA.",
+      "limitations": "The 47-path inventory was a proposal only. AI_INFRASTRUCTURE_SCOPE_PENDING_OWNER_REVIEW and the execution grant set was empty. Gateway V2 BLOCKED, P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN, metric contract PENDING_HUMAN_REVIEW, sealed V2 EXPOSED_NOT_INDEPENDENT, and real data export DATA_EXPORT_PENDING_HUMAN_APPROVAL."
     }
   ],
   "gates": [
