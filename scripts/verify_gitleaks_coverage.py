@@ -51,6 +51,7 @@ class ScanScope:
     revision: str
     log_opts: str
     commits: tuple[str, ...]
+    expected_scan_count: int
     base_sha: str | None = None
     head_sha: str | None = None
     pr_head_sha: str | None = None
@@ -64,13 +65,15 @@ def _valid_sha(value: object) -> bool:
     return isinstance(value, str) and SHA_RE.fullmatch(value) is not None
 
 
-def _git(repository: Path, *arguments: str) -> subprocess.CompletedProcess[str]:
+def _git(repository: Path, *arguments: str, input_text: str | None = None) -> subprocess.CompletedProcess[str]:
     # Only an allowlisted operation label and exit status may reach logs.
     # Git stderr/stdout may contain source-controlled or sensitive text.
     operation = arguments[0] if arguments else ""
     stage = {
         "rev-parse": "checked-out commit",
         "cat-file": "push base commit",
+        "fetch": "push base fetch",
+        "log": "selected Git patches",
         "rev-list": "selected commit range",
     }.get(operation, "Git history")
     try:
@@ -79,6 +82,8 @@ def _git(repository: Path, *arguments: str) -> subprocess.CompletedProcess[str]:
             [GIT_EXECUTABLE, "-C", str(repository), *arguments],
             check=False,
             capture_output=True,
+            input=input_text,
+            env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
             text=True,
             encoding="utf-8",
             errors="replace",
@@ -89,6 +94,22 @@ def _git(repository: Path, *arguments: str) -> subprocess.CompletedProcess[str]:
     if result.returncode != 0:
         raise CoverageFailure(f"{stage} verification failed: Git exit code {result.returncode}")
     return result
+
+
+def _verify_push_base(repository: Path, before: str) -> None:
+    # Batch-check distinguishes an unavailable object from a Git command
+    # failure. Only an absent object warrants fetching the exact prior tip.
+    arguments = ("cat-file", "--batch-check=%(objectname) %(objecttype)")
+    query = before + "\n"
+    object_info = _git(repository, *arguments, input_text=query).stdout.strip()
+    if object_info == f"{before} missing":
+        _git(
+            repository, "fetch", "--no-tags", "--no-recurse-submodules",
+            "--no-write-fetch-head", "--no-auto-maintenance", "origin", before,
+        )
+        object_info = _git(repository, *arguments, input_text=query).stdout.strip()
+    if object_info != f"{before} commit":
+        raise CoverageFailure("push base commit verification failed: expected the exact commit object")
 
 
 def _is_ancestor(repository: Path, ancestor: str, descendant: str) -> bool:
@@ -113,6 +134,35 @@ def _commit_list(repository: Path, revision: str) -> tuple[str, ...]:
     if not commits or any(not _valid_sha(commit) for commit in commits):
         raise CoverageFailure("the required Git revision range is empty or invalid")
     return commits
+
+
+def _expected_scan_count(repository: Path, revision: str, commits: tuple[str, ...]) -> int:
+    # Gitleaks v8.24.3 counts unique commits with at least one parsed file
+    # patch after excluding binary files and file deletions. Git numstat
+    # provides the same file categories without printing patch contents.
+    output = _git(repository, "log", "-m", "--format=commit %H", "--numstat",
+                  "--diff-filter=d", revision, "--").stdout
+    selected = set(commits)
+    eligible = set()
+    commit = None
+    for line in output.split("\n"):
+        if not line:
+            continue
+        if line.startswith("commit "):
+            commit = line.removeprefix("commit ")
+            if commit not in selected:
+                raise CoverageFailure("Git patch history does not match the selected commit range")
+            continue
+        columns = line.split("\t", 2)
+        if commit is None or len(columns) != 3:
+            raise CoverageFailure("Git patch coverage evidence is malformed")
+        additions, deletions, _ = columns
+        if additions == deletions == "-":
+            continue
+        if not additions.isdecimal() or not deletions.isdecimal():
+            raise CoverageFailure("Git patch coverage evidence is malformed")
+        eligible.add(commit)
+    return len(eligible)
 
 
 def load_event(path: Path) -> dict:
@@ -149,6 +199,9 @@ def derive_scope(event_name: str, event: dict, source_sha: str, repository: Path
     if not _valid_sha(checkout_sha) or checkout_sha != source_sha:
         raise CoverageFailure("checked-out revision does not match the selected source revision")
 
+    if _git(repository, "rev-parse", "--is-shallow-repository").stdout.strip() != "false":
+        raise CoverageFailure("complete Git history is required; shallow checkout or invalid history status")
+
     if event_name == "push":
         before = event.get("before")
         after = event.get("after")
@@ -158,9 +211,7 @@ def derive_scope(event_name: str, event: dict, source_sha: str, repository: Path
             revision = after
             base_sha = None
         elif _valid_sha(before):
-            # A full SHA in the event is not proof the object exists in checkout.
-            # Explicitly identify missing push history before building a range.
-            _git(repository, "cat-file", "-e", f"{before}^{{commit}}")
+            _verify_push_base(repository, before)
             revision = f"{before}..{after}"
             base_sha = before
         else:
@@ -209,6 +260,7 @@ def derive_scope(event_name: str, event: dict, source_sha: str, repository: Path
         revision=revision,
         log_opts=log_opts,
         commits=commits,
+        expected_scan_count=_expected_scan_count(repository, revision, commits),
         base_sha=base_sha,
         head_sha=head_sha,
         pr_head_sha=pr_head_sha,
@@ -275,7 +327,10 @@ def _summary(scope: ScanScope | None, status: str, *, scan_count: int | None = N
              finding_count: int | None = None, reason: str | None = None) -> str:
     lines = ["## Gitleaks revision coverage", "", f"- Status: **{status}**"]
     if scope is None:
-        lines.append("- Scope: no scan required because the push deleted its ref.")
+        if status == "NOT_REQUIRED":
+            lines.append("- Scope: no scan required because the push deleted its ref.")
+        else:
+            lines.append("- Scope: Git coverage could not be established.")
     else:
         lines.extend([
             f"- Event: `{scope.event_name}`",
@@ -283,6 +338,7 @@ def _summary(scope: ScanScope | None, status: str, *, scan_count: int | None = N
             f"- Selected source SHA: `{scope.source_sha}`",
             f"- Git range passed to Gitleaks: `{scope.log_opts}`",
             f"- Commits in selected Git history: {len(scope.commits)}",
+            f"- Expected commits with scannable Git patches: {scope.expected_scan_count}",
             f"- Selected commit-list SHA-256: `{scope.digest}`",
         ])
         if scope.base_sha:
@@ -353,7 +409,12 @@ def run_scan(scope: ScanScope, repository: Path, gitleaks_bin: str) -> tuple[int
         except (OSError, subprocess.TimeoutExpired) as exc:
             raise CoverageFailure("pinned Gitleaks scanner could not complete") from exc
 
-        findings = _read_report(report_path)
+        try:
+            findings = _read_report(report_path)
+        except CoverageFailure as exc:
+            if result.returncode != 0:
+                raise CoverageFailure(f"{exc}; scanner exit code {result.returncode}") from exc
+            raise
         try:
             scan_count = _scan_count(log_path)
         except CoverageFailure as exc:
@@ -377,6 +438,9 @@ def run_scan(scope: ScanScope, repository: Path, gitleaks_bin: str) -> tuple[int
             raise ScanFailure("Gitleaks scanner returned a nonzero status without findings", scan_count, len(findings))
         if findings:
             raise ScanFailure("Gitleaks returned success with a nonempty report", scan_count, len(findings))
+        if scan_count != scope.expected_scan_count:
+            raise ScanFailure("scanner count does not match independently verified Git patch coverage",
+                              scan_count, len(findings))
         return scan_count, len(findings)
 
 

@@ -111,6 +111,16 @@ records a disposition for every group; the remaining 25 are explicitly deferred
 for dependencies or side-effect review. The default smoke command remains the
 original eight short groups.
 
+## Push secret scanning
+
+Push CI verifies the exact event revisions before running the unchanged
+Gitleaks 8.24.3 pin. If a force-push leaves the prior tip outside the
+full-depth checkout, CI requests that exact commit from `origin` and verifies
+it before scanning `before..after`. A new ref's all-zero `before` selects the
+full reachable head history. Unverifiable revisions, shallow history,
+scanner failures, and incomplete coverage block CI. See the
+[diagnosis and recovery notes](STATE.md#dependabot-push-secret-scanning--2026-11-30).
+
 ## Firebase security and learning — Phase 1
 
 [Firebase offline safety baseline and phased integration plan](docs/security/FIREBASE_PHASE1_BASELINE.md)
