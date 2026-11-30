@@ -68,15 +68,55 @@ Directory operands, globs, recursive searches and unrestricted indexing
 remain prohibited. Frozen evaluation artifacts retain their raw-byte-only
 integrity exception.
 
+## Operation-aware validator
+
+The checked-in policy uses schema version 1. The positional CLI and
+`load_policy` continue to provide the legacy read-only allowlist. They never
+turn a scoped grant into a legacy read. For future reviewed policies, the
+schema in `scripts/check_evaluation_access_policy.py` accepts version 2 with
+the existing four fields and a required `grants` array. An empty array grants
+no scoped operations.
+
+Each grant has exactly `repository`, `revision`, `project`, `path`, and
+`operation`. The scoped validator accepts `hamedonassar95/Devobs`, a full
+lowercase commit SHA, and `DEVOBS`. `check_scoped_access` takes a trusted
+`ApprovalContext` with these coordinates. The enclosing application must
+authenticate the caller, verify the checked-out revision and trusted policy,
+and establish that the owner approved and merged the grant. The validator
+does not infer authorization from a request or expose scoped CLI flags.
+
+| Operation | Required target metadata |
+| --- | --- |
+| `READ` | Existing unlinked regular file |
+| `CREATE` | Absent leaf under existing unlinked directories |
+| `MODIFY` | Existing unlinked regular file |
+| `EXECUTE` | Existing unlinked entry point and exact reviewed execution bundle |
+
+An `EXECUTE` grant includes an `execution` object with exactly `cwd`,
+`runtime_digest`, `dependency_digests`, `argv`, `inputs`, and `outputs`.
+The working directory is `.` or a literal repository-relative directory.
+Runtime and dependency pins use lowercase `sha256:` digests. The exact
+argument vector and ordered input and output lists are bound to the grant.
+The input list includes the entry point. Every input needs its own `READ`
+grant and every output needs a `CREATE` or `MODIFY` grant, specified as a
+`path` and `operation` pair. All grants must match the same context.
+
+Scoped checks apply global restricted-path denials before inspecting target
+metadata, including case aliases and ancestor or descendant collisions. They
+also reject Git internals, common secret-bearing paths, and writes to the
+policy JSON. Owner review must exclude all secrets. Validation reads only the
+policy and checks path metadata. It performs no target read, file creation,
+modification, or process launch. Callers must revalidate safely at use time
+and enforce the actual input set and runtime isolation independently.
+
 ## Proposed `AI_INFRASTRUCTURE` access scope
 
 **Status `AI_INFRASTRUCTURE_SCOPE_PENDING_OWNER_REVIEW`.** The inventory below
 was recorded from Git tree path metadata at
-`aeaec91fe35fef3afdb59e0dcbc00fa7dc55ba26`. The existing validator rejects
-extra fields in schema version 1. This Markdown proposal grants no access.
-The existing JSON allowlist, restricted paths and evaluation permissions
-remain authoritative. Activation requires owner approval and a merged,
-separately reviewed validator and schema change.
+`aeaec91fe35fef3afdb59e0dcbc00fa7dc55ba26`. This Markdown proposal grants no
+access. The checked-in JSON has no scoped or execution grants. The existing
+allowlist, restricted paths and evaluation permissions remain authoritative.
+Activation requires a separately approved, reviewed and merged grant policy.
 
 ### Proposed authorization rules
 
@@ -95,7 +135,7 @@ separately reviewed validator and schema change.
    `MODIFY` and `EXECUTE` are separate permissions. `CREATE` requires an
    absent leaf and verified in-root parents and uses exclusive file creation.
    `MODIFY` requires an existing regular file. Revalidate filesystem metadata
-   when opening files. Treat any future path validator as a procedural check
+   when opening files. Treat the path validator as a procedural check
    unless execution isolation independently enforces these boundaries.
 4. Require separate approval for each `EXECUTE` bundle. Bind the approval to
    the source SHA, working directory, runtime and dependency pins, exact

@@ -161,73 +161,151 @@ class EvaluationAccessPolicyTests(unittest.TestCase):
         self.assertEqual(self.run_check(self.restricted)[0], 1)
         self.assertEqual(hashlib.sha256(target.read_bytes()).hexdigest(), before)
 
-    def test_inactive_scope_design_with_independent_synthetic_grants(self):
-        # Exercise the proposed decision rules in a test-only model. The live
-        # checker continues to accept only the existing schema and allowlist.
-        writable = "source/writable.py"
-        entrypoint = "source/safe_test.py"
-        linked = "source/linked.py"
-        for path in (writable, entrypoint):
-            (self.root / path).write_text("synthetic\n", encoding="utf-8")
-        (self.root / linked).symlink_to(self.root / self.restricted)
+    context = access.ApprovalContext("hamedonassar95/Devobs", "a" * 40, "DEVOBS")
 
-        grants = {
-            self.allowed: {"READ"},
-            writable: {"MODIFY"},
-            entrypoint: {"READ", "EXECUTE"},
-            self.restricted: {"READ", "MODIFY", "EXECUTE"},
-            linked: {"READ"},
+    def grant(self, path, operation, **fields):
+        return {"repository": self.context.repository, "revision": self.context.revision,
+                "project": self.context.project, "path": path, "operation": operation} | fields
+
+    def scoped_check(self, path, operation, *, context=None, execution=None):
+        access.check_scoped_access(self.root, path, operation,
+                                   context=self.context if context is None else context,
+                                   execution=execution)
+
+    def execution_bundle(self, path):
+        return {"cwd": "source", "runtime_digest": "sha256:" + "a" * 64,
+                "dependency_digests": ["sha256:" + "b" * 64],
+                "argv": ["synthetic-python", path], "inputs": [path], "outputs": []}
+
+    def test_v1_and_empty_v2_preserve_legacy_reads_and_deny_scoped_operations(self):
+        for updates in ({}, {"schema_version": 2, "grants": []}):
+            self.write_policy(**updates)
+            self.assertEqual(self.run_check(self.allowed), (0, "ALLOWED: 1 explicit file path(s)"))
+            self.assertEqual(self.run_check(self.unlisted)[0], 1)
+            for operation in access.OPERATIONS:
+                with self.subTest(updates=updates, operation=operation), self.assertRaises(access.PolicyError):
+                    bundle = self.execution_bundle(self.allowed) if operation == "EXECUTE" else None
+                    self.scoped_check(self.allowed, operation, execution=bundle)
+
+    def test_scoped_operations_and_context_are_exact(self):
+        self.write_policy(schema_version=2, grants=[self.grant(self.unlisted, "READ"),
+                                                    self.grant(self.allowed, "MODIFY")])
+        self.scoped_check(self.unlisted, "READ")
+        self.scoped_check(self.allowed, "MODIFY")
+        self.assertEqual(self.run_check(self.unlisted)[0], 1)
+        for path, operation in ((self.unlisted, "MODIFY"), (self.unlisted, "CREATE"),
+                                (self.allowed, "READ"), (self.allowed, "EXECUTE"),
+                                (self.unlisted.upper(), "READ"), (self.unlisted, "read"),
+                                ("source/unknown.py", "READ")):
+            with self.subTest(path=path, operation=operation), self.assertRaises(access.PolicyError):
+                bundle = self.execution_bundle(path) if operation == "EXECUTE" else None
+                self.scoped_check(path, operation, execution=bundle)
+        for context in (access.ApprovalContext("other/Devobs", "a" * 40, "DEVOBS"),
+                        access.ApprovalContext(self.context.repository, "b" * 40, "DEVOBS"),
+                        access.ApprovalContext(self.context.repository, "a" * 40, "CINEFORGE_AI"),
+                        vars(self.context)):
+            with self.subTest(context=context), self.assertRaises(access.PolicyError):
+                self.scoped_check(self.unlisted, "READ", context=context)
+
+    def test_scoped_validation_rejects_a_linked_workspace_root(self):
+        self.write_policy(schema_version=2, grants=[self.grant(self.allowed, "READ")])
+        alias = self.root / "linked-workspace"
+        alias.symlink_to(self.root, target_is_directory=True)
+        with self.assertRaisesRegex(access.PolicyError, "invalid or unreadable policy"):
+            access.check_scoped_access(alias, self.allowed, "READ", context=self.context)
+
+    def test_scoped_creation_checks_absent_leaf_without_creating_it(self):
+        path = "source/new.py"
+        target = self.root / path
+        self.write_policy(schema_version=2, grants=[self.grant(path, "CREATE"),
+                                                    self.grant("missing/new.py", "CREATE")])
+        self.scoped_check(path, "CREATE")
+        self.assertFalse(target.exists())
+        with self.assertRaisesRegex(access.PolicyError, "metadata unavailable"):
+            self.scoped_check("missing/new.py", "CREATE")
+        target.symlink_to(self.root / "nonexistent")
+        with self.assertRaisesRegex(access.PolicyError, "already exists"):
+            self.scoped_check(path, "CREATE")
+        target.unlink()
+        target.touch()
+        with self.assertRaisesRegex(access.PolicyError, "already exists"):
+            self.scoped_check(path, "CREATE")
+        target.parent.rename(self.root / "old-source")
+        target.parent.symlink_to(self.root / "old-source", target_is_directory=True)
+        with self.assertRaisesRegex(access.PolicyError, "linked path"):
+            self.scoped_check(path, "CREATE")
+
+    def test_scoped_restricted_paths_and_aliases_are_denied_before_target_metadata(self):
+        for path in (self.restricted, self.restricted.upper(), "fixtures", self.restricted + "/child",
+                     "source/../" + self.restricted, ".git/config", "source/.env.local"):
+            for operation in access.OPERATIONS:
+                with self.subTest(path=path, operation=operation):
+                    self.write_policy(schema_version=2, grants=[])
+                    with patch.object(Path, "lstat", autospec=True, side_effect=Path.lstat) as metadata:
+                        with self.assertRaisesRegex(access.PolicyError, "restricted|invalid path|protected"):
+                            self.scoped_check(path, operation)
+                    self.assertEqual([call.args[0] for call in metadata.call_args_list], [
+                        self.root, self.root / "knowledge", self.policy_path.parent, self.policy_path,
+                    ])
+            self.write_policy(schema_version=2, grants=[self.grant(path, "READ")])
+            self.assertEqual(self.run_check(self.allowed), (1, "DENIED: invalid or unreadable policy"))
+
+    def test_scoped_grants_reject_ambiguous_or_unknown_fields(self):
+        grant = self.grant(self.allowed, "READ")
+        for grants in (None, [grant, grant], [grant | {"operation": "READ_WRITE"}],
+                       [grant | {"approved": True}], [grant | {"revision": "main"}],
+                       [grant | {"project": "CINEFORGE_AI"}],
+                       [grant, self.grant(self.allowed.upper(), "MODIFY")],
+                       [grant, self.grant(self.allowed + "/child", "CREATE")],
+                       [self.grant(access.POLICY_PATH, "MODIFY")],
+                       [self.grant(self.allowed, "EXECUTE")]):
+            with self.subTest(grants=grants):
+                self.write_policy(schema_version=2, grants=grants)
+                self.assertEqual(self.run_check(self.allowed), (1, "DENIED: invalid or unreadable policy"))
+
+    def test_execution_checks_full_bundle_and_transitive_grants_without_dispatch(self):
+        path = self.allowed
+        output = "source/report.json"
+        bundle = self.execution_bundle(path) | {
+            "inputs": [path, self.unlisted], "outputs": [{"path": output, "operation": "CREATE"}],
         }
-        argv = ("python3", "-I", entrypoint)
-        reviewed_inputs = frozenset({entrypoint, self.allowed})
+        execution = self.grant(path, "EXECUTE", execution=bundle)
+        grants = [execution, self.grant(path, "READ"), self.grant(self.unlisted, "READ"),
+                  self.grant(output, "CREATE")]
+        self.write_policy(schema_version=2, grants=grants)
+        read_text = Path.read_text
 
-        def allows(path, operation, *, project="DEVOBS", approved=True, merged=True, bundle=None):
-            try:
-                parts = access.canonical_parts(path)
-                if path.casefold() == self.restricted.casefold():
-                    return False
-                if not approved or not merged or project != "DEVOBS" or operation not in grants.get(path, ()):
-                    return False
-                access.regular_file(self.root, parts)
-            except (OSError, access.PolicyError):
-                return False
-            if operation == "EXECUTE":
-                return bundle == (argv, reviewed_inputs) and all(
-                    allows(item, "READ", project=project) for item in reviewed_inputs
-                )
-            return True
+        def read_policy_only(target, **kwargs):
+            self.assertEqual(target, self.policy_path)
+            return read_text(target, **kwargs)
 
-        cases = (
-            ("inactive proposal", self.allowed, "READ", {"approved": False}, False),
-            ("unmerged proposal", self.allowed, "READ", {"merged": False}, False),
-            ("exact read grant", self.allowed, "READ", {}, True),
-            ("read cannot create", self.allowed, "CREATE", {}, False),
-            ("read cannot modify", self.allowed, "MODIFY", {}, False),
-            ("write grant", writable, "MODIFY", {}, True),
-            ("write cannot execute", writable, "EXECUTE", {}, False),
-            ("global denial wins", self.restricted, "READ", {}, False),
-            ("global write denial wins", self.restricted, "MODIFY", {}, False),
-            ("global execution denial wins", self.restricted, "EXECUTE", {}, False),
-            ("unknown path", self.unlisted, "READ", {}, False),
-            ("traversal", "source/../" + self.restricted, "READ", {}, False),
-            ("linked leaf", linked, "READ", {}, False),
-            ("another project", self.allowed, "READ", {"project": "CINEFORGE_AI"}, False),
-            ("execution without a bundle", entrypoint, "EXECUTE", {}, False),
-            ("reviewed execution bundle", entrypoint, "EXECUTE", {"bundle": (argv, reviewed_inputs)}, True),
-            ("unapproved extra input", entrypoint, "EXECUTE",
-             {"bundle": (argv, reviewed_inputs | {self.unlisted})}, False),
-            ("restricted input", entrypoint, "EXECUTE",
-             {"bundle": (argv, reviewed_inputs | {self.restricted})}, False),
-            ("changed argv", entrypoint, "EXECUTE", {"bundle": (argv + ("--debug",), reviewed_inputs)}, False),
-        )
-        for label, path, operation, context, expected in cases:
-            with self.subTest(label=label):
-                self.assertEqual(allows(path, operation, **context), expected)
+        with (patch.object(Path, "read_text", read_policy_only),
+              patch.object(Path, "read_bytes", side_effect=AssertionError("target bytes read")),
+              patch.object(os, "system", side_effect=AssertionError("operation dispatched")),
+              patch("subprocess.Popen", side_effect=AssertionError("operation dispatched"))):
+            self.scoped_check(path, "EXECUTE", execution=bundle)
+        self.assertFalse((self.root / output).exists())
+        for changes in ({"cwd": "."}, {"runtime_digest": "sha256:" + "c" * 64},
+                        {"dependency_digests": []}, {"argv": bundle["argv"] + ["--extra"]},
+                        {"inputs": [path]}, {"outputs": []}):
+            with self.subTest(changes=changes), self.assertRaisesRegex(access.PolicyError, "no matching"):
+                self.scoped_check(path, "EXECUTE", execution=bundle | changes)
+        for incomplete in (grants[:-1], grants[:2] + grants[3:]):
+            self.write_policy(schema_version=2, grants=incomplete)
+            with self.assertRaisesRegex(access.PolicyError, "no matching"):
+                self.scoped_check(path, "EXECUTE", execution=bundle)
+        restricted_bundle = bundle | {"inputs": [path, self.restricted]}
+        self.write_policy(schema_version=2, grants=[execution | {"execution": restricted_bundle}])
+        with self.assertRaisesRegex(access.PolicyError, "invalid or unreadable policy"):
+            self.scoped_check(path, "EXECUTE", execution=restricted_bundle)
 
-        reviewed_inputs |= {self.restricted}
-        self.assertFalse(allows(entrypoint, "EXECUTE", bundle=(argv, reviewed_inputs)))
-
-        self.assertEqual(self.run_check(self.allowed)[0], 0)
-        for path in (writable, entrypoint, self.restricted, linked):
-            with self.subTest(legacy_path=path):
-                self.assertEqual(self.run_check(path)[0], 1)
+    def test_execution_read_and_modify_of_same_path_require_separate_grants(self):
+        bundle = self.execution_bundle(self.allowed) | {
+            "outputs": [{"path": self.allowed, "operation": "MODIFY"}],
+        }
+        grants = [self.grant(self.allowed, "EXECUTE", execution=bundle), self.grant(self.allowed, "READ")]
+        self.write_policy(schema_version=2, grants=grants)
+        with self.assertRaisesRegex(access.PolicyError, "no matching"):
+            self.scoped_check(self.allowed, "EXECUTE", execution=bundle)
+        self.write_policy(schema_version=2, grants=grants + [self.grant(self.allowed, "MODIFY")])
+        self.scoped_check(self.allowed, "EXECUTE", execution=bundle)
