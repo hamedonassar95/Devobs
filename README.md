@@ -86,9 +86,9 @@ for development work. The [development-only workspace](docs/knowledge/DEVELOPMEN
 exports independent synthetic fixtures and documents the separately reviewed
 custodian handoff for real artifacts. Synthetic workspace and manifest
 checks passed. The [pinned runtime canaries](docs/knowledge/DEVELOPMENT_ONLY_WORKSPACE.md#approved-immutable-pin-and-canary-results)
-passed eight controls. Effective CPU, memory, and process limits failed.
-Runtime isolation and real-artifact approval remain pending. Gateway V2
-optimization remains blocked.
+passed eight controls locally. Effective CPU, memory, and process limits failed.
+The existing GitHub-hosted Python lane runs the scoped synthetic retry.
+Real-artifact approval remains pending and Gateway V2 optimization remains blocked.
 
 [Knowledge Decision Gateway V1](docs/knowledge/KNOWLEDGE_DECISION_GATEWAY.md)
 adds an offline `ANSWER` / `CLARIFY` / `ABSTAIN` decision experiment evaluated

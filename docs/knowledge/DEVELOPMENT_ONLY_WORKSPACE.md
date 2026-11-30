@@ -186,3 +186,30 @@ is required before rerunning the full synthetic matrix.
 
 The failed control leaves `RUNTIME_ISOLATION_UNVERIFIED`. Real-artifact
 admission remains `DATA_EXPORT_PENDING_HUMAN_APPROVAL`.
+
+### Hosted synthetic verification lane
+
+The canary in `tests/test_ki_development_workspace.py` runs within the existing
+Python 3.12 pull-request validation job on standard GitHub-hosted
+`ubuntu-24.04` for this feature branch. The repository is public and the
+standard runner has free compute. The canary adds no runner, workflow,
+artifact upload, or cache. Its Docker client selects only the local Unix
+socket and starts with an empty client configuration and minimal environment.
+[GitHub standard runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for-public-repositories)
+
+It pulls and checks the already-approved immutable `linux/amd64` Python
+image, then starts with `--pull=never`, no network, a non-root identity,
+a read-only root and inputs, and one dedicated writable output. Only
+independent synthetic fixture paths are mounted. The exact limits requested
+are 0.5 CPU, 128 MiB memory and 32 PIDs. The canary checks the effective cgroup
+v2 values inside the container and reports nine control outcomes and scoped
+cleanup. The evidence includes the run attempt, tested merge revision,
+runner image, Docker and cgroup metadata, image digest and configuration
+fingerprint. The probe emits only a sanitized notice and step summary.
+[GitHub workflow variables](https://docs.github.com/en/actions/reference/workflows-and-actions/variables#default-environment-variables) ·
+[Docker resource constraints](https://docs.docker.com/engine/containers/resource_constraints/)
+
+The local failed-resource result remains in the workspace contract.
+Hosted verification requires affirmative evidence for all nine controls on
+an exact tested configuration. Real-artifact admission remains
+`DATA_EXPORT_PENDING_HUMAN_APPROVAL`.

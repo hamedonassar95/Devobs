@@ -1,3 +1,9 @@
+## KI hosted runtime isolation verification (2026-11-30)
+
+- The approved image and local result are preserved. The existing standard GitHub-hosted Linux Python 3.12 PR lane runs the scoped synthetic retry and emits a sanitized nine-control report. [Hosted lane](docs/knowledge/DEVELOPMENT_ONLY_WORKSPACE.md#hosted-synthetic-verification-lane)
+- **VERIFIED (GitHub):** PR #818 merged at `4cb56a0ddcdeabcf68601cf9e02551fd5ecb281a` from head `bb5e72ac5557ce71a8ac94fe1b07b84039ac0a1f`. Exact-head and post-merge CI and CodeQL passed. The milestone ledger records the merge. [Main CI](https://github.com/hamedonassar95/Devobs/actions/runs/46422805531) · [Main CodeQL](https://github.com/hamedonassar95/Devobs/actions/runs/46422805065)
+- Real artifacts remain `DATA_EXPORT_PENDING_HUMAN_APPROVAL`. Gateway V2, P01 and AI-9 remain **BLOCKED**. Codex runtime remains **OPEN**, the metric contract remains `PENDING_HUMAN_REVIEW`, and sealed V2 remains `EXPOSED_NOT_INDEPENDENT`.
+
 ## KI pinned runtime canary evidence (2026-11-30)
 
 - **VERIFIED (synthetic, local Docker):** The owner-approved Python 3.12.16 slim Bookworm `linux/amd64` pin was available after the approved pull. Eight controls passed and scoped container cleanup passed. Only synthetic inputs and output were bound. [Canary evidence](docs/knowledge/DEVELOPMENT_ONLY_WORKSPACE.md#approved-immutable-pin-and-canary-results)

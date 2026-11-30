@@ -3797,6 +3797,17 @@
       "ci_run_id": 46418491468,
       "verification": "VERIFIED 2026-11-30 (GitHub): PR #817 merged exact head fe3dc58fe9659d4757181d5163d39e3ff8bd2574 as main SHA 81def4e21f1b2b18a9e424b442ddc09ecd576c0d. Exact-head CI 46418491468 and CodeQL 46418485474 SUCCESS. Post-merge main CI 46419979179 and CodeQL 46419979234 SUCCESS on the exact merge SHA.",
       "limitations": "Historical checkpoint recorded Docker endpoint availability and no approved immutable pin at the time. Runtime isolation and real-data admission remained unverified. Gateway V2 optimization is BLOCKED. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
+    },
+    {
+      "id": "verified-ki-pinned-runtime-canary-evidence-pr818",
+      "area": "AI_GOVERNANCE",
+      "title": "Record approved KI runtime pin and synthetic canary evidence",
+      "pr_number": 818,
+      "pr_head_sha": "bb5e72ac5557ce71a8ac94fe1b07b84039ac0a1f",
+      "merge_sha": "4cb56a0ddcdeabcf68601cf9e02551fd5ecb281a",
+      "ci_run_id": 46421859810,
+      "verification": "VERIFIED 2026-11-30 (GitHub): PR #818 merged exact head bb5e72ac5557ce71a8ac94fe1b07b84039ac0a1f as main SHA 4cb56a0ddcdeabcf68601cf9e02551fd5ecb281a. Exact-head CI 46421859810 and CodeQL 46421854636 SUCCESS. Post-merge main CI 46422805531 and CodeQL 46422805065 SUCCESS on the exact merge SHA.",
+      "limitations": "Eight controls passed locally and effective cgroup limits failed. Runtime was RUNTIME_ISOLATION_UNVERIFIED and artifacts remained DATA_EXPORT_PENDING_HUMAN_APPROVAL. Gateway V2 optimization is BLOCKED. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
     }
   ],
   "gates": [
