@@ -100,8 +100,34 @@ all of the following:
 - Disable network access during evaluation and start with no inherited
   credentials.
 
-Workspace validation confirms the exported file contract. A directory, sparse
-checkout, or ignore rule alone cannot establish runtime isolation. Keep
+### Local verification evidence
+
+**VERIFIED (availability only, 2026-11-30):** A metadata-only probe of the
+explicit local Unix Docker socket returned server version 29.9.2. The
+reviewed KI contract and CI files supplied no approved immutable runtime
+pin for this synthetic isolation check. Local runtime execution was
+`NOT_RUN`. The 11 focused tests passed on Python 3.12 in normal and optimized
+modes, including deterministic export, canonical manifest and artifact
+integrity checks, and real-artifact handoff metadata checks.
+
+| Runtime control | Result | Evidence required in a future authorized run |
+| --- | --- | --- |
+| Read-only approved inputs | `NOT_RUN` | Read the synthetic input. Attempt a harmless write to a file whose synthetic permissions would otherwise allow it and confirm the read-only mount rejects the write. |
+| Dedicated writable output | `NOT_RUN` | Write and verify a known output marker. Review the actual mount list and confirm writes elsewhere fail. |
+| Original checkout inaccessible | `NOT_RUN` | Check the mount sources and targets, and verify an unmounted synthetic host sentinel is invisible from the runtime. |
+| Git history inaccessible | `NOT_RUN` | Confirm the checkout and Git metadata are excluded. Use a synthetic Git directory canary to verify absence without opening original history. |
+| No inherited credentials | `NOT_RUN` | Verify the environment allowlist, absence of a harmless parent-only marker, and exclusion of credential mounts and runtime sockets. |
+| Network disabled | `NOT_RUN` | Confirm the runtime's network mode, absence of external interfaces and routes, and denial of a synthetic test-local peer. |
+| Separate non-root runtime identity | `NOT_RUN` | Verify the effective UID and identity mapping inside the runtime. |
+| Resource limits | `NOT_RUN` | Verify effective CPU, memory, and process limits with bounded canaries. |
+| Clean environment and process termination | `NOT_RUN` | Check the minimal environment and working directory. Verify a bounded timeout stops and reaps a synthetic child and leaves the probe terminated. |
+
+Record the exact source SHA, approved immutable runtime pin, invocation
+scope, and per-control results after a run in an authorized environment.
+Use disposable synthetic inputs and report content-free evidence. The
+focused workspace suite verifies the export contract locally and in hosted CI.
+Runtime isolation remains `RUNTIME_ISOLATION_UNVERIFIED`.
+A directory, sparse checkout, or ignore rule alone cannot establish runtime isolation. Keep
 Gateway V2 optimization blocked until the real artifacts and runtime boundary
 are independently verified and approved. The existing sealed V2 partition
 remains `EXPOSED_NOT_INDEPENDENT`.
