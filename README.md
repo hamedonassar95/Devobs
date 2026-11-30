@@ -82,10 +82,10 @@ approval process exists.
 The [KI evaluation exposure incident](docs/knowledge/EVALUATION_EXPOSURE_INCIDENT.md)
 classifies the existing sealed V2 partition as `EXPOSED_NOT_INDEPENDENT`.
 Follow the [evaluation access policy](docs/knowledge/EVALUATION_ACCESS_POLICY.md)
-for development work. The workspace allowlist amendment requires owner
-approval and merge before the new paths can be used. The two verification
-scripts require a separate review of their transitive file inputs before
-development-session execution. Gateway V2 optimization remains blocked.
+for development work. The [development-only workspace](docs/knowledge/DEVELOPMENT_ONLY_WORKSPACE.md)
+supports independent synthetic fixtures. Real artifacts await delivery by an authorized custodian and owner approval,
+and runtime isolation awaits independent verification. Gateway V2 optimization
+remains blocked.
 
 [Knowledge Decision Gateway V1](docs/knowledge/KNOWLEDGE_DECISION_GATEWAY.md)
 adds an offline `ANSWER` / `CLARIFY` / `ABSTAIN` decision experiment evaluated

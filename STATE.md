@@ -1,6 +1,12 @@
-## KI development-only workspace allowlist (2026-11-29)
+## KI development-only workspace foundation (2026-11-29)
 
-- **POLICY_AMENDMENT_PENDING_OWNER_REVIEW:** The proposed eight literal paths require owner approval and merge before use. The workspace artifacts and runtime boundary remain pending. Both verification scripts require separate transitive-input review before development-session execution.
+- The [workspace tools](docs/knowledge/DEVELOPMENT_ONLY_WORKSPACE.md) export and validate independent synthetic fixtures. Real development artifacts remain `DATA_EXPORT_PENDING_HUMAN_APPROVAL`. Runtime isolation remains `RUNTIME_ISOLATION_UNVERIFIED`. Gateway V2 optimization remains **BLOCKED**.
+- **VERIFIED (GitHub, 2026-11-29):** PR #805 merged exact head 6bf1b1ae417386297d4a9ad2b123514501e6d18e as main SHA 6ff1a2ba4daba0bc88a7200736fcde485c4b3326. Exact-head CI 46317954808 and CodeQL 46317952811 SUCCESS. Post-merge main CI 46319441268 and CodeQL 46319441221 SUCCESS on the exact merge SHA. [PR #805](https://github.com/hamedonassar95/Devobs/pull/805) · [Main CI](https://github.com/hamedonassar95/Devobs/actions/runs/46319441268) · [Main CodeQL](https://github.com/hamedonassar95/Devobs/actions/runs/46319441221)
+- Both verification scripts still require separate review of their transitive inputs and approval of the exact local invocation.
+
+## KI workspace allowlist proposal checkpoint (2026-11-29)
+
+- **Historical proposal status:** The eight paths were pending owner review at this checkpoint. PR #805 subsequently approved the amendment. Both verification scripts retain their separate input and invocation review requirement.
 - **VERIFIED (GitHub):** VERIFIED 2026-11-29 (GitHub): PR #804 merged exact head 02e0c2647f3fed177d6665acdfae72b3ac9a95fd as main SHA 39fbea6bc537ae6d86e12acfb91f65ecc0b1044a. Exact-head CI 46314756558 and CodeQL 46314753957 SUCCESS. Post-merge main CI 46317109129 and CodeQL 46317108767 SUCCESS on the exact merge SHA. [PR #804](https://github.com/hamedonassar95/Devobs/pull/804) · [Main CI](https://github.com/hamedonassar95/Devobs/actions/runs/46317109129) · [Main CodeQL](https://github.com/hamedonassar95/Devobs/actions/runs/46317108767)
 
 ## KI evaluation exposure remediation (2026-11-29)
