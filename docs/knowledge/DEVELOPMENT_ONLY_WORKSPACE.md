@@ -47,6 +47,46 @@ the canonical manifest from the independently supplied commit and pins and
 requires an exact inventory and valid payloads. Interrupted exports can leave
 a directory that validation rejects. Use a new destination for a retry.
 
+## Authorized custodian handoff
+
+1. The owner separately authorizes the custodian and the exact source
+   version, commit, preparation scope, and isolated access environment. The
+   custodian prepares two development-only artifacts in that environment.
+2. The custodian verifies each partition and count, computes SHA-256 from
+   the final bytes, and stages the pair read-only in an approved location
+   outside development workspaces. The handoff metadata records the exact
+   relative names `development-queries.jsonl` and `development-chunks.jsonl`,
+   counts of 80 and 120 respectively, and the distinct lowercase SHA-256
+   digest of each file. The metadata also records `partition: development`,
+   the source version and full source commit, the custodian identity, and an
+   opaque reference to the preparation and provenance evidence.
+3. The owner verifies the provenance, custodian authority, counts and
+   digests independently. The owner records a decision in the trusted review
+   system, scoped to the exact handoff, authorized recipient and permitted
+   use. The `owner_approval_reference` in the handoff points to this
+   decision. Obtain the reviewed handoff digest and reference independently
+   from that system. Keep artifact bytes and custody evidence outside Git.
+4. After approval, a separate reviewed implementation change must enable
+   real-data admission and bind that decision to the permitted invocation.
+   An independently verified runtime boundary is also required before
+   Gateway V2 optimization resumes.
+
+The [schema](../../knowledge/evaluation/development_workspace.schema.json)
+defines `$defs.real_artifact_handoff` separately from the synthetic workspace
+manifest. Handoff version 1 uses scope `real_development_artifact_handoff`.
+References are compact printable ASCII identifiers without whitespace.
+The reviewed digest is SHA-256 over canonical JSON encoded as ASCII, with
+keys sorted at each level, compact separators, and no terminal newline.
+A trusted intake must reject duplicate JSON keys before passing metadata
+to `check_real_artifact_handoff`. The function checks in-memory metadata
+against the independently supplied digest and decision reference. It does
+not open payloads, verify the identity of the reviewer, or activate export.
+
+The existing CLI continues to emit `synthetic_fixture` manifests only.
+Fixture digests and successful synthetic checks carry no owner approval for
+real artifacts. Until approved real artifacts are supplied and real admission
+is separately reviewed, the status remains `DATA_EXPORT_PENDING_HUMAN_APPROVAL`.
+
 ## Runtime boundary
 
 `RUNTIME_ISOLATION_UNVERIFIED` applies until an independent check in an
