@@ -6,14 +6,62 @@
   "supported_scope": "synthetic_fixture",
   "production_artifact_status": "DATA_EXPORT_PENDING_HUMAN_APPROVAL",
   "runtime_isolation_status": "RUNTIME_ISOLATION_UNVERIFIED",
+  "runtime_isolation_evidence": {
+    "scope": "independent_synthetic_canaries",
+    "source_commit": "81def4e21f1b2b18a9e424b442ddc09ecd576c0d",
+    "canary_sha256": "6b690f0985946f07c7cff1a12499267d8016338edeb13b79764ceb919778fc4a",
+    "image": {
+      "reference": "docker.io/library/python:3.12.16-slim-bookworm@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+      "platform": "linux/amd64",
+      "upstream_source_commit": "3d7e95597e56a415d9e4abc0f15877e005d2cb2e",
+      "local_image_id": "sha256:f4a31709c79ea38eafccf1234211e87d36625b5f9752d3df28319b43b48c0f23",
+      "availability": "PULLED_AFTER_OWNER_APPROVAL"
+    },
+    "docker_version": "29.9.2",
+    "controls": {
+      "checkout_exclusion": "PASS",
+      "clean_environment_and_termination": "PASS",
+      "credential_exclusion": "PASS",
+      "dedicated_output": "PASS",
+      "git_history_exclusion": "PASS",
+      "network_denial": "PASS",
+      "non_root_identity": "PASS",
+      "read_only_inputs": "PASS",
+      "resource_limits": "FAIL"
+    },
+    "resource_limits": {
+      "declared": {
+        "cpu.max": "50000 100000",
+        "memory.max": "134217728",
+        "memory.swap.max": "0",
+        "pids.max": "32"
+      },
+      "observed": {
+        "cpu.max": "200000 100000",
+        "memory.max": "8589934592",
+        "memory.swap.max": "max",
+        "pids.max": "max"
+      },
+      "daemon_cgroup_driver": "none",
+      "daemon_cgroup_version": 2
+    },
+    "cleanup": "PASS"
+  },
   "real_artifact_handoff": {
     "schema": "development_workspace.schema.json#/$defs/real_artifact_handoff",
     "scope": "real_development_artifact_handoff",
     "partition": "development",
-    "required_owner_binding": ["reviewed_sha256", "reviewed_approval_reference"]
+    "required_owner_binding": [
+      "reviewed_sha256",
+      "reviewed_approval_reference"
+    ]
   },
   "artifacts": {
-    "development-queries.jsonl": { "record_count": 80 },
-    "development-chunks.jsonl": { "record_count": 120 }
+    "development-queries.jsonl": {
+      "record_count": 80
+    },
+    "development-chunks.jsonl": {
+      "record_count": 120
+    }
   }
 }

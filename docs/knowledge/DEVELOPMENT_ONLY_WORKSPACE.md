@@ -131,3 +131,58 @@ A directory, sparse checkout, or ignore rule alone cannot establish runtime isol
 Gateway V2 optimization blocked until the real artifacts and runtime boundary
 are independently verified and approved. The existing sealed V2 partition
 remains `EXPOSED_NOT_INDEPENDENT`.
+
+### Approved immutable pin and canary results
+
+**VERIFIED (local synthetic run, 2026-11-30).** The owner approved this exact
+`linux/amd64` image for the nine synthetic controls on the local Unix Docker
+endpoint. The image was absent locally before approval and is now available.
+Docker Official Images lists Python 3.12.16 on Debian slim Bookworm at
+upstream commit `3d7e95597e56a415d9e4abc0f15877e005d2cb2e`. Docker Hub
+metadata binds the versioned tag to this platform manifest.
+[Docker Hub metadata](https://hub.docker.com/v2/repositories/library/python/tags/3.12.16-slim-bookworm) ·
+[Official Dockerfile](https://github.com/docker-library/python/blob/3d7e95597e56a415d9e4abc0f15877e005d2cb2e/3.12/slim-bookworm/Dockerfile)
+
+```text
+docker.io/library/python:3.12.16-slim-bookworm@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d
+```
+
+- Reviewed source commit `81def4e21f1b2b18a9e424b442ddc09ecd576c0d`.
+- Docker Engine `29.9.2` on the explicit local Unix socket.
+- Local image ID `sha256:f4a31709c79ea38eafccf1234211e87d36625b5f9752d3df28319b43b48c0f23`.
+- Synthetic canary source SHA-256 `6b690f0985946f07c7cff1a12499267d8016338edeb13b79764ceb919778fc4a`.
+
+Docker created the container with `--pull=never`, a read-only root,
+`--network=none`, a private cgroup namespace setting, UID and GID `65532`,
+all capabilities dropped, and no privilege escalation. The inspected
+mount list contained exactly the synthetic read-only input and disposable
+writable output. The probe ran with a clean environment, a bounded timeout,
+and container logging disabled. Cleanup verified that the uniquely labeled
+canary container was absent after the run.
+[Docker create](https://docs.docker.com/reference/cli/docker/container/create/) ·
+[Docker bind mounts](https://docs.docker.com/engine/storage/bind-mounts/)
+
+| Runtime control | Result | Observed synthetic evidence |
+| --- | --- | --- |
+| Read-only inputs | PASS | Read a known fixture and got `EROFS` attempting to write it despite writable fixture permissions. |
+| Dedicated writable output | PASS | Wrote and verified the output marker, confirmed a read-only root filesystem, and got `EROFS` on a root-filesystem write probe. |
+| Original checkout exclusion | PASS | Two synthetic bind mounts were present. The checkout path and an unmounted synthetic host sentinel were absent. |
+| Git-history exclusion | PASS | The original checkout path, an external synthetic Git marker, and Git metadata paths in the mounted inputs were absent. |
+| Credential exclusion | PASS | A benign launcher-only environment marker was absent. The mount inspection found only the two synthetic binds and the runtime socket paths were absent. |
+| Network denial | PASS | Docker reported network mode `none`. The process saw only loopback and no routes on another interface. |
+| Non-root execution | PASS | The effective UID and GID were both `65532`. |
+| CPU, memory and process limits | FAIL | Configured limits were 0.5 CPU, 128 MiB memory and 32 PIDs. The process's effective cgroup reported 2 CPU, 8 GiB memory and no PID cap. |
+| Clean environment and process termination | PASS | Exactly the approved environment keys and working directory were present. A timed child was terminated and reaped. The container exited with the expected failure status for the failed resource check, and cleanup passed. |
+
+The daemon reported cgroup driver `none`, version 2, and CPU quota,
+memory limit and PID limit support flags all false. Docker's container
+configuration still reported the requested caps. The canary queried the
+controller files for its own cgroup membership and obtained
+`cpu.max=200000 100000`, `memory.max=8589934592`, `memory.swap.max=max`,
+and `pids.max=max`. An approved local runtime that enforces cgroup limits
+is required before rerunning the full synthetic matrix.
+[Docker resource constraints](https://docs.docker.com/engine/containers/resource_constraints/) ·
+[Linux cgroup v2](https://docs.kernel.org/admin-guide/cgroup-v2.html)
+
+The failed control leaves `RUNTIME_ISOLATION_UNVERIFIED`. Real-artifact
+admission remains `DATA_EXPORT_PENDING_HUMAN_APPROVAL`.

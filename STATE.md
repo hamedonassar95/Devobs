@@ -1,3 +1,10 @@
+## KI pinned runtime canary evidence (2026-11-30)
+
+- **VERIFIED (synthetic, local Docker):** The owner-approved Python 3.12.16 slim Bookworm `linux/amd64` pin was available after the approved pull. Eight controls passed and scoped container cleanup passed. Only synthetic inputs and output were bound. [Canary evidence](docs/knowledge/DEVELOPMENT_ONLY_WORKSPACE.md#approved-immutable-pin-and-canary-results)
+- **FAIL (resource limits):** The local daemon reported cgroup driver `none`. The probe saw 2 CPU, 8 GiB and unlimited PIDs after configuration requested 0.5 CPU, 128 MiB and 32 PIDs. Runtime remains `RUNTIME_ISOLATION_UNVERIFIED` pending a full passing run with enforceable local limits.
+- **VERIFIED (GitHub):** PR #817 merged at `81def4e21f1b2b18a9e424b442ddc09ecd576c0d` from `fe3dc58fe9659d4757181d5163d39e3ff8bd2574`. Its required post-merge [CI](https://github.com/hamedonassar95/Devobs/actions/runs/46419979179) and [CodeQL](https://github.com/hamedonassar95/Devobs/actions/runs/46419979234) passed, and the milestone ledger records the merge.
+- Real artifacts remain `DATA_EXPORT_PENDING_HUMAN_APPROVAL`. Gateway V2, P01 and AI-9 remain **BLOCKED**. Codex runtime remains **OPEN**, the metric contract remains `PENDING_HUMAN_REVIEW`, and sealed V2 remains `EXPOSED_NOT_INDEPENDENT`.
+
 ## KI runtime isolation verification checkpoint (2026-11-30)
 
 - **VERIFIED (availability only):** The local Unix Docker API responded with version 29.9.2. The reviewed KI sources supplied no approved immutable runtime pin. Runtime canaries were `NOT_RUN`. The nine control results and required evidence are recorded in the [runtime checkpoint](docs/knowledge/DEVELOPMENT_ONLY_WORKSPACE.md#local-verification-evidence).
