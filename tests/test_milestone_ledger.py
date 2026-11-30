@@ -21,8 +21,8 @@ class MilestoneLedgerTests(unittest.TestCase):
         self.data = copy.deepcopy(self.record)
 
     def assert_current_summary(self, summary):
-        self.assertEqual(summary["merged_milestones"], 340)
-        self.assertEqual(summary["latest_pr"], 815)
+        self.assertEqual(summary["merged_milestones"], 344)
+        self.assertEqual(summary["latest_pr"], 816)
 
     def test_current_merged_evidence_and_gates_validate(self):
         result = validate(self.data)
@@ -101,6 +101,24 @@ class MilestoneLedgerTests(unittest.TestCase):
                     self.assertIn(gate, entry["limitations"])
         self.assertIn("DATA_EXPORT_PENDING_HUMAN_APPROVAL", records[806]["limitations"])
         self.assertIn("RUNTIME_ISOLATION_UNVERIFIED", records[806]["limitations"])
+        self.assert_current_summary(validate(self.data))
+
+    def test_pr812_through_pr816_reconcile_head_and_main_checks(self):
+        records = {entry["pr_number"]: entry for entry in self.data["milestones"]}
+        expected = {
+            812: (46414928569, 46414923986, 46415607333, 46415606801),
+            813: (46415645714, 46415642151, 46416453870, 46416452323),
+            814: (46416489524, 46416484141, 46417214941, 46417213362),
+            815: (46409908456, 46409902266, 46411637974, 46411636028),
+            816: (46413901478, 46413897337, 46414824940, 46414823817),
+        }
+        for pr, (ci, codeql, main_ci, main_codeql) in expected.items():
+            with self.subTest(pr=pr):
+                entry = records[pr]
+                self.assertEqual(entry["ci_run_id"], ci)
+                self.assertIn(f"CodeQL {codeql} SUCCESS", entry["verification"])
+                self.assertIn(f"Post-merge main CI {main_ci} and CodeQL {main_codeql} SUCCESS",
+                              entry["verification"])
         self.assert_current_summary(validate(self.data))
 
     def test_pr784_merge_is_recorded_with_exact_ci_and_gates_preserved(self):

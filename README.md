@@ -84,8 +84,10 @@ classifies the existing sealed V2 partition as `EXPOSED_NOT_INDEPENDENT`.
 Follow the [evaluation access policy](docs/knowledge/EVALUATION_ACCESS_POLICY.md)
 for development work. The [development-only workspace](docs/knowledge/DEVELOPMENT_ONLY_WORKSPACE.md)
 exports independent synthetic fixtures and documents the separately reviewed
-custodian handoff for real artifacts. Real artifact approval and runtime
-verification remain pending. Gateway V2 optimization remains blocked.
+custodian handoff for real artifacts. Synthetic workspace and manifest
+checks passed. The [runtime evidence](docs/knowledge/DEVELOPMENT_ONLY_WORKSPACE.md#local-verification-evidence)
+records the available Docker endpoint and the missing approved KI runtime pin.
+Real-artifact approval remains pending and Gateway V2 optimization remains blocked.
 
 [Knowledge Decision Gateway V1](docs/knowledge/KNOWLEDGE_DECISION_GATEWAY.md)
 adds an offline `ANSWER` / `CLARIFY` / `ABSTAIN` decision experiment evaluated

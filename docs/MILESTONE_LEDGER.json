@@ -3733,6 +3733,39 @@
       "limitations": "Console development type dependency update and hosted checks. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
     },
     {
+      "id": "verified-console-node-types-update-pr812",
+      "area": "PLATFORM",
+      "title": "build(deps-dev): bump @types/node from 26.6.6 to 26.6.11 in /apps/ai-intelligence-console",
+      "pr_number": 812,
+      "pr_head_sha": "94e31265e76714b56f80b54738b0d2921544da44",
+      "merge_sha": "2a392b9c2a6af6e5552b8b7c6ef25d582ddeeb7f",
+      "ci_run_id": 46414928569,
+      "verification": "VERIFIED 2026-11-30 (GitHub): PR #812 merged exact head 94e31265e76714b56f80b54738b0d2921544da44 as main SHA 2a392b9c2a6af6e5552b8b7c6ef25d582ddeeb7f. Exact-head CI 46414928569, push CI 46414924264 and CodeQL 46414923986 SUCCESS. Post-merge main CI 46415607333 and CodeQL 46415606801 SUCCESS on the exact merge SHA.",
+      "limitations": "Development type dependency update. Earlier push failures were on a superseded head. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
+    },
+    {
+      "id": "verified-console-vite-update-pr813",
+      "area": "PLATFORM",
+      "title": "build(deps): bump vite from 8.3.8 to 8.4.0 in /apps/ai-intelligence-console",
+      "pr_number": 813,
+      "pr_head_sha": "c54d53783e0880cf60724bd7d7aa78905e8d22b3",
+      "merge_sha": "a061cef826c63bed18c5cf5b5efcde5672b2677e",
+      "ci_run_id": 46415645714,
+      "verification": "VERIFIED 2026-11-30 (GitHub): PR #813 merged exact head c54d53783e0880cf60724bd7d7aa78905e8d22b3 as main SHA a061cef826c63bed18c5cf5b5efcde5672b2677e. Exact-head CI 46415645714, push CI 46415640347 and CodeQL 46415642151 SUCCESS. Post-merge main CI 46416453870 and CodeQL 46416452323 SUCCESS on the exact merge SHA.",
+      "limitations": "Console build dependency update. Earlier push failures were on a superseded head. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
+    },
+    {
+      "id": "verified-console-lucide-react-update-pr814",
+      "area": "PLATFORM",
+      "title": "build(deps): bump lucide-react from 1.77.0 to 1.82.0 in /apps/ai-intelligence-console",
+      "pr_number": 814,
+      "pr_head_sha": "c86950d2a448d80e56cb85669abc725a569d147c",
+      "merge_sha": "8038d7b2915f0dba4dcd030dcc944cde8f97a5b6",
+      "ci_run_id": 46416489524,
+      "verification": "VERIFIED 2026-11-30 (GitHub): PR #814 merged exact head c86950d2a448d80e56cb85669abc725a569d147c as main SHA 8038d7b2915f0dba4dcd030dcc944cde8f97a5b6. Exact-head CI 46416489524, push CI 46416482644 and CodeQL 46416484141 SUCCESS. Post-merge main CI 46417214941 and CodeQL 46417213362 SUCCESS on the exact merge SHA.",
+      "limitations": "Console icon dependency update. Earlier push failures were on a superseded head. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
+    },
+    {
       "id": "verified-ki-development-artifact-readiness-pr815",
       "area": "AI_GOVERNANCE",
       "title": "Prepare KI development artifact approval handoff",
@@ -3742,6 +3775,17 @@
       "ci_run_id": 46409908456,
       "verification": "VERIFIED 2026-11-30 (GitHub): PR #815 merged exact head 71c272327e3fae62a59c372dda52c999cbe19e66 as main SHA f56e5e35b6ec66f14519e94411a9f6b51ac1125d. Exact-head CI 46409908456 and CodeQL 46409902266 SUCCESS. Post-merge main CI 46411637974 and CodeQL 46411636028 SUCCESS on the exact merge SHA.",
       "limitations": "Metadata-only handoff contract. Real assets remain DATA_EXPORT_PENDING_HUMAN_APPROVAL. Runtime isolation remains RUNTIME_ISOLATION_UNVERIFIED. Gateway V2 optimization is BLOCKED. Sealed V2 remains EXPOSED_NOT_INDEPENDENT. Metric contract remains PENDING_HUMAN_REVIEW. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
+    },
+    {
+      "id": "verified-gitleaks-push-base-repair-pr816",
+      "area": "CI_SECURITY",
+      "title": "Verify and recover the exact Gitleaks push base",
+      "pr_number": 816,
+      "pr_head_sha": "3b350db7770f706da1f6a654f651169f1a538bee",
+      "merge_sha": "e1e8cb069ab7ff494372e5be4c423d61a0441c94",
+      "ci_run_id": 46413901478,
+      "verification": "VERIFIED 2026-11-30 (GitHub): PR #816 merged exact head 3b350db7770f706da1f6a654f651169f1a538bee as main SHA e1e8cb069ab7ff494372e5be4c423d61a0441c94. Exact-head CI 46413901478, push CI 46413873855 and CodeQL 46413897337 SUCCESS. Post-merge main CI 46414824940 and CodeQL 46414823817 SUCCESS on the exact merge SHA.",
+      "limitations": "Exact push-base recovery and fail-closed scan coverage. The Gitleaks pin and workflow permissions were preserved. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
     }
   ],
   "gates": [
