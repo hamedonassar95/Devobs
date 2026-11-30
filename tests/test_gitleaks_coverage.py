@@ -98,6 +98,9 @@ if mode == 'zero-count':
     if report: open(report, 'w', encoding='utf-8').write('[]')
     print('0 commits scanned.')
     raise SystemExit(0)
+if mode == 'scanner-execution-failure':
+    print('SYNTHETIC_PRIVATE_OUTPUT')
+    raise SystemExit(5)
 if mode == 'scanner-failure':
     if report:
         with open(report, 'w', encoding='utf-8') as stream:
@@ -285,13 +288,35 @@ print(f'{count} commits scanned.')
         self.assertIn("Status: **FAIL**", summary)
 
     def test_zero_addition_commit_count_is_reported_for_nonempty_verified_range(self):
-        after = self._new_commit("zero-count.txt")
+        git(self.repository, "commit", "--allow-empty", "-m", "empty commit")
+        after = git(self.repository, "rev-parse", "HEAD")
         event = {"before": self.base, "after": after}
         code, _, err, summary = self._run("push", event, after, mode="zero-count")
 
         self.assertEqual(code, 0, err)
         self.assertIn("Commits in selected Git history: 1", summary)
         self.assertIn("Gitleaks-reported commits scanned: 0", summary)
+
+    def test_successful_scanner_with_incomplete_patch_coverage_fails(self):
+        self._new_commit("first.txt")
+        after = self._new_commit("second.txt")
+        event = {"before": self.base, "after": after}
+        code, _, err, summary = self._run("push", event, after, mode="ansi-count")
+
+        self.assertEqual(code, 1)
+        self.assertIn("does not match independently verified Git patch coverage", err)
+        self.assertIn("Expected commits with scannable Git patches: 2", summary)
+        self.assertIn("Gitleaks-reported commits scanned: 1", summary)
+
+    def test_scanner_execution_failure_blocks_and_suppresses_output(self):
+        after = self._new_commit("execution-failure.txt")
+        event = {"before": self.base, "after": after}
+        code, out, err, summary = self._run("push", event, after, mode="scanner-execution-failure")
+
+        self.assertEqual(code, 1)
+        self.assertIn("scanner exit code 5", err)
+        self.assertIn("Status: **FAIL**", summary)
+        self.assertNotIn("SYNTHETIC_PRIVATE_OUTPUT", out + err + summary)
 
     def test_scanner_version_mismatch_fails_before_scan(self):
         after = self._new_commit("version-mismatch.txt")
@@ -394,11 +419,67 @@ print(f'{count} commits scanned.')
         code, _, err, summary = self._run("push", event, after)
 
         self.assertEqual(code, 1)
-        self.assertIn("push base commit verification failed", err)
+        self.assertIn("push base fetch verification failed", err)
         self.assertIn("Git exit code", err)
         self.assertIn("Status: **FAIL**", summary)
+        self.assertIn("Git coverage could not be established", summary)
+        self.assertNotIn("deleted its ref", summary)
         self.assertFalse(self.record_path.exists())
         self.assertNotIn("fatal:", err)
+
+    def test_dependabot_style_push_recovers_an_unadvertised_prior_tip(self):
+        git(self.repository, "config", "uploadpack.allowAnySHA1InWant", "true")
+        git(self.repository, "checkout", "--detach", self.base)
+        old_tip = self._new_commit("old-tip.txt")
+        git(self.repository, "checkout", "main")
+        first = self._new_commit("first-replacement.txt")
+        after = self._new_commit("second-replacement.txt")
+        checkout = self.root / "ci-checkout"
+        git(self.root, "clone", "--no-local", str(self.repository), str(checkout))
+        self.repository = checkout
+        with self.assertRaises(subprocess.CalledProcessError):
+            git(checkout, "cat-file", "-e", f"{old_tip}^{{commit}}")
+
+        event = {"before": old_tip, "after": after, "forced": True, "created": False,
+                 "ref": "refs/heads/dependabot/example", "sender": {"login": "dependabot[bot]"}}
+        code, _, err, summary = self._run("push", event, after)
+
+        self.assertEqual(code, 0, err)
+        revision = f"{old_tip}..{after}"
+        self.assertEqual(git(checkout, "rev-list", "--reverse", revision).splitlines(), [first, after])
+        self.assertEqual(git(checkout, "rev-parse", "HEAD"), after)
+        self.assertFalse((checkout / ".git" / "FETCH_HEAD").exists())
+        self.assertIn(f"Git range passed to Gitleaks: `-m {revision}`", summary)
+        self.assertIn("Gitleaks-reported commits scanned: 2", summary)
+
+    def test_shallow_checkout_fails_even_with_base_present(self):
+        before = self._new_commit("shallow-base.txt")
+        after = self._new_commit("shallow-head.txt")
+        checkout = self.root / "shallow-checkout"
+        git(self.root, "clone", "--no-local", "--depth=2", str(self.repository), str(checkout))
+        self.repository = checkout
+        git(checkout, "cat-file", "-e", f"{before}^{{commit}}")
+
+        code, _, err, summary = self._run("push", {"before": before, "after": after}, after)
+
+        self.assertEqual(code, 1)
+        self.assertIn("shallow checkout", err)
+        self.assertIn("Status: **FAIL**", summary)
+        self.assertFalse(self.record_path.exists())
+
+    def test_invalid_commit_identifiers_never_reach_fetch_or_scanner(self):
+        after = self._new_commit("invalid-event.txt")
+        for event, source in (
+            ({"before": "--all", "after": after}, after),
+            ({"before": self.base, "after": "HEAD"}, after),
+            ({"before": self.base, "after": after}, "HEAD"),
+        ):
+            with self.subTest(event=event):
+                code, _, err, summary = self._run("push", event, source)
+                self.assertEqual(code, 1)
+                self.assertNotIn("fetch", err)
+                self.assertIn("Status: **FAIL**", summary)
+                self.assertFalse(self.record_path.exists())
 
     def test_rev_list_error_reports_stage_not_git_stderr(self):
         failure = subprocess.CompletedProcess(
@@ -414,7 +495,7 @@ print(f'{count} commits scanned.')
 
     def test_push_with_zero_before_scans_selected_branch_history(self):
         after = self._new_commit("new-branch.txt")
-        event = {"before": coverage.ZERO_SHA, "after": after, "ref": "refs/heads/new"}
+        event = {"before": coverage.ZERO_SHA, "after": after, "ref": "refs/heads/new", "created": True}
         code, _, err, summary = self._run("push", event, after)
 
         self.assertEqual(code, 0, err)
