@@ -3786,6 +3786,17 @@
       "ci_run_id": 46413901478,
       "verification": "VERIFIED 2026-11-30 (GitHub): PR #816 merged exact head 3b350db7770f706da1f6a654f651169f1a538bee as main SHA e1e8cb069ab7ff494372e5be4c423d61a0441c94. Exact-head CI 46413901478, push CI 46413873855 and CodeQL 46413897337 SUCCESS. Post-merge main CI 46414824940 and CodeQL 46414823817 SUCCESS on the exact merge SHA.",
       "limitations": "Exact push-base recovery and fail-closed scan coverage. The Gitleaks pin and workflow permissions were preserved. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
+    },
+    {
+      "id": "verified-ki-runtime-isolation-checkpoint-pr817",
+      "area": "AI_GOVERNANCE",
+      "title": "Record KI runtime isolation verification checkpoint",
+      "pr_number": 817,
+      "pr_head_sha": "fe3dc58fe9659d4757181d5163d39e3ff8bd2574",
+      "merge_sha": "81def4e21f1b2b18a9e424b442ddc09ecd576c0d",
+      "ci_run_id": 46418491468,
+      "verification": "VERIFIED 2026-11-30 (GitHub): PR #817 merged exact head fe3dc58fe9659d4757181d5163d39e3ff8bd2574 as main SHA 81def4e21f1b2b18a9e424b442ddc09ecd576c0d. Exact-head CI 46418491468 and CodeQL 46418485474 SUCCESS. Post-merge main CI 46419979179 and CodeQL 46419979234 SUCCESS on the exact merge SHA.",
+      "limitations": "Historical checkpoint recorded Docker endpoint availability and no approved immutable pin at the time. Runtime isolation and real-data admission remained unverified. Gateway V2 optimization is BLOCKED. P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN."
     }
   ],
   "gates": [

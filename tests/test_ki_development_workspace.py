@@ -211,6 +211,40 @@ class WorkspaceTests(unittest.TestCase):
                     self.assertEqual(module.main(), 0)
 
 
+class RuntimeIsolationEvidenceTests(unittest.TestCase):
+    def test_runtime_status_requires_all_nine_controls_and_cleanup(self):
+        path = ROOT / "knowledge/evaluation/development_workspace.json"
+        contract = json.loads(path.read_bytes())
+        evidence = contract["runtime_isolation_evidence"]
+        results = evidence["controls"]
+        self.assertEqual(set(results), {
+            "read_only_inputs", "dedicated_output", "checkout_exclusion", "git_history_exclusion",
+            "credential_exclusion", "network_denial", "non_root_identity", "resource_limits",
+            "clean_environment_and_termination",
+        })
+        self.assertLessEqual(set(results.values()), {"PASS", "FAIL", "NOT_RUN"})
+        self.assertIn(evidence["cleanup"], {"PASS", "FAIL", "NOT_RUN"})
+        self.assertEqual(evidence["scope"], "independent_synthetic_canaries")
+        self.assertRegex(evidence["source_commit"], r"^[0-9a-f]{40}$")
+        self.assertRegex(evidence["canary_sha256"], r"^[0-9a-f]{64}$")
+        self.assertRegex(
+            evidence["image"]["reference"],
+            r"^docker[.]io/library/python:3[.]12[.][0-9]+-slim-bookworm@sha256:[0-9a-f]{64}$",
+        )
+        self.assertEqual(evidence["image"]["platform"], "linux/amd64")
+        if results["resource_limits"] == "PASS":
+            limits = evidence["resource_limits"]
+            self.assertEqual(limits["observed"], limits["declared"])
+        controls_verified = all(value == "PASS" for value in results.values())
+        expected_status = (
+            "VERIFIED_RUNTIME_ISOLATION"
+            if controls_verified and evidence["cleanup"] == "PASS"
+            else "RUNTIME_ISOLATION_UNVERIFIED"
+        )
+        self.assertEqual(contract["runtime_isolation_status"], expected_status)
+        self.assertEqual(contract["production_artifact_status"], validator.PENDING)
+
+
 class RealArtifactHandoffTests(unittest.TestCase):
     def setUp(self):
         self.handoff = {
