@@ -21,8 +21,8 @@ class MilestoneLedgerTests(unittest.TestCase):
         self.data = copy.deepcopy(self.record)
 
     def assert_current_summary(self, summary):
-        self.assertEqual(summary["merged_milestones"], 349)
-        self.assertEqual(summary["latest_pr"], 821)
+        self.assertEqual(summary["merged_milestones"], 350)
+        self.assertEqual(summary["latest_pr"], 822)
 
     def test_current_merged_evidence_and_gates_validate(self):
         result = validate(self.data)
@@ -163,6 +163,19 @@ class MilestoneLedgerTests(unittest.TestCase):
             "codex-agent-runtime-acceptance": "OPEN",
             "p01-managed-saas": "BLOCKED",
         })
+
+    def test_pr822_reconciliation_separates_post_merge_checks(self):
+        entry = next(item for item in self.data["milestones"] if item["pr_number"] == 822)
+        self.assertEqual(entry["pr_head_sha"], "75e413ff0fed2ef60625598163aca74babceb22b")
+        self.assertEqual(entry["merge_sha"], "2011937fa0314f263cd7747bf15de206388760a4")
+        self.assertEqual(entry["ci_run_id"], 46548675164)
+        for result in ("push CI 46548641474 SUCCESS", "Exact-head CodeQL 46548670538 SUCCESS",
+                       "Post-merge main Push CI 46553492999 SUCCESS",
+                       "Post-merge main CodeQL 46553491958 SUCCESS"):
+            self.assertIn(result, entry["verification"])
+        self.assertIn("AI_INFRASTRUCTURE_SCOPE_PENDING_OWNER_REVIEW", entry["limitations"])
+        self.assertIn("active execution grants empty", entry["limitations"])
+        self.assert_current_summary(validate(self.data))
 
     def test_pr784_merge_is_recorded_with_exact_ci_and_gates_preserved(self):
         result = validate(self.data)

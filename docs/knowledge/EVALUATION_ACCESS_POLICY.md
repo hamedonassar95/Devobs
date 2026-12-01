@@ -260,6 +260,110 @@ git diff --check HEAD -- scripts/devobs_intelligence/model_router.py scripts/dev
 Every literal listed in `restricted_files` remains globally denied to this
 scope for all operations, including indirect reads by tools or subprocesses.
 
+## DEV-011 owner decision package
+
+**`AI_INFRASTRUCTURE_SCOPE_PENDING_OWNER_REVIEW`.** This request narrows the
+candidate inventory from PR #820 for the offline work below. The checked-in
+policy remains schema version 1 with all 49 allowlist entries and seven
+restricted paths. Active execution grants are empty. This package records a
+proposed scope and gives no authority to read the newly requested files,
+create implementations, or run their future commands. Approval must be
+recorded separately and any grant policy must be reviewed and merged.
+
+### Evidence at the reviewed base
+
+- **VERIFIED (approved documentation).** The README documents an offline provider-evaluation
+  harness with synthetic provider behavior and explicit `UNKNOWN` pricing.
+  The Knowledge Decision Gateway documents project-scoped retrieval
+  recommendations. These establish adjacent designs. [Provider evaluation](../../README.md#ai-provider-evaluation-offline-harness)
+  · [Knowledge Decision Gateway](KNOWLEDGE_DECISION_GATEWAY.md)
+- **VERIFIED (merged code).** PR #821 added the backwards-compatible scoped validator. PR
+  #822 added workspace-root ancestry checks before opening policy. The
+  validator's approval matching and metadata checks are available for reuse
+  at the access boundary. [PR #821](https://github.com/hamedonassar95/Devobs/pull/821)
+  · [PR #822](https://github.com/hamedonassar95/Devobs/pull/822)
+- **VERIFIED (Git tree metadata).** At
+  `2011937fa0314f263cd7747bf15de206388760a4`, the twelve read candidates below
+  exist and the six conditional create paths are absent. File names identify
+  candidates only. Their contents and suitability for reuse are **UNVERIFIED**.
+
+### Decision 1 — literal source review
+
+Request `READ` only for the following paths in `hamedonassar95/Devobs`, bound
+to project `DEVOBS` and the reviewed base above. Read the relevant
+documentation first. Inspect a source path only when needed to verify an
+interface or avoid duplicate work. Any additional candidate from PR #820
+requires a fresh request for its exact path and purpose.
+
+| Literal path | Operation | Review purpose |
+| --- | --- | --- |
+| `docs/AI_MODEL_STRATEGY.md` | READ | Check existing model and capability decisions |
+| `docs/AI_INTELLIGENCE_CORE.md` | READ | Identify the recommendation boundary |
+| `docs/ai/AI_PROVIDER_EVALUATION.md` | READ | Confirm offline evaluator interfaces and fixture limits |
+| `scripts/devobs_intelligence/__init__.py` | READ | Check package initialization before proposing imports |
+| `scripts/devobs_intelligence/adviser.py` | READ | Check for existing advisory selection behavior |
+| `scripts/devobs_intelligence/contracts.py` | READ | Identify reusable typed contracts |
+| `scripts/devobs_intelligence/policy.py` | READ | Identify existing approval and decision rules |
+| `scripts/devobs_intelligence/tenant_scope.py` | READ | Check the project boundary contract |
+| `devobs/ai_evaluation/models.py` | READ | Check synthetic model representations |
+| `devobs/ai_evaluation/pricing.py` | READ | Check explicit unknown-cost behavior |
+| `devobs/ai_evaluation/engine.py` | READ | Check deterministic simulation and scoring behavior |
+| `devobs/ai_evaluation/mocks.py` | READ | Check existing offline provider stand-ins |
+
+### Decision 2 — conditional implementation paths
+
+Review the verified gaps and select only the needed rows. `CREATE` applies
+to an absent leaf under reviewed parents. `READ` is a separate grant for the
+resulting file at the reviewed candidate revision. The proposed future
+implementation scope has no `MODIFY` paths. Reusing an existing implementation
+through an edit requires a separate exact `MODIFY` request and purpose.
+
+| Literal path | Requested operations | Purpose |
+| --- | --- | --- |
+| `scripts/devobs_intelligence/model_router.py` | CREATE, READ | Apply policy and deterministic ranking to offline recommendations |
+| `scripts/devobs_intelligence/model_catalog.py` | CREATE, READ | Hold the synthetic provider capability registry and abstract model profiles |
+| `scripts/devobs_intelligence/model_cost_controller.py` | CREATE, READ | Enforce synthetic budgets and explicitly reject unknown cost |
+| `scripts/devobs_intelligence/model_router_simulation.py` | CREATE, READ | Replay deterministic in-memory scenarios against the three offline contracts |
+| `tests/test_intelligent_model_router.py` | CREATE, READ | Verify the four contracts with independent inline synthetic fixtures |
+| `docs/architecture/INTELLIGENT_MODEL_ROUTER.md` | CREATE, READ | Record the offline interface, evidence, and limits in one document |
+
+The router would recommend a model only when policy, capability and budget
+allow it. The registry would label capabilities and values as synthetic.
+The cost controller would compare synthetic units against explicit limits.
+The simulation would compare repeatable outcomes with fixed scenarios.
+Provider adapters, live prices, evaluation datasets and artifacts, secrets,
+and persistent outputs are outside this package. Global restricted-path
+denials retain precedence throughout.
+
+### Decision 3 — execution and enforcement
+
+The requested `EXECUTE` set is empty. Once candidate code is frozen, the
+owner can consider separate normal and optimized test bundles, each with a
+pinned interpreter and one exact test path. Initial command candidates are
+`python3 -S -B -m unittest tests/test_intelligent_model_router.py` and
+`python3 -S -B -O -m unittest tests/test_intelligent_model_router.py`.
+Review the selected test, every actual imported source or package
+initializer, the interpreter and standard-library inputs, and the exact
+stdout, stderr, or temporary outputs before requesting either grant. Any
+additional input, command variant, local scanner or diff invocation needs
+its own reviewed bundle. [Python invocation](https://docs.python.org/3/using/cmdline.html)
+
+The trusted caller must authenticate the requester and resolve the project
+from its authorization system. It must verify the repository identity and
+exact checked-out commit and check the grant against owner approval retained
+in a trusted review record. Bind approval to the subject, repository,
+revision, project, exact path and operation, and purpose. Verify that the
+grant policy is the reviewed, merged version before passing the trusted
+context to the validator. Request fields and draft text convey no authority.
+
+For any later execution, also bind the working directory, runtime and
+dependency digests, exact argument vector, and ordered literal inputs and
+outputs. The caller must enforce a restricted-data and secret-free checkout,
+network isolation, immutable read inputs, and bounded task-owned writes.
+It must prevent path replacement between metadata validation and use and
+capture only approved output. The validator provides a point-in-time
+check. The runtime must enforce the boundary independently.
+
 ## Future independent holdout
 
 1. Store a fresh holdout outside the development repository in separate
