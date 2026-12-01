@@ -19,7 +19,7 @@ class EvaluationAccessPolicyTests(unittest.TestCase):
     def setUp(self):
         workspace = tempfile.TemporaryDirectory()
         self.addCleanup(workspace.cleanup)
-        self.root = Path(workspace.name)
+        self.root = Path(workspace.name).resolve()
         self.allowed = "source/example.py"
         self.restricted = "fixtures/synthetic.jsonl"
         self.unlisted = "source/unlisted.py"
@@ -214,6 +214,18 @@ class EvaluationAccessPolicyTests(unittest.TestCase):
         with self.assertRaisesRegex(access.PolicyError, "invalid or unreadable policy"):
             access.check_scoped_access(alias, self.allowed, "READ", context=self.context)
 
+    def test_scoped_validation_rejects_unsafe_workspace_ancestry_before_policy_read(self):
+        self.write_policy(schema_version=2, grants=[self.grant(self.allowed, "READ")])
+        alias = self.root / "linked-parent"
+        alias.symlink_to(self.root.parent, target_is_directory=True)
+        for root in (alias / self.root.name, self.root / ".." / self.root.name):
+            with self.subTest(root=root), patch.object(
+                Path, "read_text", side_effect=AssertionError("policy read through unsafe root")
+            ) as read:
+                with self.assertRaisesRegex(access.PolicyError, "invalid or unreadable policy"):
+                    access.check_scoped_access(root, self.allowed, "READ", context=self.context)
+                read.assert_not_called()
+
     def test_scoped_creation_checks_absent_leaf_without_creating_it(self):
         path = "source/new.py"
         target = self.root / path
@@ -245,7 +257,8 @@ class EvaluationAccessPolicyTests(unittest.TestCase):
                         with self.assertRaisesRegex(access.PolicyError, "restricted|invalid path|protected"):
                             self.scoped_check(path, operation)
                     self.assertEqual([call.args[0] for call in metadata.call_args_list], [
-                        self.root, self.root / "knowledge", self.policy_path.parent, self.policy_path,
+                        *reversed(self.root.parents), self.root, self.root / "knowledge",
+                        self.policy_path.parent, self.policy_path,
                     ])
             self.write_policy(schema_version=2, grants=[self.grant(path, "READ")])
             self.assertEqual(self.run_check(self.allowed), (1, "DENIED: invalid or unreadable policy"))

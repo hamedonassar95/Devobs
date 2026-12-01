@@ -237,6 +237,14 @@ def _directory(root: Path, parts: list[str]) -> Path:
     return current
 
 
+def _workspace_root(root: Path) -> Path:
+    # Preserve the supplied components so the metadata walk can inspect links.
+    absolute = root.absolute()
+    if not absolute.is_absolute() or ".." in absolute.parts:
+        raise PolicyError("invalid workspace root")
+    return _directory(Path(absolute.anchor), list(absolute.parts[1:]))
+
+
 def regular_file(root: Path, parts: list[str]) -> Path:
     current = root
     for index, part in enumerate(parts):
@@ -281,7 +289,7 @@ def check_scoped_access(
 ) -> None:
     """Validate an operation against the trusted policy, using metadata only."""
     try:
-        _directory(root, [])
+        root = _workspace_root(root)
         policy = _load_policy(regular_file(root, canonical_parts(POLICY_PATH)))
     except (OSError, ValueError, RecursionError) as error:
         raise PolicyError("invalid or unreadable policy") from error

@@ -1,5 +1,6 @@
-## AI infrastructure access scope (2026-11-30)
+## AI infrastructure access scope (2026-12-01)
 
+- **VERIFIED (GitHub):** PR #821 merged exact head `586f7083655b2c422540057bd91c8e75ffbe48ce` as `6d6c4f15f74abb430f09a6a96513e4bd6b4b9faf`. Required CI passed on attempt 2. Exact-head CodeQL and post-merge CI and CodeQL passed. Scope status remains `AI_INFRASTRUCTURE_SCOPE_PENDING_OWNER_REVIEW` and the execution grant set is empty. [PR #821](https://github.com/hamedonassar95/Devobs/pull/821) · [PR CI](https://github.com/hamedonassar95/Devobs/actions/runs/46525025104) · [PR CodeQL](https://github.com/hamedonassar95/Devobs/actions/runs/46525017917) · [Main CI](https://github.com/hamedonassar95/Devobs/actions/runs/46542705885) · [Main CodeQL](https://github.com/hamedonassar95/Devobs/actions/runs/46542704629)
 - **VERIFIED (GitHub):** PR #820 merged exact head `d21d82251be16e7a240b71fb7716fbbdc0064fc5` as `ca2bc3e534efc5f18f34e26d7447fa1ade543c3f`. Exact-head and post-merge CI and CodeQL passed. The scope remains `AI_INFRASTRUCTURE_SCOPE_PENDING_OWNER_REVIEW`. [PR #820](https://github.com/hamedonassar95/Devobs/pull/820) · [PR CI](https://github.com/hamedonassar95/Devobs/actions/runs/46488734938) · [PR CodeQL](https://github.com/hamedonassar95/Devobs/actions/runs/46488726087) · [Main CI](https://github.com/hamedonassar95/Devobs/actions/runs/46490448666) · [Main CodeQL](https://github.com/hamedonassar95/Devobs/actions/runs/46490447711)
 
 ## KI hosted runtime isolation verification (2026-11-30)
