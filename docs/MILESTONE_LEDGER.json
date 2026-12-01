@@ -3841,6 +3841,17 @@
       "ci_run_id": 46525025104,
       "verification": "VERIFIED 2026-12-01 (GitHub): PR #821 merged to main. Exact-head CI 46525025104 and push CI 46524963775 SUCCESS on attempt 2; CodeQL 46525017917 SUCCESS. Post-merge main CI 46542705885 and CodeQL 46542704629 SUCCESS on the exact merge SHA.",
       "limitations": "Validation is a procedural metadata check. AI_INFRASTRUCTURE_SCOPE_PENDING_OWNER_REVIEW; active execution grants empty. Gateway V2 BLOCKED, P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN, metric contract PENDING_HUMAN_REVIEW, sealed V2 EXPOSED_NOT_INDEPENDENT, and real data export DATA_EXPORT_PENDING_HUMAN_APPROVAL."
+    },
+    {
+      "id": "verified-workspace-root-ancestry-pr822",
+      "area": "AI_GOVERNANCE",
+      "title": "Validate scoped workspace-root ancestry before opening policy",
+      "pr_number": 822,
+      "pr_head_sha": "75e413ff0fed2ef60625598163aca74babceb22b",
+      "merge_sha": "2011937fa0314f263cd7747bf15de206388760a4",
+      "ci_run_id": 46548675164,
+      "verification": "VERIFIED 2026-12-01 (GitHub): PR #822 merged to main. Exact-head PR CI 46548675164 and push CI 46548641474 SUCCESS. Exact-head CodeQL 46548670538 SUCCESS. Post-merge main Push CI 46553492999 SUCCESS. Post-merge main CodeQL 46553491958 SUCCESS. Both post-merge runs match the exact merge SHA.",
+      "limitations": "Workspace-root ancestry validation is a point-in-time metadata check. AI_INFRASTRUCTURE_SCOPE_PENDING_OWNER_REVIEW and active execution grants empty. Gateway V2 BLOCKED, P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN, metric contract PENDING_HUMAN_REVIEW, sealed V2 EXPOSED_NOT_INDEPENDENT, and real data export DATA_EXPORT_PENDING_HUMAN_APPROVAL."
     }
   ],
   "gates": [
