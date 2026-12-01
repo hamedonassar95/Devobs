@@ -21,8 +21,8 @@ class MilestoneLedgerTests(unittest.TestCase):
         self.data = copy.deepcopy(self.record)
 
     def assert_current_summary(self, summary):
-        self.assertEqual(summary["merged_milestones"], 348)
-        self.assertEqual(summary["latest_pr"], 820)
+        self.assertEqual(summary["merged_milestones"], 349)
+        self.assertEqual(summary["latest_pr"], 821)
 
     def test_current_merged_evidence_and_gates_validate(self):
         result = validate(self.data)
@@ -146,6 +146,23 @@ class MilestoneLedgerTests(unittest.TestCase):
         self.assertIn("Post-merge main CI 46490448666 and CodeQL 46490447711 SUCCESS", entry["verification"])
         self.assertIn("AI_INFRASTRUCTURE_SCOPE_PENDING_OWNER_REVIEW", entry["limitations"])
         self.assert_current_summary(validate(self.data))
+
+    def test_pr821_reconciliation_preserves_inactive_scope_and_gate_states(self):
+        entry = next(item for item in self.data["milestones"] if item["pr_number"] == 821)
+        self.assertEqual(entry["pr_head_sha"], "586f7083655b2c422540057bd91c8e75ffbe48ce")
+        self.assertEqual(entry["merge_sha"], "6d6c4f15f74abb430f09a6a96513e4bd6b4b9faf")
+        self.assertEqual(entry["ci_run_id"], 46525025104)
+        self.assertIn("SUCCESS on attempt 2; CodeQL 46525017917 SUCCESS", entry["verification"])
+        self.assertIn("Post-merge main CI 46542705885 and CodeQL 46542704629 SUCCESS", entry["verification"])
+        for status in ("AI_INFRASTRUCTURE_SCOPE_PENDING_OWNER_REVIEW", "active execution grants empty",
+                       "Gateway V2 BLOCKED", "PENDING_HUMAN_REVIEW", "EXPOSED_NOT_INDEPENDENT",
+                       "DATA_EXPORT_PENDING_HUMAN_APPROVAL"):
+            self.assertIn(status, entry["limitations"])
+        self.assertEqual(validate(self.data)["gate_statuses"], {
+            "ai9-detection-quality": "BLOCKED",
+            "codex-agent-runtime-acceptance": "OPEN",
+            "p01-managed-saas": "BLOCKED",
+        })
 
     def test_pr784_merge_is_recorded_with_exact_ci_and_gates_preserved(self):
         result = validate(self.data)

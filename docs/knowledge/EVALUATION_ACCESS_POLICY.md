@@ -104,10 +104,19 @@ grant and every output needs a `CREATE` or `MODIFY` grant, specified as a
 Scoped checks apply global restricted-path denials before inspecting target
 metadata, including case aliases and ancestor or descendant collisions. They
 also reject Git internals, common secret-bearing paths, and writes to the
-policy JSON. Owner review must exclude all secrets. Validation reads only the
-policy and checks path metadata. It performs no target read, file creation,
-modification, or process launch. Callers must revalidate safely at use time
-and enforce the actual input set and runtime isolation independently.
+policy JSON. Owner review must exclude all secrets.
+
+Before opening the policy, the scoped validator checks each directory from
+the filesystem anchor to the supplied workspace root. It anchors relative
+roots at the current working directory and rejects parent traversal, symbolic
+links, and reparse points along the entire chain. It uses the checked absolute
+root for the remaining metadata checks. The positional CLI retains the
+legacy read interface.
+
+Validation reads only the policy and checks path metadata. These checks are
+point-in-time. Callers must authenticate the checkout and approval context,
+prevent path replacement between validation and use, and enforce the actual
+input set and runtime isolation independently.
 
 ## Proposed `AI_INFRASTRUCTURE` access scope
 
