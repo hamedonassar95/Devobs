@@ -1,3 +1,7 @@
+## AI infrastructure access scope (2026-11-30)
+
+- **VERIFIED (GitHub):** PR #820 merged exact head `d21d82251be16e7a240b71fb7716fbbdc0064fc5` as `ca2bc3e534efc5f18f34e26d7447fa1ade543c3f`. Exact-head and post-merge CI and CodeQL passed. The scope remains `AI_INFRASTRUCTURE_SCOPE_PENDING_OWNER_REVIEW`. [PR #820](https://github.com/hamedonassar95/Devobs/pull/820) · [PR CI](https://github.com/hamedonassar95/Devobs/actions/runs/46488734938) · [PR CodeQL](https://github.com/hamedonassar95/Devobs/actions/runs/46488726087) · [Main CI](https://github.com/hamedonassar95/Devobs/actions/runs/46490448666) · [Main CodeQL](https://github.com/hamedonassar95/Devobs/actions/runs/46490447711)
+
 ## KI hosted runtime isolation verification (2026-11-30)
 
 - **VERIFIED_RUNTIME_ISOLATION (recorded hosted run):** All nine controls and cleanup passed on standard `ubuntu-24.04`, Docker 28.0.4, cgroup v2 and the approved image. Effective limits matched 0.5 CPU, 128 MiB and 32 PIDs. Evidence is bound to tested merge `72afc54a1e9cb4737876dcfc77339b93a0eb6c4b` and job `141866020560`. The previously failed local resource check remains recorded. [Hosted job](https://github.com/hamedonassar95/Devobs/actions/runs/46423924309/job/141866020560)
