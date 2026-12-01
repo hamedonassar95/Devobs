@@ -3852,6 +3852,17 @@
       "ci_run_id": 46548675164,
       "verification": "VERIFIED 2026-12-01 (GitHub): PR #822 merged to main. Exact-head PR CI 46548675164 and push CI 46548641474 SUCCESS. Exact-head CodeQL 46548670538 SUCCESS. Post-merge main Push CI 46553492999 SUCCESS. Post-merge main CodeQL 46553491958 SUCCESS. Both post-merge runs match the exact merge SHA.",
       "limitations": "Workspace-root ancestry validation is a point-in-time metadata check. AI_INFRASTRUCTURE_SCOPE_PENDING_OWNER_REVIEW and active execution grants empty. Gateway V2 BLOCKED, P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN, metric contract PENDING_HUMAN_REVIEW, sealed V2 EXPOSED_NOT_INDEPENDENT, and real data export DATA_EXPORT_PENDING_HUMAN_APPROVAL."
+    },
+    {
+      "id": "verified-offline-access-review-package-pr823",
+      "area": "AI_GOVERNANCE",
+      "title": "Request owner review of bounded offline AI infrastructure access",
+      "pr_number": 823,
+      "pr_head_sha": "2681f113fc228437eda07bbda56ec6d12c8ce18f",
+      "merge_sha": "a6d90095b19fbcfc9429d86b721acc8a79f5fec2",
+      "ci_run_id": 46556534619,
+      "verification": "VERIFIED 2026-12-01 (GitHub): PR #823 merged to main. Exact-head PR CI 46556534619, push CI 46556495976 and CodeQL 46556530487 SUCCESS. Separate post-merge Push CI 46557486892 and CodeQL 46557486228 SUCCESS on the exact merge SHA.",
+      "limitations": "Documentation proposal only. DEV-012 Copilot GO was user-supplied review evidence; repository review metadata UNVERIFIED. AI_INFRASTRUCTURE_SCOPE_PENDING_OWNER_REVIEW and active execution grants empty. Gateway V2 BLOCKED, P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN, metric contract PENDING_HUMAN_REVIEW, sealed V2 EXPOSED_NOT_INDEPENDENT, and real data export DATA_EXPORT_PENDING_HUMAN_APPROVAL."
     }
   ],
   "gates": [

@@ -364,6 +364,50 @@ It must prevent path replacement between metadata validation and use and
 capture only approved output. The validator provides a point-in-time
 check. The runtime must enforce the boundary independently.
 
+## DEV-014 synthetic trusted authorization gateway
+
+`scripts/trusted_authorization_gateway.py` models the decision the trusted
+caller would need to make before passing context to the scoped validator.
+It accepts only `READ` requests for literal `synthetic-fixtures/` text paths.
+No fixture files are needed. The prototype runs on in-memory values and
+produces a bounded decision code. It reads and writes no files, starts no
+process, calls no network service, and issues no policy grant.
+
+- `AuthorizationRequest` carries untrusted target repository, source
+  revision, project, path, operation, and purpose. Identity claims and
+  approval evidence arrive separately from the synthetic fixture harness.
+- `SyntheticTrustContext` supplies a synthetic authenticated subject, a
+  reviewed checkout, a separately pinned synthetic policy version and
+  revision, a configured synthetic owner, and a verified approval reference.
+  The fixture supplies the verification results. The gateway performs no
+  authentication or independent verification of an approval record.
+- `SyntheticOwnerApproval` binds the subject and exact request to that
+  policy identity and an issuance and expiration window. The owner must
+  match the configured authority and differ from the subject. The record
+  must match the independently supplied reference and affirm the request.
+  The decision also requires `issued_at <= now < expires_at`, using integer
+  UTC seconds supplied by the harness.
+
+**VERIFIED (synthetic only).** The focused tests exercise exact matching,
+default denial, owner separation, missing and unverified context, distinct
+checkout and policy revisions, and expiration. They use synthetic identities
+and approval records and check that the decision launches no operation.
+
+**UNVERIFIED (production authentication and runtime enforcement).** A
+production caller would have to authenticate subjects, verify the complete
+approval record against a trusted owner source, pin the source checkout and
+policy independently, and enforce the approved read at use time. The
+existing operation-aware validator remains the metadata boundary for future
+integration. Importing or invoking it in this prototype would introduce
+filesystem checks. The current policy and schema remain in place, the 12
+candidate paths remain unauthorized, and `AI_INFRASTRUCTURE` stays inactive.
+
+**User-supplied review evidence.** The owner reported an independent Copilot
+review for DEV-012 with a GO for the documentation-only DEV-011 package and
+no active grants. Repository review metadata for that assessment is
+**UNVERIFIED**. The report confers no authority on this prototype or on future
+source discovery.
+
 ## Future independent holdout
 
 1. Store a fresh holdout outside the development repository in separate

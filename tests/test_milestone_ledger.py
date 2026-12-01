@@ -21,8 +21,8 @@ class MilestoneLedgerTests(unittest.TestCase):
         self.data = copy.deepcopy(self.record)
 
     def assert_current_summary(self, summary):
-        self.assertEqual(summary["merged_milestones"], 350)
-        self.assertEqual(summary["latest_pr"], 822)
+        self.assertEqual(summary["merged_milestones"], 351)
+        self.assertEqual(summary["latest_pr"], 823)
 
     def test_current_merged_evidence_and_gates_validate(self):
         result = validate(self.data)
@@ -175,6 +175,18 @@ class MilestoneLedgerTests(unittest.TestCase):
             self.assertIn(result, entry["verification"])
         self.assertIn("AI_INFRASTRUCTURE_SCOPE_PENDING_OWNER_REVIEW", entry["limitations"])
         self.assertIn("active execution grants empty", entry["limitations"])
+        self.assert_current_summary(validate(self.data))
+
+    def test_pr823_reconciliation_preserves_review_provenance_and_scope(self):
+        entry = next(item for item in self.data["milestones"] if item["pr_number"] == 823)
+        self.assertEqual(entry["pr_head_sha"], "2681f113fc228437eda07bbda56ec6d12c8ce18f")
+        self.assertEqual(entry["merge_sha"], "a6d90095b19fbcfc9429d86b721acc8a79f5fec2")
+        self.assertEqual(entry["ci_run_id"], 46556534619)
+        self.assertIn("push CI 46556495976 and CodeQL 46556530487 SUCCESS", entry["verification"])
+        self.assertIn("post-merge Push CI 46557486892 and CodeQL 46557486228 SUCCESS", entry["verification"])
+        for status in ("user-supplied review evidence", "repository review metadata UNVERIFIED",
+                       "AI_INFRASTRUCTURE_SCOPE_PENDING_OWNER_REVIEW", "active execution grants empty"):
+            self.assertIn(status, entry["limitations"])
         self.assert_current_summary(validate(self.data))
 
     def test_pr784_merge_is_recorded_with_exact_ci_and_gates_preserved(self):
