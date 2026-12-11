@@ -1,0 +1,51 @@
+name-template: "v$RESOLVED_VERSION"
+tag-template: "v$RESOLVED_VERSION"
+prerelease: false
+include-pre-releases: false
+commitish: main
+change-template: "- $CHANGE_TITLE ($CHANGE_REFERENCE)"
+change-title-escapes: '\\<*_&'
+categories:
+  - title: "Features"
+    semver-increment: minor
+    when:
+      conventional:
+        types:
+          - feat
+  - title: "Bug Fixes"
+    semver-increment: patch
+    when:
+      conventional:
+        types:
+          - fix
+  - title: "Maintenance"
+    semver-increment: patch
+    when:
+      conventional:
+        types:
+          - perf
+          - refactor
+          - docs
+          - test
+          - build
+          - ci
+          - chore
+  - type: pre-exclude
+    when:
+      label: skip-changelog
+  - type: version-resolver
+    semver-increment: major
+    when:
+      conventional:
+        breaking: true
+  - type: version-resolver
+    semver-increment: patch
+template: |
+  ## Changes
+
+  $CHANGES
+footer: |
+  Draft only. Publishing this release creates the Git tag and is a separate owner action.
+
+  Publishing does not deploy GitHub Pages, change Render, or close P01.
+  The only published rollback baseline remains v1.0.0 until a newer stable release is published.
