@@ -357,3 +357,19 @@ Historical sentences in the hub are left in place. This table says whether they 
 ## What this change does not do
 
 It does not merge, deploy, enable an integration, change GitHub settings, approve a dependency update, dispatch a workflow, or alter AI-9, P01, or Codex runtime gates.
+
+
+---
+
+## Devobs-only reconciliation — 2026-12-17
+
+The portfolio inventory above is a historical snapshot from 2026-12-13. This short addendum refreshes only the Devobs repository facts; it does not re-query the other owned repositories, their visibility, default branches, or workflow states. Those rows retain their original snapshot date and must not be treated as current live evidence.
+
+- **VERIFIED:** Devobs `main` is now `ccd856ef0fec8b6039eabc07daece77684d9d198`.
+- **VERIFIED:** PR #848 was merged at `6ddd59cf40675fc748bcb92d145a9eb4f3a1a9d0` after its reviewed dependency-lock and container remediation. Its exact-head CI passed; container scanning retained one MEDIUM finding and reported no CRITICAL or HIGH findings.
+- **VERIFIED:** PR #850 was merged at `ccd856ef0fec8b6039eabc07daece77684d9d198`. Main push CI run [49926373019](https://github.com/hamedonassar95/Devobs/actions/runs/49926373019) completed successfully.
+- **VERIFIED:** The milestone ledger now records 352 merged milestones, with PR #848 as the latest record. The earlier 351 / PR #823 output in this snapshot is historical and was not silently rewritten.
+- **VERIFIED:** The current Devobs open-PR list contains 15 entries: #828, #829, #833–#843, #847 and #851. This is a repository-specific live query, not a count for the owner's entire GitHub portfolio.
+- **UNVERIFIED:** No fresh metadata inventory of the other 20 repositories was performed for this addendum. Their original 2026-12-13 values remain snapshot evidence only.
+
+No PR was merged, closed, or deployed by this addendum. P01 remains BLOCKED / NO-GO, AI-9 remains BLOCKED, and Codex runtime remains OPEN.
