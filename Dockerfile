@@ -15,11 +15,15 @@ RUN set -eux; \
     echo "APK version:"; apk --version; \
     echo "Configured repositories:"; cat /etc/apk/repositories; \
     echo "Package policy before forced refresh:"; apk policy busybox busybox-binsh ssl_client; \
-    apk add --no-cache --force-refresh \
+    apk --no-cache --force-refresh \
       --repository https://dl-cdn.alpinelinux.org/alpine/v3.24/main \
-      busybox=1.37.0-r32 \
-      busybox-binsh=1.37.0-r32 \
-      ssl_client=1.37.0-r32; \
+      update; \
+    echo "Package policy after explicit repository refresh:"; \
+    apk --repository https://dl-cdn.alpinelinux.org/alpine/v3.24/main \
+      policy busybox busybox-binsh ssl_client; \
+    apk --no-cache \
+      --repository https://dl-cdn.alpinelinux.org/alpine/v3.24/main \
+      add busybox=1.37.0-r32 busybox-binsh=1.37.0-r32 ssl_client=1.37.0-r32; \
     echo "Installed package versions:"; \
     for package in busybox busybox-binsh ssl_client; do \
       apk list --installed "${package}=1.37.0-r32" \
