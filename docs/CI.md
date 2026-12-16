@@ -207,3 +207,60 @@ Remaining risks:
   misconfiguration, so repeated failures remain failures.
 - The retry logic is workflow bash, not application code, so only the extracted
   step is covered; other deployment workflows keep their own behaviour.
+
+## Container base-image pinning and vulnerability scan
+
+The runtime stage pins `nginx/nginx-unprivileged:1.31.11-alpine3.24-slim` to
+`sha256:9a8911e851d2d43483d4972312b9b46da6f05afb5ac5d28e77ddcf0710d829dc`.
+The tag-to-digest mapping was verified from Docker Hub metadata, and the exact
+digest was independently verified through the Docker Registry HTTP API:
+`Docker-Content-Digest` matched the requested digest and the returned manifest
+body hashed to the same `sha256` value. The manifest annotation identifies the
+upstream source as `github.com/nginx/docker-nginx-unprivileged`. Never replace
+this with a tag-only reference, `latest`, or an unverified digest. See
+[`docker manifest inspect`](https://docs.docker.com/reference/cli/docker/manifest/inspect/),
+[`docker image build`](https://docs.docker.com/reference/cli/docker/image/build/),
+and the [OCI Distribution API](https://distribution.github.io/distribution/spec/api/).
+
+The verified Alpine v3.24 `main` index supplies the exact BusyBox packages used
+by the remediation: `busybox=1.37.0-r32`, `busybox-binsh=1.37.0-r32`, and
+`ssl_client=1.37.0-r32`. The index records `busybox` depending only on the musl
+libc provider, `busybox-binsh` depending on `busybox=1.37.0-r32`, and
+`ssl_client` depending on the already-present `libcrypto3`/`libssl3` providers.
+The Dockerfile uses the documented [`apk add pkg=version` constraint form](https://gitlab.alpinelinux.org/alpine/apk-tools/-/blob/master/doc/apk-world.5.scd)
+with `--no-cache`, then checks each installed package/version with the
+[`apk list --installed` filter](https://gitlab.alpinelinux.org/alpine/apk-tools/-/blob/master/doc/apk-list.8.scd).
+No Alpine edge package or ignore-list exception is used.
+
+CI run [49833910394](https://github.com/hamedonassar95/Devobs/actions/runs/49833910394)
+reported `CRITICAL=0 HIGH=7 MEDIUM=11 LOW=10 UNKNOWN=0`. The HIGH findings were
+four fixed OpenSSL package findings (cleared by the maintained `1.31.11`
+Alpine 3.24 base) and three fixed BusyBox CVE-2026-140044 findings (cleared by
+the exact Alpine v3.24 package pins above). The severity thresholds,
+`--ignore-unfixed=false` behavior, and fail-closed policy script are unchanged.
+
+Reproduce the scan with the same image identity and flags used by the workflow:
+
+```sh
+sha="$(git rev-parse HEAD)"
+image="devobs-web:$sha"
+docker build --pull --tag "$image" .
+image_id="$(docker image inspect --format '{{.Id}}' "$image")"
+
+trivy image --image-src docker --scanners vuln \
+  --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL --ignore-unfixed=false \
+  --exit-code 0 --format json --output trivy-image-report.json "$image"
+
+python3 scripts/trivy_report_policy.py \
+  --report trivy-image-report.json \
+  --summary trivy-summary.md \
+  --revision "$sha" \
+  --expected-image "$image"
+```
+
+`--exit-code 0` only lets the JSON report be written; `scripts/trivy_report_policy.py`
+is the unchanged fail-closed gate. The image ID inspected before smoke testing,
+scanning, and policy evaluation must be identical. Any remaining MEDIUM, LOW, or
+UNKNOWN findings must be reported, not suppressed. See the
+[Trivy image CLI reference](https://trivy.dev/latest/docs/references/configuration/cli/trivy_image/)
+and [`docker image inspect`](https://docs.docker.com/reference/cli/docker/image/inspect/).

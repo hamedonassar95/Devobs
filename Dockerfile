@@ -4,11 +4,23 @@ COPY assets/free-devobs/index.html assets/free-devobs/snapshot.json assets/free-
 COPY assets/public-ci/index.html assets/public-ci/api.mjs assets/public-ci/app.mjs /assets/public-ci/
 COPY ["scripts/ai_intelligence/dashboard_assets/dashboard.js", "scripts/ai_intelligence/dashboard_assets/dashboard.css", "scripts/ai_intelligence/dashboard_assets/static_demo.mjs", "scripts/ai_intelligence/dashboard_assets/runbook_notes.mjs", "scripts/ai_intelligence/dashboard_assets/google_docs_export.mjs", "scripts/ai_intelligence/dashboard_assets/google_calendar_followup.mjs", "scripts/ai_intelligence/dashboard_assets/google_sheets_export.mjs", "scripts/ai_intelligence/dashboard_assets/google_slides_export.mjs", "scripts/ai_intelligence/dashboard_assets/google_chat_export.mjs", "scripts/ai_intelligence/dashboard_assets/google_tasks_followup.mjs", "scripts/ai_intelligence/dashboard_assets/google_gmail_summary.mjs", "/assets/free-devobs/"]
 
-FROM nginx/nginx-unprivileged:1.31.8-alpine3.24-slim@sha256:629d3227f39ec10201345e420e2d9d430e463a9893d374b515a8eb6541e71938 AS runtime
+FROM nginx/nginx-unprivileged:1.31.11-alpine3.24-slim@sha256:9a8911e851d2d43483d4972312b9b46da6f05afb5ac5d28e77ddcf0710d829dc AS runtime
+
+# Alpine v3.24 main provides these exact BusyBox security versions. Pin them so
+# the rebuilt image cannot silently fall back to the vulnerable r31 packages.
+# https://gitlab.alpinelinux.org/alpine/apk-tools/-/blob/master/doc/apk-world.5.scd
+USER 0
+RUN apk add --no-cache \
+      busybox=1.37.0-r32 \
+      busybox-binsh=1.37.0-r32 \
+      ssl_client=1.37.0-r32 \
+    && for package in busybox busybox-binsh ssl_client; do \
+      apk list --installed "${package}-1.37.0-r32" \
+        | grep -Eq "^${package}-1\\.37\\.0-r32([[:space:]]|$)"; \
+    done
 
 # Browser ES modules require the JavaScript MIME type.
 # https://nginx.org/en/docs/http/ngx_http_core_module.html#types
-USER 0
 RUN sed -i 's@application/javascript[[:space:]]*js;@application/javascript js mjs;@' /etc/nginx/mime.types
 
 COPY --from=site-content --chown=101:101 /index.html /usr/share/nginx/html/index.html

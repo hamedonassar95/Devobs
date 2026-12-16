@@ -14,10 +14,14 @@ VALIDATE_NEEDS = {job.strip() for job in NEEDS_LIST[1:-1].split(",") if job.stri
 class DockerWorkflowContractTests(unittest.TestCase):
     def test_runtime_base_is_digest_pinned_and_preserves_deployment_contract(self):
         self.assertIn(
-            "FROM nginx/nginx-unprivileged:1.31.8-alpine3.24-slim@"
-            "sha256:629d3227f39ec10201345e420e2d9d430e463a9893d374b515a8eb6541e71938 AS runtime",
+            "FROM nginx/nginx-unprivileged:1.31.11-alpine3.24-slim@"
+            "sha256:9a8911e851d2d43483d4972312b9b46da6f05afb5ac5d28e77ddcf0710d829dc AS runtime",
             DOCKERFILE,
         )
+        self.assertIn("apk add --no-cache", DOCKERFILE)
+        for package in ("busybox", "busybox-binsh", "ssl_client"):
+            self.assertIn(f"{package}=1.37.0-r32", DOCKERFILE)
+        self.assertIn('apk list --installed "${package}-1.37.0-r32"', DOCKERFILE)
         self.assertIn("USER 101:101", DOCKERFILE)
         self.assertIn("EXPOSE 8080", DOCKERFILE)
         self.assertIn("HEALTHCHECK", DOCKERFILE)
