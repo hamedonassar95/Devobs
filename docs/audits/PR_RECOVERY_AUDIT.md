@@ -274,3 +274,40 @@ The live GitHub search returned 15 open PRs: #828, #829, #833, #834, #835, #836,
 - No PR merge, deployment, paid AI inference, cloud action, secret/IAM change, release-gate promotion, or production action is authorized by this addendum.
 - CI results marked in progress are not passes. A skipped AI review is not a successful AI review. A prior head's green CI is not evidence for a newer head.
 - The next review action is to inspect exact-head results for #828, #829 and #851, then rebase and re-run only the remaining stale Dependabot PRs whose dependencies are not superseded by #851.
+
+
+---
+
+## 10. Follow-up reconciliation — latest observed GitHub state
+
+This section supersedes any earlier head-SHA or run-status snapshot in sections 1 and 9 where they conflict. It does not claim that queued or running checks have passed.
+
+### PRs with fresh CI evidence
+
+| PR | Current head | Latest CI run | Observed result | Disposition |
+|---|---|---:|---|---|
+| #851 | `3c5303bfdc09eb48e17a5be07964b6f0334f5007` | [49930077817](https://github.com/hamedonassar95/Devobs/actions/runs/49930077817) | SUCCESS | Security fix validated; awaiting owner merge approval |
+| #828 | `243993e0f6ce1b3361281aeb99178b4eb7844907` | [49931485701](https://github.com/hamedonassar95/Devobs/actions/runs/49931485701) | QUEUED | Branch was refreshed; title corrected to match configure-aws-credentials v6.3.3 |
+| #829 | `1faedd4517369b3fdebce9cc9d181c5be135c3af` | [49930913149](https://github.com/hamedonassar95/Devobs/actions/runs/49930913149) | IN PROGRESS | setup-node v7.2.0 SHA contract and fixture-relative ledger assertion updated |
+| #839 | `f3555e3f3714dc70730ea977b563d2177f53894b` | [49930665088](https://github.com/hamedonassar95/Devobs/actions/runs/49930665088) | QUEUED | Cross-spawn update; Node and core checks observed passing before queue state |
+| #840 | `75df15149941bc025059db62e77b669513ee5259` | [49931013125](https://github.com/hamedonassar95/Devobs/actions/runs/49931013125) | IN PROGRESS | Exact branch delta against current main is README.md plus docs/portfolio/PROJECT_PORTFOLIO_BASELINE.md; historical file-list output included changes already present on main |
+| #841 | `e9f3d6afbf6104f008ea6b6765c29beab162fe2b` | [49930622606](https://github.com/hamedonassar95/Devobs/actions/runs/49930622606) | QUEUED | amazon-ecr-login v2.2.1 full-SHA pin |
+| #842 | `b2020b9b875592ba9220a2059253a056191062ea` | [49930948262](https://github.com/hamedonassar95/Devobs/actions/runs/49930948262) | IN PROGRESS | claude-code-action v1.0.298 full-SHA pin |
+| #843 | `9e8b17cd1a299770cc9a10a03ec4b7128f671903` | [49930978062](https://github.com/hamedonassar95/Devobs/actions/runs/49930978062) | IN PROGRESS | gh-aw-actions/setup v1.4.9 full-SHA updates across lock workflows |
+| #847 | `10edb9b55ba1adaf07a97e17c4a4c53b0f189728` | [49930592997](https://github.com/hamedonassar95/Devobs/actions/runs/49930592997) | SUCCESS | This audit PR remains Draft; no merge approval |
+
+### Security and dependency consolidation
+
+- **VERIFIED:** #851's exact-head CI passed. Python 3.12 and 3.15 each completed 2,326 tests with 38 skips; npm audit reported 0 vulnerabilities; pip-audit reported no known vulnerabilities in both Python lock files; Trivy reported `CRITICAL=0 HIGH=0 MEDIUM=1 LOW=0 UNKNOWN=0`. The remaining MEDIUM finding is retained and visible.
+- **VERIFIED:** #851's AI Code Review workflow completed successfully. The separate Optional PR-Agent review was skipped; no billable AI review is claimed.
+- **BLOCKED:** #833–#837 retain old failed CI runs and diverged from current main by two commits. Their changes are separate console dependency bumps; rerun/rebase them only after the #851 security dependency fix is merged, to avoid validating them against a vulnerable base.
+- **SUPERSEDED / REVIEW:** #838 only updates `websocket-driver` and does not include the `ws@8.23.0` remediation. #851 includes both `websocket-driver@0.8.3`, `websocket-extensions@0.3.0`, and `ws@8.23.0`; do not merge #838 independently.
+- **VERIFIED:** #828's current diff updates `aws-actions/configure-aws-credentials` to v6.3.3 at full commit SHA `789683517d297d8e6dae7a179e3ab5483a61a739`. The PR title was corrected from v6.3.2 to v6.3.3 to match the actual diff.
+- **VERIFIED:** #829 updates all observed setup-node v7.1.0 references to the v7.2.0 immutable SHA `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`; its latest CI has not yet completed.
+
+### Branch and approval boundaries
+
+- Current `main` remains `ccd856ef0fec8b6039eabc07daece77684d9d198`; no direct write to main occurred.
+- PR #851, #828, #829, #839–#843 and #847 remain open and unmerged in the latest observed metadata.
+- No deployment, image publication, production release, secret/IAM mutation, cloud activation, or paid AI inference was performed.
+- Do not merge #851 or any other PR based solely on this report. Exact-head CI success is technical evidence, not owner merge approval.
