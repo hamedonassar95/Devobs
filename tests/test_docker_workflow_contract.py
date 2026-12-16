@@ -25,9 +25,8 @@ class DockerWorkflowContractTests(unittest.TestCase):
         self.assertIn("apk policy busybox busybox-binsh ssl_client", DOCKERFILE)
         for package in ("busybox", "busybox-binsh", "ssl_client"):
             self.assertIn(f"{package}=1.37.0-r34", DOCKERFILE)
-        self.assertIn('apk list --installed "${package}=1.37.0-r34"', DOCKERFILE)
-        self.assertIn('grep -Fq "${package}-1.37.0-r34"', DOCKERFILE)
-        self.assertNotIn("grep -Eq", DOCKERFILE)
+        self.assertIn('apk info -v | grep -Fx "${package}-1.37.0-r34"', DOCKERFILE)
+        self.assertNotIn("apk list --installed", DOCKERFILE)
         self.assertIn("USER 101:101", DOCKERFILE)
         self.assertIn("EXPOSE 8080", DOCKERFILE)
         self.assertIn("HEALTHCHECK", DOCKERFILE)
