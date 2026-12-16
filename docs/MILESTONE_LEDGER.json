@@ -3863,6 +3863,17 @@
       "ci_run_id": 46556534619,
       "verification": "VERIFIED 2026-12-01 (GitHub): PR #823 merged to main. Exact-head PR CI 46556534619, push CI 46556495976 and CodeQL 46556530487 SUCCESS. Separate post-merge Push CI 46557486892 and CodeQL 46557486228 SUCCESS on the exact merge SHA.",
       "limitations": "Documentation proposal only. DEV-012 Copilot GO was user-supplied review evidence; repository review metadata UNVERIFIED. AI_INFRASTRUCTURE_SCOPE_PENDING_OWNER_REVIEW and active execution grants empty. Gateway V2 BLOCKED, P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN, metric contract PENDING_HUMAN_REVIEW, sealed V2 EXPOSED_NOT_INDEPENDENT, and real data export DATA_EXPORT_PENDING_HUMAN_APPROVAL."
+    },
+    {
+      "id": "verified-python-lock-runtime-container-remediation-pr848",
+      "area": "CI_SECURITY",
+      "title": "Remediate Python dependency locks and pinned runtime container security packages",
+      "pr_number": 848,
+      "pr_head_sha": "c03c8b85694072e4e4c8f46e60581e44ee7118d2",
+      "merge_sha": "6ddd59cf40675fc748bcb92d145a9eb4f3a1a9d0",
+      "ci_run_id": 49923089816,
+      "verification": "VERIFIED 2026-12-16/17 (GitHub): PR #848 merged to main by squash at the recorded merge SHA from exact head c03c8b85694072e4e4c8f46e60581e44ee7118d2. Exact-head PR CI 49923089816 and push CI 49923080236 SUCCESS. Python 3.12 and 3.15 each ran 2,326 tests (38 skipped); pip-audit 2.10.1 reported no known vulnerabilities in both lock files; Bandit and Gitleaks completed; Docker build/smoke test/SBOM/Trivy passed with CRITICAL=0 HIGH=0 MEDIUM=1 LOW=0 UNKNOWN=0. PR #849's reviewed container fix was integrated into #848's feature branch before the final merge.",
+      "limitations": "AI Code Review workflow ran but actual AI review was skipped because DEVOBS_AI_BUDGET_APPROVED=false; no billable inference occurred. Post-merge main CI runs 49924633499 and 49924748920 were still in progress when this ledger record was prepared; do not infer post-merge CI success from PR-head checks. The remaining Trivy MEDIUM finding is reported, not suppressed. No image publication, production release, incident drill, cloud activation, secret/IAM change, or SaaS deployment occurred."
     }
   ],
   "gates": [
