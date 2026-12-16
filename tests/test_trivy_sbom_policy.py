@@ -266,7 +266,7 @@ class TrivySbomWorkflowContractTests(unittest.TestCase):
         self.assertIn("trivy-image-sbom.cdx.json", upload)
         self.assertIn("trivy-image-sbom-evidence.json", upload)
         self.assertIn("trivy-image-report.json", upload)
-        self.assertIn("if-no-files-found: error", upload)
+        self.assertIn("if-no-files-found: warn", upload)
         self.assertIn("retention-days: 7", upload)
         self.assertNotIn("docker push", job)
         self.assertNotIn("security-events: write", job)
