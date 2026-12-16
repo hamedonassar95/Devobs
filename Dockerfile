@@ -10,11 +10,18 @@ FROM nginx/nginx-unprivileged:1.31.11-alpine3.24-slim@sha256:9a8911e851d2d43483d
 # the rebuilt image cannot silently fall back to the vulnerable r31 packages.
 # https://gitlab.alpinelinux.org/alpine/apk-tools/-/blob/master/doc/apk-world.5.scd
 USER 0
-RUN apk add --no-cache \
+RUN set -eux; \
+    echo "Alpine release:"; cat /etc/alpine-release; \
+    echo "APK version:"; apk --version; \
+    echo "Configured repositories:"; cat /etc/apk/repositories; \
+    echo "Package policy before forced refresh:"; apk policy busybox busybox-binsh ssl_client; \
+    apk add --no-cache --force-refresh \
+      --repository https://dl-cdn.alpinelinux.org/alpine/v3.24/main \
       busybox=1.37.0-r32 \
       busybox-binsh=1.37.0-r32 \
-      ssl_client=1.37.0-r32 \
-    && for package in busybox busybox-binsh ssl_client; do \
+      ssl_client=1.37.0-r32; \
+    echo "Installed package versions:"; \
+    for package in busybox busybox-binsh ssl_client; do \
       apk list --installed "${package}=1.37.0-r32" \
         | grep -Fq "${package}-1.37.0-r32"; \
     done
