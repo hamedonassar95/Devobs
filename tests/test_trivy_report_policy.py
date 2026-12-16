@@ -315,7 +315,7 @@ class TrivyWorkflowContractTests(unittest.TestCase):
         ):
             self.assertIn(option, scan_step)
         self.assertIn("set -euo pipefail", job)
-        self.assertIn("if-no-files-found: error", job)
+        self.assertIn("if-no-files-found: warn", job)
         self.assertIn("retention-days: 7", job)
         self.assertIn("version=0.76.1", job)
         self.assertIn('grep -Fx "Version: $version"', job)
