@@ -18,13 +18,15 @@ class DockerWorkflowContractTests(unittest.TestCase):
             "sha256:9a8911e851d2d43483d4972312b9b46da6f05afb5ac5d28e77ddcf0710d829dc AS runtime",
             DOCKERFILE,
         )
-        self.assertIn("apk add --no-cache --force-refresh", DOCKERFILE)
+        self.assertIn("apk --no-cache --force-refresh", DOCKERFILE)
+        self.assertIn("      update; \\\n", DOCKERFILE)
+        self.assertIn("      add busybox=1.37.0-r34", DOCKERFILE)
         self.assertIn("--repository https://dl-cdn.alpinelinux.org/alpine/v3.24/main", DOCKERFILE)
         self.assertIn("apk policy busybox busybox-binsh ssl_client", DOCKERFILE)
         for package in ("busybox", "busybox-binsh", "ssl_client"):
-            self.assertIn(f"{package}=1.37.0-r32", DOCKERFILE)
-        self.assertIn('apk list --installed "${package}=1.37.0-r32"', DOCKERFILE)
-        self.assertIn('grep -Fq "${package}-1.37.0-r32"', DOCKERFILE)
+            self.assertIn(f"{package}=1.37.0-r34", DOCKERFILE)
+        self.assertIn('apk list --installed "${package}=1.37.0-r34"', DOCKERFILE)
+        self.assertIn('grep -Fq "${package}-1.37.0-r34"', DOCKERFILE)
         self.assertNotIn("grep -Eq", DOCKERFILE)
         self.assertIn("USER 101:101", DOCKERFILE)
         self.assertIn("EXPOSE 8080", DOCKERFILE)
