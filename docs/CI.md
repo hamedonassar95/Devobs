@@ -222,16 +222,17 @@ this with a tag-only reference, `latest`, or an unverified digest. See
 [`docker image build`](https://docs.docker.com/reference/cli/docker/image/build/),
 and the [OCI Distribution API](https://distribution.github.io/distribution/spec/api/).
 
-The verified Alpine v3.24 `main` index supplies the exact BusyBox packages used
-by the remediation: `busybox=1.37.0-r32`, `busybox-binsh=1.37.0-r32`, and
-`ssl_client=1.37.0-r32`. The index records `busybox` depending only on the musl
-libc provider, `busybox-binsh` depending on `busybox=1.37.0-r32`, and
-`ssl_client` depending on the already-present `libcrypto3`/`libssl3` providers.
-The Dockerfile uses the documented [`apk add pkg=version` constraint form](https://gitlab.alpinelinux.org/alpine/apk-tools/-/blob/master/doc/apk-world.5.scd)
-with `--no-cache`, then checks each installed package/version with the
-[`apk list --installed` filter](https://gitlab.alpinelinux.org/alpine/apk-tools/-/blob/master/doc/apk-list.8.scd)
-and [`name=version` query constraint](https://gitlab.alpinelinux.org/alpine/apk-tools/-/blob/master/doc/apk-query.8.scd).
-No Alpine edge package or ignore-list exception is used.
+The runtime build uses the exact BusyBox package revisions observed by the
+GitHub Actions runner after a forced refresh of the Alpine v3.24 `main` index:
+`busybox=1.37.0-r34`, `busybox-binsh=1.37.0-r34`, and
+`ssl_client=1.37.0-r34`. This is deliberately described as runner-observed
+evidence, not as a timeless package-index claim: Alpine repositories can move
+between revisions. The Dockerfile explicitly refreshes the configured v3.24
+`main` repository, installs those exact versions, and verifies each installed
+package using `apk info -v` with an exact `grep -Fx` match before restoring
+the unprivileged runtime user. The documented
+[`apk add pkg=version` constraint form](https://gitlab.alpinelinux.org/alpine/apk-tools/-/blob/master/doc/apk-world.5.scd)
+is used; no Alpine edge package or ignore-list exception is used.
 
 CI run [49833910394](https://github.com/hamedonassar95/Devobs/actions/runs/49833910394)
 reported `CRITICAL=0 HIGH=7 MEDIUM=11 LOW=10 UNKNOWN=0`. The HIGH findings were
