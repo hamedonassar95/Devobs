@@ -21,7 +21,7 @@ class DockerWorkflowContractTests(unittest.TestCase):
         self.assertIn("apk add --no-cache", DOCKERFILE)
         for package in ("busybox", "busybox-binsh", "ssl_client"):
             self.assertIn(f"{package}=1.37.0-r32", DOCKERFILE)
-        self.assertIn('apk list --installed "${package}-1.37.0-r32"', DOCKERFILE)
+        self.assertIn('apk list --installed "${package}=1.37.0-r32"', DOCKERFILE)
         self.assertIn("USER 101:101", DOCKERFILE)
         self.assertIn("EXPOSE 8080", DOCKERFILE)
         self.assertIn("HEALTHCHECK", DOCKERFILE)

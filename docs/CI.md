@@ -229,7 +229,8 @@ libc provider, `busybox-binsh` depending on `busybox=1.37.0-r32`, and
 `ssl_client` depending on the already-present `libcrypto3`/`libssl3` providers.
 The Dockerfile uses the documented [`apk add pkg=version` constraint form](https://gitlab.alpinelinux.org/alpine/apk-tools/-/blob/master/doc/apk-world.5.scd)
 with `--no-cache`, then checks each installed package/version with the
-[`apk list --installed` filter](https://gitlab.alpinelinux.org/alpine/apk-tools/-/blob/master/doc/apk-list.8.scd).
+[`apk list --installed` filter](https://gitlab.alpinelinux.org/alpine/apk-tools/-/blob/master/doc/apk-list.8.scd)
+and [`name=version` query constraint](https://gitlab.alpinelinux.org/alpine/apk-tools/-/blob/master/doc/apk-query.8.scd).
 No Alpine edge package or ignore-list exception is used.
 
 CI run [49833910394](https://github.com/hamedonassar95/Devobs/actions/runs/49833910394)
