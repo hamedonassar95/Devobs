@@ -1,3 +1,13 @@
+## توثيق دمج معالجة Python وDocker/Trivy — PR #848 (2026-12-17)
+
+- **VERIFIED (GitHub):** دُمج [PR #848](https://github.com/hamedonassar95/Devobs/pull/848) إلى `main` بطريقة Squash عند `6ddd59cf40675fc748bcb92d145a9eb4f3a1a9d0` من HEAD المعتمد `c03c8b85694072e4e4c8f46e60581e44ee7118d2`. تم التحقق من أن PR أصبح `merged=true` و`state=closed` بعد الدمج.
+- **VERIFIED (PR-head CI):** نجح [CI PR run 49923089816](https://github.com/hamedonassar95/Devobs/actions/runs/49923089816) و[push CI run 49923080236](https://github.com/hamedonassar95/Devobs/actions/runs/49923080236) على رأس PR المحدد. اختبارات Python 3.12 و3.15: 2,326 اختبارًا لكل إصدار، مع 38 حالة تخطٍ. أبلغ `pip-audit 2.10.1` عن عدم وجود ثغرات معروفة في `requirements-dev.lock` و`requirements-api.lock`.
+- **VERIFIED (container/security):** نجح بناء الحاوية واختبار smoke وفحص SBOM وTrivy؛ النتيجة `CRITICAL=0 HIGH=0 MEDIUM=1 LOW=0 UNKNOWN=0`. بقيت ثغرة MEDIUM ظاهرة ولم تُخفَ أو تُستثنَ. اكتملت فحوص Bandit وGitleaks. PR #849 الذي عالج تثبيت حزم Alpine جرى دمجه في فرع PR #848 قبل دمج PR #848 إلى `main`؛ لم يُدمج PR #849 مباشرة إلى `main`.
+- **UNVERIFIED / PENDING وقت التسجيل:** تشغيلَا ما بعد الدمج على SHA الدمج `49924633499` و`49924748920` كانا قيد التنفيذ عند تسجيل هذه الملاحظة؛ لا يُعد نجاح PR-head CI إثباتًا لنجاح CI بعد الدمج. يجب إعادة التحقق من حالتهما قبل تحديث هذا السجل.
+- **LIMITS:** نجح Workflow مراجعة AI لكن تنفيذ مراجعة AI الفعلي تخطّى بسبب `DEVOBS_AI_BUDGET_APPROVED=false`؛ لم يُنفّذ استدلال مدفوع ولا تُدّعى مراجعة AI. لم يُنشر image، ولم يحدث production release أو incident drill أو تفعيل سحابي أو تعديل أسرار/IAM أو نشر SaaS. بقيت بوابات P01 وAI-9 وCodex runtime دون أي تغيير نتيجة هذا الدمج.
+
+---
+
 ## AI infrastructure access scope (2026-12-01)
 
 - **VERIFIED (GitHub):** PR #823 merged exact head `2681f113fc228437eda07bbda56ec6d12c8ce18f` as `a6d90095b19fbcfc9429d86b721acc8a79f5fec2`. Required exact-head checks and separate post-merge Push CI and CodeQL runs passed. [PR #823](https://github.com/hamedonassar95/Devobs/pull/823) · [PR CI](https://github.com/hamedonassar95/Devobs/actions/runs/46556534619) · [PR CodeQL](https://github.com/hamedonassar95/Devobs/actions/runs/46556530487) · [Main Push CI](https://github.com/hamedonassar95/Devobs/actions/runs/46557486892) · [Main CodeQL](https://github.com/hamedonassar95/Devobs/actions/runs/46557486228)
