@@ -6,8 +6,8 @@ COPY ["scripts/ai_intelligence/dashboard_assets/dashboard.js", "scripts/ai_intel
 
 FROM nginx/nginx-unprivileged:1.31.11-alpine3.24-slim@sha256:9a8911e851d2d43483d4972312b9b46da6f05afb5ac5d28e77ddcf0710d829dc AS runtime
 
-# Alpine v3.24 main provides these exact BusyBox security versions. Pin them so
-# the rebuilt image cannot silently fall back to the vulnerable r31 packages.
+# Alpine v3.24 main exposes BusyBox security revision r34 in the CI runner's refreshed index.
+# Pin the exact revision so the rebuilt image cannot silently retain vulnerable r31 packages.
 # https://gitlab.alpinelinux.org/alpine/apk-tools/-/blob/master/doc/apk-world.5.scd
 USER 0
 RUN set -eux; \
@@ -23,11 +23,11 @@ RUN set -eux; \
       policy busybox busybox-binsh ssl_client; \
     apk --no-cache \
       --repository https://dl-cdn.alpinelinux.org/alpine/v3.24/main \
-      add busybox=1.37.0-r32 busybox-binsh=1.37.0-r32 ssl_client=1.37.0-r32; \
+      add busybox=1.37.0-r34 busybox-binsh=1.37.0-r34 ssl_client=1.37.0-r34; \
     echo "Installed package versions:"; \
     for package in busybox busybox-binsh ssl_client; do \
-      apk list --installed "${package}=1.37.0-r32" \
-        | grep -Fq "${package}-1.37.0-r32"; \
+      apk list --installed "${package}=1.37.0-r34" \
+        | grep -Fq "${package}-1.37.0-r34"; \
     done
 
 # Browser ES modules require the JavaScript MIME type.
