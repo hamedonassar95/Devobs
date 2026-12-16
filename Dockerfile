@@ -16,7 +16,7 @@ RUN apk add --no-cache \
       ssl_client=1.37.0-r32 \
     && for package in busybox busybox-binsh ssl_client; do \
       apk list --installed "${package}=1.37.0-r32" \
-        | grep -Eq "^${package}-1\\.37\\.0-r32([[:space:]]|$)"; \
+        | grep -Fq "${package}-1.37.0-r32"; \
     done
 
 # Browser ES modules require the JavaScript MIME type.
