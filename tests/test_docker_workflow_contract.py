@@ -45,6 +45,19 @@ class DockerWorkflowContractTests(unittest.TestCase):
         self.assertIn("CONTAINER_RESULT", WORKFLOW)
         self.assertNotIn("docker push", WORKFLOW)
 
+
+    def test_runtime_package_documentation_matches_verified_dockerfile_contract(self):
+        readme = Path("README.md").read_text(encoding="utf-8")
+        ci_docs = Path("docs/CI.md").read_text(encoding="utf-8")
+        for package in ("busybox", "busybox-binsh", "ssl_client"):
+            self.assertIn(f"{package}=1.37.0-r34", readme)
+            self.assertIn(f"{package}=1.37.0-r34", ci_docs)
+        self.assertNotIn("1.37.0-r32", readme)
+        self.assertNotIn("1.37.0-r32", ci_docs)
+        self.assertIn("apk info -v", ci_docs)
+        self.assertIn("grep -Fx", ci_docs)
+        self.assertNotIn("apk list --installed", ci_docs)
+
     def test_container_build_is_skipped_for_rollback_profile(self):
         job = WORKFLOW.split("  container-build:\n", 1)[1].split("\n  validate:\n", 1)[0]
         self.assertIn("if: inputs.validation_profile != 'rollback'", job)
