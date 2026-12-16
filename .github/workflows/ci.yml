@@ -680,7 +680,9 @@ jobs:
             ${{ runner.temp }}/trivy-image-report.json
             ${{ runner.temp }}/trivy-image-sbom.cdx.json
             ${{ runner.temp }}/trivy-image-sbom-evidence.json
-          if-no-files-found: error
+          # A prior build failure may prevent reports from existing; the build step
+          # and required validate gate remain authoritative for failure status.
+          if-no-files-found: warn
           retention-days: 7
 
   terraform-validate:
