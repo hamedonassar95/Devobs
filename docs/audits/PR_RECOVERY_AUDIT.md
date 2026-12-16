@@ -238,3 +238,39 @@ $ python scripts/milestone_ledger.py --summary
 ```
 
 The staged change for this audit contains only `docs/audits/PR_RECOVERY_AUDIT.md`. No existing PR was modified; no `.github/`, `docs/knowledge/`, `scripts/evaluate_knowledge_retrieval.py`, threshold, hash, label, secret, cloud, or deployment file is part of this change.
+
+
+---
+
+## 9. Live reconciliation addendum — 2026-12-17
+
+This addendum supersedes the earlier open-PR count and status snapshot above. The original audit remains historical evidence for its 2026-12-16 base; do not interpret its 17-PR inventory as current.
+
+### Current repository baseline
+
+- **VERIFIED:** `main` is at `ccd856ef0fec8b6039eabc07daece77684d9d198`, following the merge of PR #850.
+- **VERIFIED:** PR #848 was merged at `6ddd59cf40675fc748bcb92d145a9eb4f3a1a9d0` from reviewed head `c03c8b85694072e4e4c8f46e60581e44ee7118d2`. Its exact-head CI passed; Python lock audits and container build/smoke/SBOM/Trivy were successful with one MEDIUM finding retained. No image publication or production release occurred.
+- **VERIFIED:** PR #850 was merged at `ccd856ef0fec8b6039eabc07daece77684d9d198`. Main push CI run [49926373019](https://github.com/hamedonassar95/Devobs/actions/runs/49926373019) completed successfully.
+- **VERIFIED:** the current ledger contains 352 milestones and its latest recorded PR is #848. The tests still had hard-coded 351 / #823 expectations; these were stale assertions, not a reason to change the ledger.
+
+### Current open PR inventory
+
+The live GitHub search returned 15 open PRs: #828, #829, #833, #834, #835, #836, #837, #838, #839, #840, #841, #842, #843, #847, and #851. The prior audit's #830–#832 and #844–#846 are no longer in the open set; their current terminal states must be read from GitHub before recording them as merged or closed.
+
+### Remediation work and fresh evidence
+
+- **#828 — VERIFIED patch applied:** `tests/test_milestone_ledger.py` now derives the expected milestone count and latest PR from the fixture instead of fixed historical numbers. New CI run [49930089227](https://github.com/hamedonassar95/Devobs/actions/runs/49930089227) was in progress at this snapshot on head `0f97ae47a7070cc06f81838680bb4e39e0cd223b`.
+- **#829 — VERIFIED patch applied:** `tests/test_portfolio_ai7_manual_workflow.py` now expects the immutable `actions/setup-node` v7.2.0 SHA `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`, matching the workflow update. The same milestone-summary assertion was made fixture-relative. CI run [49930113995](https://github.com/hamedonassar95/Devobs/actions/runs/49930113995) was in progress on head `c5da105213633f28264919c3f6258435268e8267`. The branch is one base commit behind current main; no merge decision is recorded.
+- **#851 — VERIFIED patch applied:** `tests/test_milestone_ledger.py` now derives expectations from the ledger fixture, addressing the 54 repeated stale-count failures seen in the prior run. New CI run [49930077817](https://github.com/hamedonassar95/Devobs/actions/runs/49930077817) was in progress on head `3c5303bfdc09eb48e17a5be07964b6f0334f5007`. Security, container, PostgreSQL, Terraform, site-contract and change-impact jobs had completed successfully; Node and Python jobs were still running. The AI review workflow explicitly reported that paid AI review was skipped because budget approval was absent; no AI review is claimed.
+- **#839, #841, #842, #843 — rebase requested:** an `@dependabot rebase` comment was posted to each PR. No new head SHA or rebase completion was yet observed. #841–#843 had prior successful CI on their earlier heads; those results do not replace a fresh run after a rebase.
+- **#833–#838 — BLOCKED pending console security remediation:** these PRs overlap on the console package manifests/lockfile. #838 only upgrades `websocket-driver`; its old CI still reported the vulnerable `ws` dependency. PR #851 combines the driver/extension update with `ws@8.23.0`. Do not merge the overlapping PRs independently or merge #838 as a substitute for #851.
+- **#840 — MANUAL REVIEW REQUIRED:** its portfolio baseline is dated 2026-12-13 and includes ledger/open-PR metadata that is now stale. It needs a refreshed evidence snapshot and content review before merge.
+- **#847 — this audit PR:** remains Draft and unmerged. Its previous CI success applies to its previous head only; this addendum requires a fresh CI run.
+- **#828/#829/#851:** keep all three unmerged until their latest exact-head CI runs complete and logs are reviewed.
+
+### Current gate and approval boundaries
+
+- P01 remains **BLOCKED / NO-GO**; AI-9 remains **BLOCKED**; Codex runtime remains **OPEN**.
+- No PR merge, deployment, paid AI inference, cloud action, secret/IAM change, release-gate promotion, or production action is authorized by this addendum.
+- CI results marked in progress are not passes. A skipped AI review is not a successful AI review. A prior head's green CI is not evidence for a newer head.
+- The next review action is to inspect exact-head results for #828, #829 and #851, then rebase and re-run only the remaining stale Dependabot PRs whose dependencies are not superseded by #851.
