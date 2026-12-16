@@ -26,8 +26,7 @@ RUN set -eux; \
       add busybox=1.37.0-r34 busybox-binsh=1.37.0-r34 ssl_client=1.37.0-r34; \
     echo "Installed package versions:"; \
     for package in busybox busybox-binsh ssl_client; do \
-      apk list --installed "${package}=1.37.0-r34" \
-        | grep -Fq "${package}-1.37.0-r34"; \
+      apk info -v | grep -Fx "${package}-1.37.0-r34"; \
     done
 
 # Browser ES modules require the JavaScript MIME type.
