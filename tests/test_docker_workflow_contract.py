@@ -18,7 +18,9 @@ class DockerWorkflowContractTests(unittest.TestCase):
             "sha256:9a8911e851d2d43483d4972312b9b46da6f05afb5ac5d28e77ddcf0710d829dc AS runtime",
             DOCKERFILE,
         )
-        self.assertIn("apk add --no-cache", DOCKERFILE)
+        self.assertIn("apk add --no-cache --force-refresh", DOCKERFILE)
+        self.assertIn("--repository https://dl-cdn.alpinelinux.org/alpine/v3.24/main", DOCKERFILE)
+        self.assertIn("apk policy busybox busybox-binsh ssl_client", DOCKERFILE)
         for package in ("busybox", "busybox-binsh", "ssl_client"):
             self.assertIn(f"{package}=1.37.0-r32", DOCKERFILE)
         self.assertIn('apk list --installed "${package}=1.37.0-r32"', DOCKERFILE)
@@ -35,6 +37,7 @@ class DockerWorkflowContractTests(unittest.TestCase):
         self.assertIn("127.0.0.1:18080:8080", WORKFLOW)
         self.assertIn("trivy image --image-src docker", WORKFLOW)
         self.assertIn("scripts/trivy_report_policy.py", WORKFLOW)
+        self.assertIn("if-no-files-found: warn", WORKFLOW)
         self.assertIn('docker image inspect --format', WORKFLOW)
         self.assertIn("container-build", VALIDATE_NEEDS)
         self.assertNotIn("container-image-scan", VALIDATE_NEEDS)
