@@ -1,3 +1,15 @@
+## أحدث تسوية بعد الدمج — PR #847 وPR #851 (2026-12-17)
+
+- **VERIFIED (GitHub):** دُمج [PR #847](https://github.com/hamedonassar95/Devobs/pull/847) إلى `main` عند `71fe60951001bf62db72a7e51deb22c1709fb411` من الرأس الدقيق `c14c36321cd6887692f1bc512d756c2974bbe079`. نجح PR CI رقم [49986229974](https://github.com/hamedonassar95/Devobs/actions/runs/49986229974)، ونجح CI بعد الدمج رقم [49986768995](https://github.com/hamedonassar95/Devobs/actions/runs/49986768995) على SHA الحالي لـ `main`.
+- **حدود التحقق لـ #847:** هذا PR توثيقي. نجحت بوابات Terraform وSecurity وPostgreSQL RLS وContainer build/smoke/Trivy وSite contract وChange-impact و`validate`. تم تخطي Python وNode في PR CI وpost-merge CI وفق اختيار أثر التغيير؛ لذلك لا أدّعي تشغيل مجموعتي الاختبار لهذا التغيير. كما تم تخطي production release وcontrolled incident drill ومرحلة نشر الموقع.
+- **VERIFIED (GitHub):** دُمج [PR #851](https://github.com/hamedonassar95/Devobs/pull/851) إلى `main` عند `22d7289c392f8368afc9a3285809469c8323f031` من الرأس الدقيق `3c5303bfdc09eb48e17a5be07964b6f0334f5007`. نجح PR CI رقم [49930077817](https://github.com/hamedonassar95/Devobs/actions/runs/49930077817)، ونجح post-merge CI رقم [49932272144](https://github.com/hamedonassar95/Devobs/actions/runs/49932272144). اختبارات Python 3.12 و3.15: 2,326 لكل إصدار مع 38 حالة تخطٍ؛ npm audit: صفر ثغرات؛ pip-audit: لا ثغرات معروفة في قفلي Python. نجحت اختبارات Node وPostgreSQL RLS وTerraform وSecurity وبناء الحاوية وSmoke وSBOM وTrivy و`validate`.
+- **نتيجة Trivy لـ #851:** `CRITICAL=0 HIGH=0 MEDIUM=1 LOW=0 UNKNOWN=0`. بقيت نتيجة MEDIUM معلنة ولم تُخفَ.
+- **حدود #851:** اكتمل Workflow مراجعة AI لكن خطوة المراجعة المدفوعة نفسها تخطّت لأن `DEVOBS_AI_BUDGET_APPROVED=false`؛ كما تخطّى Optional PR-Agent. تم تخطي production release وcontrolled incident drill. لا نشر صورة أو نشر إنتاجي أو استدلال مدفوع أو تغيير أسرار/IAM.
+- **حالة البوابات:** لا يغيّر أي من الدمجين قرار الجاهزية. P01 ما زال **BLOCKED / NO-GO**، وAI-9 ما زال **BLOCKED**، وCodex runtime ما زال **OPEN**. لا يوجد إثبات من هذه الفحوص على تشغيل SaaS إنتاجي.
+- **المرجع الحي:** SHA الحالي لـ `main` هو `71fe60951001bf62db72a7e51deb22c1709fb411`. أُضيفت أدلة #851 و#847 إلى سجل الإنجازات دون تغيير تعريفات البوابات أو رفع حالتها.
+
+---
+
 ## توثيق دمج معالجة Python وDocker/Trivy — PR #848 (2026-12-17)
 
 - **VERIFIED (GitHub):** دُمج [PR #848](https://github.com/hamedonassar95/Devobs/pull/848) إلى `main` بطريقة Squash عند `6ddd59cf40675fc748bcb92d145a9eb4f3a1a9d0` من HEAD المعتمد `c03c8b85694072e4e4c8f46e60581e44ee7118d2`. تم التحقق من أن PR أصبح `merged=true` و`state=closed` بعد الدمج.
