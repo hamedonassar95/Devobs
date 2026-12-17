@@ -1,3 +1,13 @@
+## تسوية بعد الدمج — PR #852 (2026-12-17)
+
+- **VERIFIED (GitHub):** دُمج [PR #852](https://github.com/hamedonassar95/Devobs/pull/852) إلى `main` عند `c08357c10c2773d486c386b59d412369dda8c11e` من الرأس الدقيق `45baba0bee251e1522866bf4fb6109950be0be7d`.
+- **VERIFIED (PR-head CI):** نجح [CI run 49991999146](https://github.com/hamedonassar95/Devobs/actions/runs/49991999146) على الرأس المصحح. نجحت بوابات Security بما فيها فحص سجل الإنجازات وBandit وpip-audit وGitleaks، وPostgreSQL RLS وTerraform validation وبناء الحاوية وSmoke وTrivy وSite contract وChange-impact و`validate`.
+- **VERIFIED (post-merge CI):** نجح [main Push CI run 49992649614](https://github.com/hamedonassar95/Devobs/actions/runs/49992649614) على SHA الدمج الدقيق `c08357c10c2773d486c386b59d412369dda8c11e`، بما في ذلك Security وPostgreSQL RLS وTerraform وContainer build/smoke/Trivy وSite contract وChange-impact و`validate`.
+- **حدود التحقق:** تخطت Python وNode في PR CI وما بعد الدمج وفق change-impact لأن التغيير توثيقي؛ كما تخطت production release وcontrolled incident drill. Workflow مراجعة AI تخطّى الاستدلال الفعلي لعدم وجود موافقة ميزانية `DEVOBS_AI_BUDGET_APPROVED`، وتخطّى Optional PR-Agent؛ لذلك لا توجد مراجعة AI منفذة ولا إنفاق استدلال مدفوع.
+- **التسوية:** أضيف سجل #852 إلى `docs/MILESTONE_LEDGER.json` بعد #851 مع الحفاظ على ترتيب أرقام PR. لا يتغير وضع أي بوابة: P01 **BLOCKED / NO-GO**، وAI-9 **BLOCKED**، وCodex runtime **OPEN**. لم يحدث نشر أو تفعيل إنتاجي أو تغيير أسرار/IAM.
+
+---
+
 ## أحدث تسوية بعد الدمج — PR #847 وPR #851 (2026-12-17)
 
 - **VERIFIED (GitHub):** دُمج [PR #847](https://github.com/hamedonassar95/Devobs/pull/847) إلى `main` عند `71fe60951001bf62db72a7e51deb22c1709fb411` من الرأس الدقيق `c14c36321cd6887692f1bc512d756c2974bbe079`. نجح PR CI رقم [49986229974](https://github.com/hamedonassar95/Devobs/actions/runs/49986229974)، ونجح CI بعد الدمج رقم [49986768995](https://github.com/hamedonassar95/Devobs/actions/runs/49986768995) على SHA الحالي لـ `main`.
