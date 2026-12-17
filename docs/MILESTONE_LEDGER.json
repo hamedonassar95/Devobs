@@ -3907,6 +3907,28 @@
       "ci_run_id": 49991999146,
       "verification": "VERIFIED 2026-12-17 (GitHub): PR #852 merged to main at c08357c10c2773d486c386b59d412369dda8c11e from exact head 45baba0bee251e1522866bf4fb6109950be0be7d. Corrected-head PR CI 49991999146 and post-merge main Push CI 49992649614 completed SUCCESS. Security (including milestone-ledger validation, Bandit, pip-audit and Gitleaks), PostgreSQL RLS, Terraform validation, container build/smoke/Trivy, site contract, change-impact and aggregate validate passed on PR head and merge SHA.",
       "limitations": "Python and Node test jobs were skipped by change-impact selection because the change was documentation-only; production release and controlled incident drill were skipped. AI Code Review workflow skipped actual inference because DEVOBS_AI_BUDGET_APPROVED was absent/false; Optional PR-Agent was skipped. No AI review, paid inference, deployment, production activation, secrets/IAM change or branch cleanup occurred. P01 remains BLOCKED / NO-GO, AI-9 remains BLOCKED and Codex runtime remains OPEN."
+    },
+    {
+      "id": "verified-postmerge-ledger-reconciliation-pr853",
+      "area": "DOCUMENTATION",
+      "title": "Reconcile post-merge project state and milestone evidence for PR #853",
+      "pr_number": 853,
+      "pr_head_sha": "601239bb3afdec5331837c27627a7a2335731601",
+      "merge_sha": "c196c0fa866aad98dc2d743ebc0e2d71fe85e381",
+      "ci_run_id": 49992989586,
+      "verification": "VERIFIED 2026-12-17 (GitHub): PR #853 merged to main at c196c0fa866aad98dc2d743ebc0e2d71fe85e381 from exact head 601239bb3afdec5331837c27627a7a2335731601. Exact-head PR CI 49992989586 and post-merge main Push CI 49998455085 completed SUCCESS. Site contract, Terraform validation, container build/smoke/Trivy, PostgreSQL RLS, security, change-impact and aggregate validate passed.",
+      "limitations": "Documentation-only reconciliation. Python and Node test jobs were skipped by change-impact selection; production release and controlled incident drill were skipped. AI Code Review inference and Optional PR-Agent were skipped; no AI review or paid inference is claimed. No deployment, production activation, secrets/IAM change or branch cleanup occurred. P01 remains BLOCKED / NO-GO, AI-9 remains BLOCKED and Codex runtime remains OPEN."
+    },
+    {
+      "id": "verified-opentelemetry-doc-version-alignment-pr854",
+      "area": "DOCUMENTATION",
+      "title": "Align OpenTelemetry documentation with locked Python package versions",
+      "pr_number": 854,
+      "pr_head_sha": "ed7bc0b09b4bb0915d53f585ce6dece1962a0f7b",
+      "merge_sha": "576ec55ca57791e0328a8ef2e67ffce83dad39a2",
+      "ci_run_id": 49998796818,
+      "verification": "VERIFIED 2026-12-17 (GitHub): PR #854 merged to main at 576ec55ca57791e0328a8ef2e67ffce83dad39a2 from exact head ed7bc0b09b4bb0915d53f585ce6dece1962a0f7b. Exact-head CI 49998796818 and post-merge main Push CI 49999070041 completed SUCCESS. Site contract, Terraform validation, container build/smoke/SBOM/Trivy, PostgreSQL RLS, security, change-impact and aggregate validate passed.",
+      "limitations": "Documentation-only version alignment in monitoring/README.md and docs/integrations/opentelemetry.md; the dependency lock was not changed. Python and Node test jobs were skipped by change-impact selection in PR and post-merge CI; production release and controlled incident drill were skipped. AI Code Review workflow completed but actual inference was skipped because DEVOBS_AI_BUDGET_APPROVED was absent/false; Optional PR-Agent was skipped. No paid inference, deployment, production activation, secrets/IAM change or branch cleanup occurred. P01 remains BLOCKED / NO-GO, AI-9 remains BLOCKED and Codex runtime remains OPEN."
     }
   ],
   "gates": [
