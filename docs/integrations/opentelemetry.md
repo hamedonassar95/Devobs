@@ -41,8 +41,8 @@ The WSGI middleware measures elapsed time through response iteration and never r
 | Component | Version | License | Image digest / package lock |
 | --- | --- | --- | --- |
 | OpenTelemetry Collector Contrib | 0.165.0 | Apache-2.0 | `sha256:e40d61f10c9a617cca1ffd1be4d7e2b3a4b0f0001798ff07e58cabe82e618cea` |
-| OpenTelemetry Python SDK/API | 1.45.2 | Apache-2.0 | Python lock hashes in `requirements-api.lock` |
-| OpenTelemetry OTLP/HTTP exporter | 1.45.2 | Apache-2.0 | Python lock hashes in `requirements-api.lock` |
+| OpenTelemetry Python SDK/API | 1.46.1 | Apache-2.0 | Python lock hashes in `requirements-api.lock` |
+| OpenTelemetry OTLP/HTTP exporter | 1.46.1 | Apache-2.0 | Python lock hashes in `requirements-api.lock` |
 | Prometheus | 3.15.1 | Apache-2.0 | `sha256:fa3302279710be2f21a8301ec17a8b4f2301fd829bd113839b3b6b02b6f191a2` |
 | Alertmanager | 0.34.2 | Apache-2.0 | `sha256:39d8bb3966c694a124428a3a88fbcffd40bd069129ecd47c059f8a3f17c55f3b` |
 | Node Exporter | 1.12.1 | Apache-2.0 | `sha256:1b4e4438faca4dd7e001dd445d161a4a2091b0fededa84093b3a8dfeae1f1be0` |
@@ -175,4 +175,4 @@ This local profile does not implement traces, logs, multi-tenant identity, sende
 - [Prometheus Exporter](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.165.0/exporter/prometheusexporter/README.md)
 - [OpenTelemetry Python OTLP/HTTP metric exporter](https://opentelemetry-python.readthedocs.io/en/latest/exporter/otlp/otlpmetric.html)
 - [OpenTelemetry Python SDK metrics](https://opentelemetry-python.readthedocs.io/en/latest/sdk/metrics.html)
-- [OpenTelemetry Python Apache-2.0 license](https://github.com/open-telemetry/opentelemetry-python/blob/v1.45.2/LICENSE)
+- [OpenTelemetry Python Apache-2.0 license](https://github.com/open-telemetry/opentelemetry-python/blob/v1.46.1/LICENSE)
