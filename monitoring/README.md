@@ -17,6 +17,6 @@ Prometheus, Alertmanager, Grafana, and OTLP listener ports bind to loopback. The
 | Node Exporter | v1.12.1 | Apache-2.0 |
 | Grafana | 13.2.4 | AGPL-3.0 |
 | OpenTelemetry Collector Contrib | v0.165.0 | Apache-2.0 |
-| OpenTelemetry Python SDK/API and OTLP/HTTP exporter | v1.45.2 | Apache-2.0 |
+| OpenTelemetry Python SDK/API and OTLP/HTTP exporter | v1.46.1 | Apache-2.0 |
 
 Images are pinned by registry digest in `compose.yml`. Upstream licenses: [Prometheus](https://github.com/prometheus/prometheus/blob/v3.15.1/LICENSE), [Alertmanager](https://github.com/prometheus/alertmanager/blob/v0.34.2/LICENSE), [Node Exporter](https://github.com/prometheus/node_exporter/blob/v1.12.1/LICENSE), [Grafana](https://github.com/grafana/grafana/blob/v13.2.4/LICENSE), and [OpenTelemetry Collector Contrib](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.165.0/LICENSE).
