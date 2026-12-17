@@ -3929,6 +3929,17 @@
       "ci_run_id": 49998796818,
       "verification": "VERIFIED 2026-12-17 (GitHub): PR #854 merged to main at 576ec55ca57791e0328a8ef2e67ffce83dad39a2 from exact head ed7bc0b09b4bb0915d53f585ce6dece1962a0f7b. Exact-head CI 49998796818 and post-merge main Push CI 49999070041 completed SUCCESS. Site contract, Terraform validation, container build/smoke/SBOM/Trivy, PostgreSQL RLS, security, change-impact and aggregate validate passed.",
       "limitations": "Documentation-only version alignment in monitoring/README.md and docs/integrations/opentelemetry.md; the dependency lock was not changed. Python and Node test jobs were skipped by change-impact selection in PR and post-merge CI; production release and controlled incident drill were skipped. AI Code Review workflow completed but actual inference was skipped because DEVOBS_AI_BUDGET_APPROVED was absent/false; Optional PR-Agent was skipped. No paid inference, deployment, production activation, secrets/IAM change or branch cleanup occurred. P01 remains BLOCKED / NO-GO, AI-9 remains BLOCKED and Codex runtime remains OPEN."
+    },
+    {
+      "id": "verified-postmerge-ledger-reconciliation-pr855",
+      "area": "DOCUMENTATION",
+      "title": "Reconcile post-merge evidence for PR #855",
+      "pr_number": 855,
+      "pr_head_sha": "4aeebad97b8c71d89d10a015b4cf464d7a1d13b6",
+      "merge_sha": "7678845135aeab1096f54f570504a6996106369a",
+      "ci_run_id": 49999354808,
+      "verification": "VERIFIED 2026-12-17 (GitHub): PR #855 merged to main at 7678845135aeab1096f54f570504a6996106369a from exact head 4aeebad97b8c71d89d10a015b4cf464d7a1d13b6. Exact-head PR CI 49999354808 and post-merge main Push CI 49999690490 completed SUCCESS. Change-impact, site-contract, Terraform validation, container build/smoke/Trivy, PostgreSQL RLS, security and aggregate validate passed.",
+      "limitations": "Documentation-only reconciliation adding the verified PR #853/#854 evidence to STATE.md and docs/MILESTONE_LEDGER.json. Python and Node tests were skipped by change-impact selection; production release and controlled incident drill were skipped. AI Code Review workflow jobs completed successfully, but this record does not assert paid model inference; Optional PR-Agent was skipped. No deployment, production activation, secrets/IAM change, billing change or branch cleanup occurred. P01 remains BLOCKED / NO-GO, AI-9 remains BLOCKED and Codex runtime remains OPEN."
     }
   ],
   "gates": [
