@@ -3,7 +3,7 @@
 - **VERIFIED (GitHub):** دُمج [PR #856](https://github.com/hamedonassar95/Devobs/pull/856) إلى `main` عند `f262e005929949ad1aea575d1ac827f699e82a1a` من الرأس الدقيق `5fcbc886f69d3bd933af0bac496abcd6f9498eda`.
 - **VERIFIED (PR-head CI):** نجح [CI run 50000084238](https://github.com/hamedonassar95/Devobs/actions/runs/50000084238) على رأس PR الدقيق. نجحت Security وPostgreSQL RLS وChange-impact وTerraform validation وSite contract وبناء/اختبار/فحص الحاوية و`validate`.
 - **VERIFIED (AI advisory workflow):** اكتملت وظيفتا Advisory Codex review وPublish advisory findings بنجاح في [run 50000083962](https://github.com/hamedonassar95/Devobs/actions/runs/50000083962). هذا لا يثبت استخدام استدلال مدفوع أو تفعيل ميزانية AI.
-- **قيد post-merge:** بدأ [main Push CI run 50000416350](https://github.com/hamedonassar95/Devobs/actions/runs/50000416350)، وكان **QUEUED** عند آخر تحقق؛ لا يُسجل نجاحه حتى يكتمل.
+- **VERIFIED (post-merge CI):** اكتمل [main Push CI run 50000416350](https://github.com/hamedonassar95/Devobs/actions/runs/50000416350) بنجاح على SHA الدمج الدقيق. نجحت Change-impact وContainer build/smoke/scan وSite contract وPostgreSQL RLS وTerraform validation وSecurity و`validate`.
 - **حدود التحقق:** تخطت Python وNode وفق change-impact، كما تخطى production release وcontrolled incident drill. هذا PR توثيقي ولا يثبت نشرًا أو تشغيل SaaS.
 - **الحوكمة:** لا تغيير في البوابات: P01 **BLOCKED / NO-GO**، وAI-9 **BLOCKED**، وCodex runtime **OPEN**. لم يحدث نشر إنتاجي أو تغيير أسرار/IAM أو إنفاق مدفوع أو حذف فروع.
 
