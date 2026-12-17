@@ -3940,6 +3940,17 @@
       "ci_run_id": 49999354808,
       "verification": "VERIFIED 2026-12-17 (GitHub): PR #855 merged to main at 7678845135aeab1096f54f570504a6996106369a from exact head 4aeebad97b8c71d89d10a015b4cf464d7a1d13b6. Exact-head PR CI 49999354808 and post-merge main Push CI 49999690490 completed SUCCESS. Change-impact, site-contract, Terraform validation, container build/smoke/Trivy, PostgreSQL RLS, security and aggregate validate passed.",
       "limitations": "Documentation-only reconciliation adding the verified PR #853/#854 evidence to STATE.md and docs/MILESTONE_LEDGER.json. Python and Node tests were skipped by change-impact selection; production release and controlled incident drill were skipped. AI Code Review workflow jobs completed successfully, but this record does not assert paid model inference; Optional PR-Agent was skipped. No deployment, production activation, secrets/IAM change, billing change or branch cleanup occurred. P01 remains BLOCKED / NO-GO, AI-9 remains BLOCKED and Codex runtime remains OPEN."
+    },
+    {
+      "id": "verified-postmerge-ledger-reconciliation-pr856",
+      "area": "DOCUMENTATION",
+      "title": "Reconcile post-merge project state and milestone evidence for PR #856",
+      "pr_number": 856,
+      "pr_head_sha": "5fcbc886f69d3bd933af0bac496abcd6f9498eda",
+      "merge_sha": "f262e005929949ad1aea575d1ac827f699e82a1a",
+      "ci_run_id": 50000084238,
+      "verification": "VERIFIED 2026-12-17 (GitHub): PR #856 merged to main at f262e005929949ad1aea575d1ac827f699e82a1a from exact head 5fcbc886f69d3bd933af0bac496abcd6f9498eda. Exact-head CI 50000084238 completed SUCCESS; security, PostgreSQL RLS, change-impact, Terraform validation, site contract, container build/smoke/scan and aggregate validate passed. Post-merge main Push CI 50000416350 subsequently completed SUCCESS on the exact merge SHA; Change-impact, container build/smoke/scan, site-contract, PostgreSQL RLS, Terraform validation, security and aggregate validate passed.",
+      "limitations": "Documentation-only reconciliation. Python and Node tests were skipped by change-impact selection; production release and controlled incident drill were skipped. AI Code Review advisory workflow jobs succeeded, but this does not prove paid model inference. Post-merge main CI run 50000416350 completed SUCCESS; Python and Node remained skipped by change-impact, while production release and controlled incident drill were skipped. No deployment, production activation, secrets/IAM change, billing change or branch cleanup occurred. P01 remains BLOCKED / NO-GO, AI-9 remains BLOCKED and Codex runtime remains OPEN."
     }
   ],
   "gates": [
