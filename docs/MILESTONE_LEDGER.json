@@ -3896,6 +3896,17 @@
       "ci_run_id": 49930077817,
       "verification": "VERIFIED 2026-12-16/17 (GitHub): PR #851 merged to main at 22d7289c392f8368afc9a3285809469c8323f031 from exact head 3c5303bfdc09eb48e17a5be07964b6f0334f5007. Exact-head PR CI 49930077817 and post-merge push CI 49932272144 SUCCESS. Python 3.12 and 3.15 each ran 2,326 tests (38 skipped); npm audit reported 0 vulnerabilities; pip-audit reported no known vulnerabilities in both Python lock files. Node tests, PostgreSQL RLS, Terraform validation, security, container build/smoke/SBOM/Trivy and aggregate validate passed. Trivy: CRITICAL=0 HIGH=0 MEDIUM=1 LOW=0 UNKNOWN=0.",
       "limitations": "The remaining Trivy MEDIUM finding is reported, not suppressed. AI Code Review workflow completed but actual AI review was skipped because DEVOBS_AI_BUDGET_APPROVED=false; Optional PR-Agent was skipped. Production release and controlled incident drill were skipped. No paid inference, image publication, production deployment, secret/IAM change or SaaS activation occurred. P01 remains BLOCKED / NO-GO, AI-9 remains BLOCKED and Codex runtime remains OPEN."
+    },
+    {
+      "id": "verified-postmerge-ledger-reconciliation-pr852",
+      "area": "DOCUMENTATION",
+      "title": "Reconcile post-merge project state and milestone evidence for PR #852",
+      "pr_number": 852,
+      "pr_head_sha": "45baba0bee251e1522866bf4fb6109950be0be7d",
+      "merge_sha": "c08357c10c2773d486c386b59d412369dda8c11e",
+      "ci_run_id": 49991999146,
+      "verification": "VERIFIED 2026-12-17 (GitHub): PR #852 merged to main at c08357c10c2773d486c386b59d412369dda8c11e from exact head 45baba0bee251e1522866bf4fb6109950be0be7d. Corrected-head PR CI 49991999146 and post-merge main Push CI 49992649614 completed SUCCESS. Security (including milestone-ledger validation, Bandit, pip-audit and Gitleaks), PostgreSQL RLS, Terraform validation, container build/smoke/Trivy, site contract, change-impact and aggregate validate passed on PR head and merge SHA.",
+      "limitations": "Python and Node test jobs were skipped by change-impact selection because the change was documentation-only; production release and controlled incident drill were skipped. AI Code Review workflow skipped actual inference because DEVOBS_AI_BUDGET_APPROVED was absent/false; Optional PR-Agent was skipped. No AI review, paid inference, deployment, production activation, secrets/IAM change or branch cleanup occurred. P01 remains BLOCKED / NO-GO, AI-9 remains BLOCKED and Codex runtime remains OPEN."
     }
   ],
   "gates": [
