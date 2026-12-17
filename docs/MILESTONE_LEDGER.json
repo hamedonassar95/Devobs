@@ -3865,6 +3865,17 @@
       "limitations": "Documentation proposal only. DEV-012 Copilot GO was user-supplied review evidence; repository review metadata UNVERIFIED. AI_INFRASTRUCTURE_SCOPE_PENDING_OWNER_REVIEW and active execution grants empty. Gateway V2 BLOCKED, P01 BLOCKED / NO-GO, AI-9 BLOCKED, Codex runtime OPEN, metric contract PENDING_HUMAN_REVIEW, sealed V2 EXPOSED_NOT_INDEPENDENT, and real data export DATA_EXPORT_PENDING_HUMAN_APPROVAL."
     },
     {
+      "id": "verified-pr-recovery-audit-pr847",
+      "area": "DOCUMENTATION",
+      "title": "Record evidence-based pull-request recovery audit and live follow-up",
+      "pr_number": 847,
+      "pr_head_sha": "c14c36321cd6887692f1bc512d756c2974bbe079",
+      "merge_sha": "71fe60951001bf62db72a7e51deb22c1709fb411",
+      "ci_run_id": 49986229974,
+      "verification": "VERIFIED 2026-12-17 (GitHub): PR #847 merged to main at 71fe60951001bf62db72a7e51deb22c1709fb411 from exact head c14c36321cd6887692f1bc512d756c2974bbe079. Exact-head PR CI 49986229974 and post-merge main CI 49986768995 SUCCESS on the recorded main SHA. Terraform validation, security checks, PostgreSQL RLS, container build/smoke/Trivy, site contract, change-impact assessment and aggregate validate succeeded.",
+      "limitations": "PR #847 is a documentation-only audit. Python and Node test jobs were skipped by change-impact selection in both PR and post-merge CI; no claim is made that those suites ran for this documentation change. Production release and controlled incident drill were skipped, and the static-site publication step was skipped. This merge did not authorize deployment, production activation, paid inference, secrets/IAM changes or branch cleanup. P01 remains BLOCKED / NO-GO, AI-9 remains BLOCKED and Codex runtime remains OPEN."
+    },
+    {
       "id": "verified-python-lock-runtime-container-remediation-pr848",
       "area": "CI_SECURITY",
       "title": "Remediate Python dependency locks and pinned runtime container security packages",
@@ -3885,17 +3896,6 @@
       "ci_run_id": 49930077817,
       "verification": "VERIFIED 2026-12-16/17 (GitHub): PR #851 merged to main at 22d7289c392f8368afc9a3285809469c8323f031 from exact head 3c5303bfdc09eb48e17a5be07964b6f0334f5007. Exact-head PR CI 49930077817 and post-merge push CI 49932272144 SUCCESS. Python 3.12 and 3.15 each ran 2,326 tests (38 skipped); npm audit reported 0 vulnerabilities; pip-audit reported no known vulnerabilities in both Python lock files. Node tests, PostgreSQL RLS, Terraform validation, security, container build/smoke/SBOM/Trivy and aggregate validate passed. Trivy: CRITICAL=0 HIGH=0 MEDIUM=1 LOW=0 UNKNOWN=0.",
       "limitations": "The remaining Trivy MEDIUM finding is reported, not suppressed. AI Code Review workflow completed but actual AI review was skipped because DEVOBS_AI_BUDGET_APPROVED=false; Optional PR-Agent was skipped. Production release and controlled incident drill were skipped. No paid inference, image publication, production deployment, secret/IAM change or SaaS activation occurred. P01 remains BLOCKED / NO-GO, AI-9 remains BLOCKED and Codex runtime remains OPEN."
-    },
-    {
-      "id": "verified-pr-recovery-audit-pr847",
-      "area": "DOCUMENTATION",
-      "title": "Record evidence-based pull-request recovery audit and live follow-up",
-      "pr_number": 847,
-      "pr_head_sha": "c14c36321cd6887692f1bc512d756c2974bbe079",
-      "merge_sha": "71fe60951001bf62db72a7e51deb22c1709fb411",
-      "ci_run_id": 49986229974,
-      "verification": "VERIFIED 2026-12-17 (GitHub): PR #847 merged to main at 71fe60951001bf62db72a7e51deb22c1709fb411 from exact head c14c36321cd6887692f1bc512d756c2974bbe079. Exact-head PR CI 49986229974 and post-merge main CI 49986768995 SUCCESS on the recorded main SHA. Terraform validation, security checks, PostgreSQL RLS, container build/smoke/Trivy, site contract, change-impact assessment and aggregate validate succeeded.",
-      "limitations": "PR #847 is a documentation-only audit. Python and Node test jobs were skipped by change-impact selection in both PR and post-merge CI; no claim is made that those suites ran for this documentation change. Production release and controlled incident drill were skipped, and the static-site publication step was skipped. This merge did not authorize deployment, production activation, paid inference, secrets/IAM changes or branch cleanup. P01 remains BLOCKED / NO-GO, AI-9 remains BLOCKED and Codex runtime remains OPEN."
     }
   ],
   "gates": [
