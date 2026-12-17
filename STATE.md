@@ -1,3 +1,13 @@
+## تسوية ما بعد الدمج — PR #853 وPR #854 (2026-12-17)
+
+- **VERIFIED (GitHub):** دُمج [PR #853](https://github.com/hamedonassar95/Devobs/pull/853) عند `c196c0fa866aad98dc2d743ebc0e2d71fe85e381` من الرأس `601239bb3afdec5331837c27627a7a2335731601`. نجح PR CI رقم [49992989586](https://github.com/hamedonassar95/Devobs/actions/runs/49992989586) ونجح CI ما بعد الدمج رقم [49998455085](https://github.com/hamedonassar95/Devobs/actions/runs/49998455085).
+- **VERIFIED (GitHub):** دُمج [PR #854](https://github.com/hamedonassar95/Devobs/pull/854) عند `576ec55ca57791e0328a8ef2e67ffce83dad39a2` من الرأس `ed7bc0b09b4bb0915d53f585ce6dece1962a0f7b`. نجح PR CI رقم [49998796818](https://github.com/hamedonassar95/Devobs/actions/runs/49998796818) ونجح CI ما بعد الدمج رقم [49999070041](https://github.com/hamedonassar95/Devobs/actions/runs/49999070041).
+- **نطاق #854:** توحيد توثيق OpenTelemetry مع الإصدارات المثبتة في `requirements-api.lock`؛ تعديل توثيقي في ملفين فقط، دون تغيير الاعتماديات أو الشيفرة أو الإعدادات التشغيلية.
+- **حدود التحقق:** في CI للرأس وبعد الدمج، تخطت Python وNode وفق change-impact لأن التغييرين توثيقيان؛ كما تخطى production release وcontrolled incident drill. تخطى AI Code Review الاستدلال الفعلي لعدم وجود موافقة ميزانية `DEVOBS_AI_BUDGET_APPROVED`، وتخطى Optional PR-Agent؛ لا توجد مراجعة AI منفذة ولا إنفاق استدلال مدفوع.
+- **الحوكمة:** لا يغيّر الدمجان حالة الجاهزية. P01 **BLOCKED / NO-GO**، وAI-9 **BLOCKED**، وCodex runtime **OPEN**. لا يوجد نشر إنتاجي أو تفعيل SaaS أو تغيير أسرار/IAM أو حذف فروع.
+
+---
+
 ## تسوية بعد الدمج — PR #852 (2026-12-17)
 
 - **VERIFIED (GitHub):** دُمج [PR #852](https://github.com/hamedonassar95/Devobs/pull/852) إلى `main` عند `c08357c10c2773d486c386b59d412369dda8c11e` من الرأس الدقيق `45baba0bee251e1522866bf4fb6109950be0be7d`.
