@@ -1,3 +1,14 @@
+## تسوية ما بعد الدمج — PR #855 (2026-12-17)
+
+- **VERIFIED (GitHub):** دُمج [PR #855](https://github.com/hamedonassar95/Devobs/pull/855) إلى `main` عند `7678845135aeab1096f54f570504a6996106369a` من الرأس الدقيق `4aeebad97b8c71d89d10a015b4cf464d7a1d13b6`.
+- **VERIFIED (PR-head CI):** نجح [CI run 49999354808](https://github.com/hamedonassar95/Devobs/actions/runs/49999354808) على الرأس الدقيق.
+- **VERIFIED (post-merge CI):** نجح [main Push CI run 49999690490](https://github.com/hamedonassar95/Devobs/actions/runs/49999690490) على SHA الدمج الدقيق.
+- **نتائج البوابات:** نجحت Security وPostgreSQL RLS وTerraform validation وContainer build/smoke/Trivy وSite contract وChange-impact و`validate`.
+- **حدود التحقق:** تخطت Python وNode وفق change-impact لأن التغيير توثيقي؛ كما تخطى production release وcontrolled incident drill. تخطى Optional PR-Agent. لا أستنتج من نجاح CI وجود نشر إنتاجي أو تشغيل SaaS أو اعتماد إنفاق استدلال مدفوع.
+- **الحوكمة:** P01 **BLOCKED / NO-GO**، وAI-9 **BLOCKED**، وCodex runtime **OPEN**. لا نشر أو تفعيل إنتاجي أو تغيير أسرار/IAM أو ميزانية أو حذف فروع.
+
+---
+
 ## تسوية ما بعد الدمج — PR #853 وPR #854 (2026-12-17)
 
 - **VERIFIED (GitHub):** دُمج [PR #853](https://github.com/hamedonassar95/Devobs/pull/853) عند `c196c0fa866aad98dc2d743ebc0e2d71fe85e381` من الرأس `601239bb3afdec5331837c27627a7a2335731601`. نجح PR CI رقم [49992989586](https://github.com/hamedonassar95/Devobs/actions/runs/49992989586) ونجح CI ما بعد الدمج رقم [49998455085](https://github.com/hamedonassar95/Devobs/actions/runs/49998455085).
