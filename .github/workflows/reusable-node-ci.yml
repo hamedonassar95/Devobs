@@ -13,6 +13,11 @@ on:
         required: false
         type: string
         default: "."
+      ignore_install_scripts:
+        description: Skip npm lifecycle scripts during dependency installation
+        required: false
+        type: boolean
+        default: false
       build_env_file:
         description: Optional non-secret env example relative to working_directory, copied to .env.local before build
         required: false
@@ -53,7 +58,12 @@ jobs:
           cache-dependency-path: ${{ inputs.working_directory }}/package-lock.json
 
       - name: Install locked dependencies
+        if: ${{ !inputs.ignore_install_scripts }}
         run: npm ci --no-audit --no-fund
+
+      - name: Install locked dependencies without lifecycle scripts
+        if: ${{ inputs.ignore_install_scripts }}
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Run tests when defined
         run: npm run test --if-present
