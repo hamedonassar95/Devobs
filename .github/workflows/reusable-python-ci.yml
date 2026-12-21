@@ -96,6 +96,8 @@ jobs:
               resolved = (root / path).resolve()
               if resolved != root and root not in resolved.parents:
                   raise SystemExit("Workflow paths must stay inside working_directory.")
+              if item in compile_paths and not (resolved.is_file() or resolved.is_dir()):
+                  raise SystemExit(f"Compile path must exist and be a file or directory: {item!r}")
           PY
 
       - name: Set up Python with dependency cache
