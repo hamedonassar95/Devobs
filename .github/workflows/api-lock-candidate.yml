@@ -30,7 +30,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -m pip install 'pip-tools==7.5.2'
+          python -m venv "$RUNNER_TEMP/devobs-lock-tools"
+          source "$RUNNER_TEMP/devobs-lock-tools/bin/activate"
+          python -m pip install 'pip==25.3' 'pip-tools==7.5.2'
           pip-compile --generate-hashes --output-file=requirements-api.lock --strip-extras --no-emit-index-url --pip-args='--only-binary=:all:' requirements-api.txt
           python -m pip install --dry-run --ignore-installed --require-hashes --only-binary=:all: -r requirements-api.lock
       - name: Record the candidate lock for review
