@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "source_kind": "github_actions",
+  "provenance": "synthetic",
+  "payload": {
+    "run": {
+      "repository": {"full_name": "example/ci-demo"},
+      "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "id": 101,
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    "jobs": {
+      "total_count": 3,
+      "jobs": [
+        {"id": 201, "name": "Python tests", "status": "completed", "conclusion": "success", "started_at": "2026-01-01T12:00:00Z", "completed_at": "2026-01-01T12:00:05Z"},
+        {"id": 202, "name": "Build", "status": "completed", "conclusion": "failure"},
+        {"id": 203, "name": "Browser", "status": "completed", "conclusion": "skipped"}
+      ]
+    }
+  }
+}
