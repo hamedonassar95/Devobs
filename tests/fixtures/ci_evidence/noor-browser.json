@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "source_kind": "noor_browser",
+  "provenance": "synthetic",
+  "payload": {
+    "records": [
+      {"schema_version": 1, "source_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "test_identifier": "BrowserReliabilityTests.test_startup", "component": "startup", "result": "PASS", "failure_category": null, "evidence_summary": "expected_behavior_observed", "browser_engine": "chromium", "duration_ms": 120},
+      {"schema_version": 1, "source_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "test_identifier": "VoiceBrowserTests.test_prefetch", "component": "voice", "result": "FAIL", "failure_category": "TEST_HARNESS_ERROR", "evidence_summary": "playwright_csp_eval_error", "browser_engine": "chromium", "duration_ms": 30}
+    ]
+  }
+}
