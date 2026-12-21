@@ -1,0 +1,9 @@
+{
+  "name": "devobs-node-install-policy-smoke",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "preinstall": "node -e \"require('node:fs').writeFileSync('install-script-ran', 'unexpected install hook')\"",
+    "test": "node -e \"require('node:assert/strict').equal(require('node:fs').existsSync('install-script-ran'), false, 'npm ci ran a lifecycle script'); console.log('PASS: npm ci suppressed lifecycle scripts and still ran the explicit test')\""
+  }
+}
