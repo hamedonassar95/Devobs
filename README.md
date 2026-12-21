@@ -257,6 +257,10 @@ Normalize supplied GitHub Actions metadata and NOOR browser observations offline
 for Markdown. An explicit required-check policy scopes the advisory assessment to
 the selected revision, environment and execution. [CI evidence contract and runbook](docs/CI_EVIDENCE_ENGINE.md)
 
+For on-demand public GitHub Actions metadata, use `python3 -m devobs.ci_evidence collect`
+with an explicit repository, run ID and local authorization policy. Collection status
+is separate from the advisory quality assessment. [Collection runbook](docs/CI_EVIDENCE_COLLECTION.md)
+
 ## AI Provider Evaluation (offline harness)
 
 [AI Provider Evaluation](docs/ai/AI_PROVIDER_EVALUATION.md) is a deterministic,
