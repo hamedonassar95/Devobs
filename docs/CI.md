@@ -224,8 +224,8 @@ and the [OCI Distribution API](https://distribution.github.io/distribution/spec/
 
 The runtime build uses the exact BusyBox package revisions observed by the
 GitHub Actions runner after a forced refresh of the Alpine v3.24 `main` index:
-`busybox=1.37.0-r34`, `busybox-binsh=1.37.0-r34`, and
-`ssl_client=1.37.0-r34`. This is deliberately described as runner-observed
+`busybox=1.37.0-r35`, `busybox-binsh=1.37.0-r35`, and
+`ssl_client=1.37.0-r35`. This is deliberately described as runner-observed
 evidence, not as a timeless package-index claim: Alpine repositories can move
 between revisions. The Dockerfile explicitly refreshes the configured v3.24
 `main` repository, installs those exact versions, and verifies each installed
@@ -237,8 +237,7 @@ is used; no Alpine edge package or ignore-list exception is used.
 CI run [49833910394](https://github.com/hamedonassar95/Devobs/actions/runs/49833910394)
 reported `CRITICAL=0 HIGH=7 MEDIUM=11 LOW=10 UNKNOWN=0`. The HIGH findings were
 four fixed OpenSSL package findings (cleared by the maintained `1.31.11`
-Alpine 3.24 base) and three fixed BusyBox CVE-2026-140044 findings (cleared by
-the exact Alpine v3.24 package pins above). The severity thresholds,
+Alpine 3.24 base) and three BusyBox CVE-2026-140044 findings. The severity thresholds,
 `--ignore-unfixed=false` behavior, and fail-closed policy script are unchanged.
 
 Reproduce the scan with the same image identity and flags used by the workflow:
