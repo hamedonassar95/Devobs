@@ -67,6 +67,31 @@ For a denial, inspect local policy and existing public eligibility; the command 
 
 **BLOCKED live smoke.** The requested NOOR-AI candidate run `50896538486` belongs to a private repository outside the existing public policy. A local request for that exact repo and run exercises the deny path without a provider call. An authorized private metadata provider would require separate review and is outside this mission. [NOOR-AI candidate run](https://github.com/hamedonassar95/NOOR-AI/actions/runs/50896538486)
 
+### Mission 06.1 public acceptance
+
+**BLOCKED — Gate L.** GitHub confirms that `hamedonassar95/Devobs` is public. The existing public policy and an enabled one-repository local policy authorized this request. The selected [completed CI run](https://github.com/hamedonassar95/Devobs/actions/runs/50900126471) is run `50900126471`, attempt `1`, at `bc6b7d225b7c5ce1c0f9fc2ebd83ba9002cb54e8`. The acceptance command ran from collector revision `216f34e7bfc038fedffc95ddeb625f40394bd103`.
+
+```sh
+python3 -m devobs.ci_evidence collect --repository hamedonassar95/Devobs \
+  --run-id 50900126471 --attempt 1 --collection-policy collection-policy.json
+```
+
+| Live receipt field | Observed value |
+| --- | --- |
+| Collection status and exit | `UNAVAILABLE`, exit `6` |
+| Diagnostic | `provider_unavailable` |
+| Observed source revision and attempt | Unavailable in the receipt |
+| Provider activity | Initial run lookup attempted, zero job pages and zero job records |
+| Job result distribution | Unavailable |
+| Advisory quality assessment | `UNKNOWN` |
+| Wall time | 5.172 seconds, including CLI startup |
+
+The direct provider probe reported `ConnectionRefusedError` with errno 111 before it obtained metadata. A separate direct HTTPS probe also returned no HTTP response. This evidence establishes a transport blocker in the execution environment. The JSON receipt and its Markdown rendering both report the unavailable collection. An in-flight OS DNS or socket operation may delay return. The measured wall time describes this invocation and does not establish a strict end-to-end deadline.
+
+**VERIFIED separately — public metadata import.** Read-only GitHub metadata for that exact run and attempt was supplied to the offline `normalize`, `summarize`, and `report` commands. All exited `0`. The canonical validator accepted 12 job records for the known revision, with 10 PASS and 2 SKIPPED. The `production-release` and `controlled-incident-drill` jobs remained SKIPPED. The offline report had no missing-job diagnostic. Its advisory assessment was UNKNOWN without a required-check policy and INCOMPLETE when that policy required `production-release`, with identical job coverage and result counts. These reports carry `user_supplied` provenance and establish offline normalization only. Provider-observed collection and its end-to-end normalization remain unverified.
+
+**VERIFIED — authorization regression.** The NOOR-AI request for run `50896538486` continued to return DENIED with exit `5`, zero provider calls, and zero observations. The denial was checked with a provider that fails on any invocation and with socket and subprocess operations denied.
+
 ### Local measurements
 
 **VERIFIED:** Python 3.12.14, seven synthetic completed collections per size. Times are medians. The provider only returned in-memory fixtures, and traced Python peak allocations come from a separate invocation. Network latency was outside this measurement.
