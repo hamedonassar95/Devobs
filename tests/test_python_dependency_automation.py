@@ -1,7 +1,12 @@
-from pathlib import Path
+import json
+import os
+from pathlib import Path, PurePosixPath
 import re
+import subprocess
+import sys
+import tempfile
+import textwrap
 import unittest
-from pathlib import PurePosixPath
 
 from scripts.assess_change import is_ai_intelligence_console, is_node, is_python_dependency
 
@@ -10,6 +15,33 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PythonDependencyAutomationTests(unittest.TestCase):
+    def test_reusable_python_compile_preflight_rejects_missing_paths(self):
+        workflow = (ROOT / ".github/workflows/reusable-python-ci.yml").read_text(encoding="utf-8")
+        preflight = workflow.split("- name: Validate workflow inputs\n", 1)[1]
+        script = textwrap.dedent(preflight.split("python3 - <<'PY'\n", 1)[1].split("\n          PY", 1)[0])
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "existing.py").write_text("value = 1\n", encoding="utf-8")
+            (root / "module").mkdir()
+            for paths, expected_error in (
+                ([], None),
+                (["existing.py", "module"], None),
+                (["existing.py", "missing.py"], "Compile path must exist"),
+                (["../outside.py"], "Workflow paths must stay inside"),
+            ):
+                with self.subTest(paths=paths):
+                    result = subprocess.run(
+                        [sys.executable, "-c", script], cwd=root,
+                        env={**os.environ, "TEST_RUNNER": "none", "REQUIREMENTS_FILE": "",
+                             "COMPILE_PATHS_JSON": json.dumps(paths), "TEST_PATH": "tests"},
+                        capture_output=True, check=False, text=True, timeout=5,
+                    )
+                    if expected_error is None:
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                    else:
+                        self.assertNotEqual(result.returncode, 0)
+                        self.assertIn(expected_error, result.stderr)
+
     def test_bandit_is_declared_and_used_by_ci(self):
         requirements = (ROOT / "requirements-dev.txt").read_text(encoding="utf-8")
         workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
