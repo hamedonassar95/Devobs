@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Devobs CI evidence collection result v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "repository", "workflow_run_id", "requested_attempt", "source_revision",
+    "observed_attempt", "workflow_name", "collection_status", "evidence_records", "diagnostics",
+    "completeness", "provenance", "quality_assessment", "report", "limitations"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "repository": {"anyOf": [{"$ref": "#/$defs/repository"}, {"type": "null"}]},
+    "workflow_run_id": {"$ref": "#/$defs/optionalIdentifier"},
+    "requested_attempt": {"$ref": "#/$defs/optionalIdentifier"},
+    "source_revision": {"type": ["string", "null"], "pattern": "^[a-f0-9]{40}$"},
+    "observed_attempt": {"$ref": "#/$defs/optionalIdentifier"},
+    "workflow_name": {"type": ["string", "null"], "maxLength": 160},
+    "collection_status": {"enum": ["COMPLETE", "PARTIAL", "UNAVAILABLE", "DENIED", "INVALID"]},
+    "evidence_records": {"type": "array", "maxItems": 80, "items": {"$ref": "ci-evidence-v1.schema.json"}},
+    "diagnostics": {"type": "array", "maxItems": 8, "items": {"type": "string", "pattern": "^[a-z_]{1,64}$"}},
+    "completeness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pages_read", "expected_jobs", "collected_jobs"],
+      "properties": {
+        "pages_read": {"type": "integer", "minimum": 0, "maximum": 4},
+        "expected_jobs": {"type": ["integer", "null"], "minimum": 0, "maximum": 9223372036854775807},
+        "collected_jobs": {"type": "integer", "minimum": 0, "maximum": 80}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin", "authentication"],
+      "properties": {
+        "origin": {"enum": ["synthetic", "provider_observed", "not_observed"]},
+        "authentication": {"const": "unverified"}
+      }
+    },
+    "quality_assessment": {"enum": ["PASS", "FAIL", "INCOMPLETE", "UNKNOWN"]},
+    "report": {"anyOf": [{"$ref": "ci-evidence-report-v1.schema.json"}, {"type": "null"}]},
+    "limitations": {"type": "array", "maxItems": 10, "items": {"type": "string", "maxLength": 200}}
+  },
+  "$defs": {
+    "repository": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9-]{0,38}/[A-Za-z0-9_.-]{1,100}$"},
+    "identifier": {"type": "integer", "minimum": 1, "maximum": 9223372036854775807},
+    "optionalIdentifier": {"anyOf": [{"$ref": "#/$defs/identifier"}, {"type": "null"}]},
+    "collectionPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "enabled", "repositories"],
+      "properties": {
+        "schema_version": {"const": 1},
+        "enabled": {"type": "boolean"},
+        "repositories": {"type": "array", "maxItems": 3, "items": {"$ref": "#/$defs/repository"}}
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "repository", "workflow_run_id"],
+      "properties": {
+        "schema_version": {"const": 1},
+        "repository": {"$ref": "#/$defs/repository"},
+        "workflow_run_id": {"$ref": "#/$defs/identifier"},
+        "requested_attempt": {"$ref": "#/$defs/optionalIdentifier"},
+        "collection_policy": {"anyOf": [{"$ref": "#/$defs/collectionPolicy"}, {"type": "null"}]},
+        "required_check_policy": {
+          "anyOf": [{"$ref": "ci-evidence-report-v1.schema.json#/$defs/policy"}, {"type": "null"}]
+        }
+      }
+    }
+  }
+}

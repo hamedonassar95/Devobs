@@ -1,0 +1,19 @@
+{
+  "run": {
+    "id": 101,
+    "run_attempt": 2,
+    "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "name": "CI",
+    "status": "completed",
+    "conclusion": "failure",
+    "repository": {"full_name": "hamedonassar95/Devobs", "private": false}
+  },
+  "jobs": {
+    "total_count": 3,
+    "jobs": [
+      {"id": 201, "run_id": 101, "run_attempt": 2, "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "name": "Python", "status": "completed", "conclusion": "success"},
+      {"id": 202, "run_id": 101, "run_attempt": 2, "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "name": "Build", "status": "completed", "conclusion": "failure"},
+      {"id": 203, "run_id": 101, "run_attempt": 2, "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "name": "Browser", "status": "completed", "conclusion": "skipped"}
+    ]
+  }
+}

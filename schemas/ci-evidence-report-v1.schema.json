@@ -1,0 +1,321 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Aggregated CI evidence report v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "source_repositories",
+    "source_revisions",
+    "evidence_record_count",
+    "execution_count",
+    "evidence_unit_counts",
+    "result_counts",
+    "groups",
+    "quality_assessment",
+    "required_checks",
+    "missing_required_checks",
+    "conflicts",
+    "diagnostics",
+    "failure_categories",
+    "provenance_summary",
+    "limitations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": 1},
+    "source_repositories": {"type": "array", "maxItems": 10000, "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,38}/[a-z0-9_.-]{1,100}$"}},
+    "source_revisions": {"type": "array", "maxItems": 10000, "items": {"type": "string", "pattern": "^[a-f0-9]{40}$"}},
+    "evidence_record_count": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807},
+    "execution_count": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807},
+    "evidence_unit_counts": {
+      "type": "object",
+      "required": ["workflow_job", "browser_observation"],
+      "additionalProperties": false,
+      "properties": {
+        "workflow_job": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807},
+        "browser_observation": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807}
+      }
+    },
+    "result_counts": {
+      "type": "object",
+      "required": ["PASS", "FAIL", "SKIPPED", "BLOCKED", "CANCELLED", "PENDING", "UNKNOWN", "CONFLICT"],
+      "additionalProperties": false,
+      "properties": {
+        "PASS": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807},
+        "FAIL": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807},
+        "SKIPPED": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807},
+        "BLOCKED": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807},
+        "CANCELLED": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807},
+        "PENDING": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807},
+        "UNKNOWN": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807},
+        "CONFLICT": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807}
+      }
+    },
+    "groups": {
+      "type": "object",
+      "required": ["repository", "revision", "workflow_run", "environment", "component", "result"],
+      "additionalProperties": false,
+      "properties": {
+        "repository": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "type": "object",
+            "required": ["scope", "result_counts"],
+            "additionalProperties": false,
+            "properties": {
+              "scope": {
+                "type": "object",
+                "required": ["source_repository"],
+                "additionalProperties": false,
+                "properties": {"source_repository": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,38}/[a-z0-9_.-]{1,100}$"}}
+              },
+              "result_counts": {
+                "type": "object",
+                "propertyNames": {"enum": ["PASS", "FAIL", "SKIPPED", "BLOCKED", "CANCELLED", "PENDING", "UNKNOWN", "CONFLICT"]},
+                "additionalProperties": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807}
+              }
+            }
+          }
+        },
+        "revision": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "type": "object",
+            "required": ["scope", "result_counts"],
+            "additionalProperties": false,
+            "properties": {
+              "scope": {
+                "type": "object",
+                "required": ["source_repository", "source_revision"],
+                "additionalProperties": false,
+                "properties": {
+                  "source_repository": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,38}/[a-z0-9_.-]{1,100}$"},
+                  "source_revision": {"type": "string", "pattern": "^[a-f0-9]{40}$"}
+                }
+              },
+              "result_counts": {
+                "type": "object",
+                "propertyNames": {"enum": ["PASS", "FAIL", "SKIPPED", "BLOCKED", "CANCELLED", "PENDING", "UNKNOWN", "CONFLICT"]},
+                "additionalProperties": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807}
+              }
+            }
+          }
+        },
+        "workflow_run": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "type": "object",
+            "required": ["scope", "result_counts"],
+            "additionalProperties": false,
+            "properties": {
+              "scope": {
+                "type": "object",
+                "required": ["source_repository", "source_revision", "source_run_id", "source_run_attempt"],
+                "additionalProperties": false,
+                "properties": {
+                  "source_repository": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,38}/[a-z0-9_.-]{1,100}$"},
+                  "source_revision": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+                  "source_run_id": {"type": ["integer", "null"], "minimum": 1, "maximum": 9223372036854775807},
+                  "source_run_attempt": {"type": ["integer", "null"], "minimum": 1, "maximum": 9223372036854775807}
+                }
+              },
+              "result_counts": {
+                "type": "object",
+                "propertyNames": {"enum": ["PASS", "FAIL", "SKIPPED", "BLOCKED", "CANCELLED", "PENDING", "UNKNOWN", "CONFLICT"]},
+                "additionalProperties": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807}
+              }
+            }
+          }
+        },
+        "environment": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "type": "object",
+            "required": ["scope", "result_counts"],
+            "additionalProperties": false,
+            "properties": {
+              "scope": {
+                "type": "object",
+                "required": ["execution_environment"],
+                "additionalProperties": false,
+                "properties": {"execution_environment": {"enum": ["hosted:github_actions", "local:chromium", "local:firefox", "local:webkit"]}}
+              },
+              "result_counts": {
+                "type": "object",
+                "propertyNames": {"enum": ["PASS", "FAIL", "SKIPPED", "BLOCKED", "CANCELLED", "PENDING", "UNKNOWN", "CONFLICT"]},
+                "additionalProperties": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807}
+              }
+            }
+          }
+        },
+        "component": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "type": "object",
+            "required": ["scope", "result_counts"],
+            "additionalProperties": false,
+            "properties": {
+              "scope": {
+                "type": "object",
+                "required": ["component"],
+                "additionalProperties": false,
+                "properties": {"component": {"enum": ["workflow_job", "startup", "avatar", "voice"]}}
+              },
+              "result_counts": {
+                "type": "object",
+                "propertyNames": {"enum": ["PASS", "FAIL", "SKIPPED", "BLOCKED", "CANCELLED", "PENDING", "UNKNOWN", "CONFLICT"]},
+                "additionalProperties": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807}
+              }
+            }
+          }
+        },
+        "result": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "type": "object",
+            "required": ["scope", "result_counts"],
+            "additionalProperties": false,
+            "properties": {
+              "scope": {
+                "type": "object",
+                "required": ["result"],
+                "additionalProperties": false,
+                "properties": {"result": {"enum": ["PASS", "FAIL", "SKIPPED", "BLOCKED", "CANCELLED", "PENDING", "UNKNOWN", "CONFLICT"]}}
+              },
+              "result_counts": {
+                "type": "object",
+                "propertyNames": {"enum": ["PASS", "FAIL", "SKIPPED", "BLOCKED", "CANCELLED", "PENDING", "UNKNOWN", "CONFLICT"]},
+                "additionalProperties": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807}
+              }
+            }
+          }
+        }
+      }
+    },
+    "quality_assessment": {"enum": ["PASS", "FAIL", "INCOMPLETE", "UNKNOWN"]},
+    "required_checks": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["check", "status"],
+        "additionalProperties": false,
+        "properties": {"check": {"$ref": "#/$defs/selector"}, "status": {"enum": ["PASS", "FAIL", "INCOMPLETE", "MISSING"]}}
+      }
+    },
+    "missing_required_checks": {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/selector"}},
+    "conflicts": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "required": ["execution_id", "variants"],
+        "additionalProperties": false,
+        "properties": {
+          "execution_id": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "variants": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "required": ["check_id", "evidence_id", "result", "source_conclusion"],
+              "additionalProperties": false,
+              "properties": {
+                "check_id": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+                "evidence_id": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+                "result": {"enum": ["PASS", "FAIL", "SKIPPED", "BLOCKED", "CANCELLED", "PENDING", "UNKNOWN"]},
+                "source_conclusion": {"type": ["string", "null"], "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "diagnostics": {"type": "array", "maxItems": 10000, "items": {"$ref": "#/$defs/diagnostic"}},
+    "failure_categories": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "APPLICATION_INITIALIZATION",
+          "ASSERTION_FAILURE",
+          "ASSET_UNAVAILABLE",
+          "BROWSER_COMPATIBILITY",
+          "ENVIRONMENT_UNAVAILABLE",
+          "TEST_HARNESS_ERROR",
+          "TIMEOUT",
+          "UNKNOWN"
+        ]
+      },
+      "additionalProperties": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807}
+    },
+    "provenance_summary": {
+      "type": "object",
+      "required": ["authentication", "counts"],
+      "additionalProperties": false,
+      "properties": {
+        "authentication": {"const": "unverified"},
+        "counts": {
+          "type": "object",
+          "propertyNames": {"enum": ["synthetic", "user_supplied"]},
+          "additionalProperties": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807}
+        }
+      }
+    },
+    "limitations": {"type": "array", "maxItems": 10, "items": {"type": "string", "maxLength": 200}}
+  },
+  "$defs": {
+    "diagnostic": {
+      "type": "object",
+      "required": ["code", "source_repository", "source_revision", "source_run_id", "source_run_attempt", "provenance", "expected", "observed"],
+      "additionalProperties": false,
+      "properties": {
+        "code": {"const": "partial_github_jobs"},
+        "source_repository": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,38}/[a-z0-9_.-]{1,100}$"},
+        "source_revision": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+        "source_run_id": {"type": "integer", "minimum": 1, "maximum": 9223372036854775807},
+        "source_run_attempt": {"type": "integer", "minimum": 1, "maximum": 9223372036854775807},
+        "provenance": {"enum": ["synthetic", "user_supplied"]},
+        "expected": {"type": "integer", "minimum": 1, "maximum": 9223372036854775807},
+        "observed": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807}
+      }
+    },
+    "selector": {
+      "type": "object",
+      "required": [
+        "source_kind",
+        "source_repository",
+        "source_revision",
+        "source_run_id",
+        "source_run_attempt",
+        "execution_environment",
+        "component",
+        "source_check_name",
+        "provenance"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_kind": {"enum": ["github_actions", "noor_browser"]},
+        "source_repository": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,38}/[a-z0-9_.-]{1,100}$"},
+        "source_revision": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+        "source_run_id": {"type": ["integer", "null"], "minimum": 1, "maximum": 9223372036854775807},
+        "source_run_attempt": {"type": ["integer", "null"], "minimum": 1, "maximum": 9223372036854775807},
+        "execution_environment": {"enum": ["hosted:github_actions", "local:chromium", "local:firefox", "local:webkit"]},
+        "component": {"enum": ["workflow_job", "startup", "avatar", "voice"]},
+        "source_check_name": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._()/,+:#-]{0,159}$"},
+        "provenance": {"enum": ["synthetic", "user_supplied"]}
+      }
+    },
+    "policy": {
+      "type": "object",
+      "required": ["schema_version", "required_checks"],
+      "additionalProperties": false,
+      "properties": {"schema_version": {"const": 1}, "required_checks": {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/selector"}}}
+    }
+  }
+}

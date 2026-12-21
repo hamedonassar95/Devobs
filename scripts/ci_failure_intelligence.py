@@ -8,6 +8,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from contextlib import closing
+from http.client import HTTPException, HTTPSConnection
+from time import monotonic
 import re
 import sys
 from dataclasses import dataclass
@@ -67,6 +70,16 @@ class NullAISummarizer:
         )
 
 
+ACTIONS_METADATA_PAGE_SIZE = 20
+ACTIONS_METADATA_MAX_PAGES = 4
+ACTIONS_METADATA_MAX_BYTES = 65_536
+ACTIONS_METADATA_MAX_TIMEOUT = 5
+
+
+class ActionsMetadataError(RuntimeError):
+    """Safe, fixed diagnostic for a bounded Actions metadata read."""
+
+
 class GitHubActionsClient:
     """Read-only GitHub Actions API client."""
 
@@ -90,10 +103,97 @@ class GitHubActionsClient:
         except URLError as exc:
             raise RuntimeError(f"github_api_unreachable:{exc.reason}") from exc
 
-    def get_workflow_run(self, repo: str, run_id: str | int) -> dict[str, Any]:
+    @staticmethod
+    def _metadata_path(repo, run_id, attempt):
+        if (not isinstance(repo, str) or not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", repo)
+                or repo.split("/")[1] in (".", "..") or len(repo) > 140
+                or type(run_id) is not int or not 0 < run_id < 2**63
+                or (attempt is not None and (type(attempt) is not int or not 0 < attempt < 2**63))):
+            raise ActionsMetadataError("invalid_metadata_request")
+        path = f"/repos/{repo}/actions/runs/{run_id}"
+        return path if attempt is None else f"{path}/attempts/{attempt}"
+
+    def _get_bounded_metadata(self, path, timeout):
+        """Read public metadata directly with no auth, proxy discovery or redirects."""
+        if (self.api_root != "https://api.github.com" or type(timeout) not in (int, float)
+                or not 0 < timeout <= ACTIONS_METADATA_MAX_TIMEOUT):
+            raise ActionsMetadataError("invalid_metadata_request")
+        # Imported here because the legacy redactor is also used by this helper's module.
+        from devobs.integration_control.security import strict_json_loads
+
+        deadline = monotonic() + timeout
+        try:
+            with closing(HTTPSConnection("api.github.com", timeout=timeout)) as connection:
+                connection.request("GET", path, headers={
+                    "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
+                    "User-Agent": "devobs-ci-evidence", "Accept-Encoding": "identity",
+                })
+                with connection.getresponse() as response:
+                    status = response.status
+                    if status == 429 or (status == 403 and (
+                        response.getheader("X-RateLimit-Remaining") == "0" or response.getheader("Retry-After")
+                    )):
+                        raise ActionsMetadataError("rate_limited")
+                    if status in (401, 403):
+                        raise ActionsMetadataError("authorization_denied")
+                    if status == 404:
+                        raise ActionsMetadataError("not_available")
+                    if 300 <= status < 400:
+                        raise ActionsMetadataError("redirect_rejected")
+                    if status != 200:
+                        raise ActionsMetadataError("provider_unavailable")
+                    content_type = (response.getheader("Content-Type") or "").split(";", 1)[0].strip().lower()
+                    content_length = response.getheader("Content-Length")
+                    if (content_type != "application/json"
+                            or response.getheader("Content-Encoding") not in (None, "identity")
+                            or (content_length is not None and not re.fullmatch(r"[0-9]{1,10}", content_length))):
+                        raise ActionsMetadataError("malformed_response")
+                    expected = int(content_length) if content_length is not None else None
+                    if expected is not None and expected > ACTIONS_METADATA_MAX_BYTES:
+                        raise ActionsMetadataError("response_too_large")
+                    data = bytearray()
+                    while True:
+                        if monotonic() >= deadline:
+                            raise ActionsMetadataError("timeout")
+                        chunk = response.read1(min(8192, ACTIONS_METADATA_MAX_BYTES + 1 - len(data)))
+                        if not chunk:
+                            break
+                        data.extend(chunk)
+                        if len(data) > ACTIONS_METADATA_MAX_BYTES:
+                            raise ActionsMetadataError("response_too_large")
+                    if monotonic() >= deadline:
+                        raise ActionsMetadataError("timeout")
+                    if expected is not None and len(data) != expected:
+                        raise ActionsMetadataError("malformed_response")
+            payload = strict_json_loads(data.decode("utf-8"))
+        except TimeoutError as exc:
+            raise ActionsMetadataError("timeout") from exc
+        except (HTTPException, OSError) as exc:
+            raise ActionsMetadataError("provider_unavailable") from exc
+        except (ValueError, RecursionError) as exc:
+            raise ActionsMetadataError("malformed_response") from exc
+        if not isinstance(payload, dict):
+            raise ActionsMetadataError("malformed_response")
+        return payload
+
+    def get_workflow_run(self, repo: str, run_id: str | int, *, attempt=None, metadata_timeout=None) -> dict[str, Any]:
+        if metadata_timeout is not None:
+            return self._get_bounded_metadata(self._metadata_path(repo, run_id, attempt), metadata_timeout)
+        if attempt is not None:
+            raise ActionsMetadataError("invalid_metadata_request")
         return self._get_json(f"/repos/{repo}/actions/runs/{run_id}")
 
-    def get_jobs_for_run(self, repo: str, run_id: str | int) -> dict[str, Any]:
+    def get_jobs_for_run(self, repo: str, run_id: str | int, *, attempt=None, page=None,
+                         metadata_timeout=None) -> dict[str, Any]:
+        if metadata_timeout is not None:
+            if attempt is None or type(page) is not int or not 0 < page <= ACTIONS_METADATA_MAX_PAGES:
+                raise ActionsMetadataError("invalid_metadata_request")
+            path = self._metadata_path(repo, run_id, attempt)
+            return self._get_bounded_metadata(
+                f"{path}/jobs?per_page={ACTIONS_METADATA_PAGE_SIZE}&page={page}", metadata_timeout
+            )
+        if attempt is not None or page is not None:
+            raise ActionsMetadataError("invalid_metadata_request")
         return self._get_json(f"/repos/{repo}/actions/runs/{run_id}/jobs?per_page=100")
 
 
