@@ -70,7 +70,8 @@ def _selector(row):
     return tuple(row[key] for key in POLICY_FIELDS)
 
 
-def _policy(policy):
+def validate_policy(policy):
+    """Validate the required-check policy without reading or collecting evidence."""
     if policy is None:
         return []
     object_fields(policy, {"schema_version", "required_checks"}, code="invalid_policy")
@@ -88,7 +89,7 @@ def _policy(policy):
 
 
 def _assessment(policy, executions, diagnostics):
-    checks = _policy(policy)
+    checks = validate_policy(policy)
     indexed = defaultdict(set)
     for variants, outcome in executions:
         for row in variants:

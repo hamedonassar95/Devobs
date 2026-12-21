@@ -45,10 +45,65 @@ def _batch(document):
     return document
 
 
-def main(argv=None, *, stdout=None, stderr=None):
+def _write_output(output, path, stdout, stderr):
+    try:
+        if path is None:
+            stdout.write(output)
+            stdout.flush()
+        else:
+            with Path(path).open("xb") as stream:
+                stream.write(output.encode("utf-8"))
+    except OSError:
+        print("UNWRITABLE: output could not be written or already exists", file=stderr)
+        return 4
+    return 0
+
+
+def _collect_main(argv, stdout, stderr, provider):
+    from scripts.ci_failure_intelligence import GitHubActionsClient
+
+    from .collector import collect, render_collection_markdown
+
+    parser = argparse.ArgumentParser(prog="python -m devobs.ci_evidence collect")
+    parser.add_argument("--repository", required=True)
+    parser.add_argument("--run-id", required=True, type=int)
+    parser.add_argument("--attempt", type=int)
+    parser.add_argument("--collection-policy", metavar="JSON")
+    parser.add_argument("--policy", metavar="JSON")
+    parser.add_argument("--format", choices=("json", "markdown"), default="json")
+    parser.add_argument("--output", metavar="FILE")
+    args = parser.parse_args(argv)
+    try:
+        collection_policy = _read(args.collection_policy, MAX_DOCUMENT_BYTES)[0] if args.collection_policy else None
+        policy = _read(args.policy, MAX_DOCUMENT_BYTES)[0] if args.policy else None
+        require(not args.policy or policy is not None, "invalid_policy")
+    except EvidenceError as exc:
+        print(canonical_json({"error": "INVALID", "diagnostic": str(exc)}), file=stderr)
+        return 2
+    except OSError:
+        print("UNREADABLE: a required local input could not be read", file=stderr)
+        return 3
+    request = {
+        "schema_version": 1, "repository": args.repository, "workflow_run_id": args.run_id,
+        "requested_attempt": args.attempt, "collection_policy": collection_policy, "required_check_policy": policy,
+    }
+    live = provider is None
+    result = collect(request, GitHubActionsClient() if live else provider,
+                     origin="provider_observed" if live else "synthetic")
+    output = (render_collection_markdown(result) if args.format == "markdown"
+              else canonical_json(result) + "\n")
+    write_code = _write_output(output, args.output, stdout, stderr)
+    return write_code or {"COMPLETE": 0, "INVALID": 2, "DENIED": 5,
+                          "UNAVAILABLE": 6, "PARTIAL": 7}[result["collection_status"]]
+
+
+def main(argv=None, *, stdout=None, stderr=None, provider=None):
     stdout = sys.stdout if stdout is None else stdout
     stderr = sys.stderr if stderr is None else stderr
-    parser = argparse.ArgumentParser(description=__doc__)
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "collect":
+        return _collect_main(argv[1:], stdout, stderr, provider)
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Use collect --help for live Actions metadata.")
     parser.add_argument("command", choices=("validate", "normalize", "summarize", "report"))
     parser.add_argument("inputs", nargs="+", metavar="JSON")
     parser.add_argument("--policy", metavar="JSON")
@@ -83,14 +138,4 @@ def main(argv=None, *, stdout=None, stderr=None):
     except OSError:
         print("UNREADABLE: a required local input could not be read", file=stderr)
         return 3
-    try:
-        if args.output is None:
-            stdout.write(output)
-            stdout.flush()
-        else:
-            with Path(args.output).open("xb") as stream:
-                stream.write(output.encode("utf-8"))
-    except OSError:
-        print("UNWRITABLE: output could not be written or already exists", file=stderr)
-        return 4
-    return 0
+    return _write_output(output, args.output, stdout, stderr)
