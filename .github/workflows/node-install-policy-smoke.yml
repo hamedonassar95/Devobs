@@ -1,0 +1,22 @@
+name: Shared Node install policy smoke
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/reusable-node-ci.yml'
+      - '.github/workflows/node-install-policy-smoke.yml'
+      - '.github/fixtures/node-install-policy/**'
+
+permissions:
+  contents: read
+
+jobs:
+  script-free-install:
+    name: Install lifecycle scripts are skipped
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    uses: ./.github/workflows/reusable-node-ci.yml
+    with:
+      node_version: '22'
+      working_directory: .github/fixtures/node-install-policy
+      ignore_install_scripts: true
