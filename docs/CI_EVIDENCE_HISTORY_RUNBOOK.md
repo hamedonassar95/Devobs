@@ -101,9 +101,9 @@ with Python 3.12.14 and SQLite 3.53.1. Durations are milliseconds.
 
 | Records | Ingest | Query | Compare | Trend | Render JSON + Markdown | SQLite bytes | Peak RSS KiB |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 100 | 16.15 | 2.88 | 0.39 | 0.59 | 0.31 | 184,320 | 19,176 |
-| 1,000 | 191.56 | 18.24 | 3.65 | 5.60 | 1.31 | 1,503,232 | 24,788 |
-| 10,000 | 1,773.15 | 196.50 | 38.32 | 62.75 | 13.76 | 14,712,832 | 89,552 |
+| 100 | 31.90 | 4.82 | 1.07 | 1.17 | 0.53 | 184,320 | 19,188 |
+| 1,000 | 188.89 | 14.09 | 2.95 | 4.96 | 1.55 | 1,503,232 | 24,312 |
+| 10,000 | 1,808.72 | 251.50 | 44.84 | 66.21 | 15.48 | 14,712,832 | 89,392 |
 
 [Python unittest discovery](https://docs.python.org/3/library/unittest.html#test-discovery)
 · [Python sqlite3](https://docs.python.org/3/library/sqlite3.html)

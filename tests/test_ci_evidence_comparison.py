@@ -33,7 +33,11 @@ class ComparisonTests(unittest.TestCase):
             self.assertEqual(result["transition_counts"][transition], 1)
         self.assertEqual(result["comparable_checks"], 4)
         counts = trends([a, b])["observation_counts"][0]
-        self.assertEqual((counts["total"], counts["pass_rate_denominator"], counts["pass_rate"]), (9, 7, 5 / 7))
+        self.assertEqual((counts["total"], counts["pass_rate_denominator"], counts["pass_rate"]), (9, 7, None))
+        c = snapshot("c", 3, (("Build", "success"),))
+        d = snapshot("d", 4, (("Build", "failure"),))
+        decisive = trends([c, d])["observation_counts"][0]
+        self.assertEqual((decisive["pass_rate_denominator"], decisive["pass_rate"]), (2, 0.5))
         empty = snapshot("c", 3, (("Build", "skipped"),))
         self.assertIsNone(trends([empty])["observation_counts"][0]["pass_rate"])
         self.assertEqual(compare(a, a)["transition_counts"]["STABLE_PASS"], 3)
@@ -61,6 +65,14 @@ class ComparisonTests(unittest.TestCase):
                 self.assertEqual(result["comparison_status"], "INCOMPARABLE")
                 self.assertEqual(result["comparable_checks"], 0)
                 self.assertGreater(result["transition_counts"]["INCOMPARABLE"], 0)
+
+    def test_zero_comparable_checks_has_no_pass_rate(self):
+        a = snapshot("a", 1, (("Build", "success"),))
+        b = snapshot("b", 2, (("Build", "success"),), repository="owner/other")
+        report = trends([a, b])
+        self.assertEqual(report["comparable_checks"], 0)
+        self.assertTrue(all(row["pass_rate"] is None for row in report["observation_counts"]))
+        self.assertIsNone(trends([a])["observation_counts"][0]["pass_rate"])
 
     def test_required_policy_scope_and_missing_check(self):
         baseline = batch("a", 1, outcomes=(("Build", "success"), ("Tests", "success")))

@@ -8,7 +8,7 @@
     "source_run_attempt", "source_kind", "execution_environment", "workflow_name", "source_execution_id",
     "requested_attempt", "collection_status", "collection_diagnostics", "completeness", "provenance",
     "observed_at", "imported_at", "evidence_records", "diagnostics", "required_check_policy",
-    "quality_assessment", "limitations"
+    "quality_assessment", "conflicts", "limitations"
   ],
   "properties": {
     "schema_version": {"const": 1},
@@ -38,6 +38,7 @@
     "imported_at": {"type": "string", "format": "date-time"},
     "evidence_records": {"type": "array", "maxItems": 10000, "items": {"$ref": "ci-evidence-v1.schema.json"}},
     "diagnostics": {"type": "array", "maxItems": 10000, "items": {"$ref": "ci-evidence-report-v1.schema.json#/$defs/diagnostic"}},
+    "conflicts": {"$ref": "ci-evidence-report-v1.schema.json#/properties/conflicts"},
     "required_check_policy": {"anyOf": [{"type": "null"}, {"$ref": "ci-evidence-report-v1.schema.json#/$defs/policy"}]},
     "quality_assessment": {
       "type": "object",

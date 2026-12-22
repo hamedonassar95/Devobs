@@ -7,7 +7,7 @@ from devobs.integration_control.security import SHA_RE
 
 from ..models import BROWSERS, KINDS, MAX_INPUTS, NOOR_COMPONENTS, RESULTS, integer, matches, repository, require, timestamp
 from .models import ORIGINS, time_key
-from .storage import MAX_QUERY_RECORDS, _database_errors, decode_snapshot
+from .storage import MAX_QUERY_RECORDS, StorageError, _database_errors, decode_snapshot
 
 SNAPSHOT_ID = re.compile(r"[0-9a-f]{64}", re.ASCII)
 MAX_RESULTS = 100
@@ -72,7 +72,16 @@ def list_snapshots(store, filters=None, *, limit=50):
                 )
                 if any(row["execution_id"] in conflicts for row in relations):
                     by_snapshot.add(sid)
-    return [dict(json.loads(row["summary"]), historical_conflict=row["snapshot_id"] in by_snapshot) for row in rows]
+    try:
+        result = []
+        for row in rows:
+            summary = json.loads(row["summary"])
+            if summary.get("snapshot_id") != row["snapshot_id"]:
+                raise ValueError("summary identity mismatch")
+            result.append(dict(summary, historical_conflict=row["snapshot_id"] in by_snapshot))
+        return result
+    except (ValueError, AttributeError, RecursionError) as exc:
+        raise StorageError("UNAVAILABLE", "invalid_stored_summary") from exc
 
 
 def load_snapshots(store, ids):

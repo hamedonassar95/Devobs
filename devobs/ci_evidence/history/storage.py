@@ -60,6 +60,7 @@ def _header(snapshot):
             "collection_status", "observed_at", "imported_at", "provenance")} | {
                 "quality_assessment": snapshot["quality_assessment"]["quality_assessment"],
                 "record_count": len(snapshot["evidence_records"]),
+                "snapshot_conflict_count": len(snapshot["conflicts"]),
             }
 
 
@@ -141,6 +142,7 @@ class HistoryStore:
             for snapshot in snapshots:
                 inserted += self._insert(snapshot)
             conflicts = self.conflicts(ids)
+            conflicts.update(item["execution_id"] for snapshot in snapshots for item in snapshot["conflicts"])
         return {"status": "CONFLICT" if conflicts else "INSERTED" if inserted else "ALREADY_PRESENT",
                 "snapshot_ids": ids, "inserted": inserted, "duplicates": len(snapshots) - inserted,
                 "conflicting_execution_count": len(conflicts)}

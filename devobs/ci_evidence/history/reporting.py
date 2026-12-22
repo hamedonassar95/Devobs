@@ -12,6 +12,7 @@ def _reference(ref):
     return (f"{_literal(ref['source_repository'])} revision {_literal(ref['source_revision'])}, "
             f"run {_literal(ref['source_run_id'])} attempt {_literal(ref['source_run_attempt'])}, "
             f"snapshot {_literal(ref['snapshot_id'])}, origin {_literal(ref['provenance']['origin'])}, "
+            f"authentication {_literal(ref['provenance']['authentication'])}, "
             f"collected {_literal(ref['collection_status'])}, assessment {_literal(ref['recorded_assessment'])}")
 
 
@@ -37,6 +38,7 @@ def render_markdown(report):
             f"{_literal(row['source_repository'])} {_literal(row['source_kind'])} "
             f"{_literal(row['execution_environment'])} origin {_literal(row['origin'])}, "
             f"total {row['total']}, pass-rate denominator {row['pass_rate_denominator']}, "
+            f"pass rate {format(row['pass_rate'], '.1%') if row['pass_rate'] is not None else 'unavailable'}, "
             f"distribution {', '.join(f'{key} {value}' for key, value in row['results'].items())}"
             for row in report["observation_counts"]))
         _section(lines, "Repeated failures", (

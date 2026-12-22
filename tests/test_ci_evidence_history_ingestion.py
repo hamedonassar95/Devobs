@@ -5,6 +5,7 @@ from pathlib import Path
 
 from devobs.ci_evidence.adapters import normalize
 from devobs.ci_evidence.collector import collect
+from devobs.ci_evidence.history.analysis import compare
 from devobs.ci_evidence.history.models import make_snapshot
 from devobs.ci_evidence.models import EvidenceError
 from test_ci_evidence_collector import FixtureProvider, check, request
@@ -48,6 +49,23 @@ class IngestionTests(unittest.TestCase):
         malformed["report"]["quality_assessment"] = "PASS"
         with self.assertRaisesRegex(EvidenceError, "collection_report_mismatch"):
             make_snapshot(malformed)
+
+    def test_wrong_provenance_does_not_satisfy_recorded_required_check(self):
+        snapshots = []
+        for number, revision in ((101, "a" * 40), (102, "b" * 40)):
+            provider = FixtureProvider()
+            provider.data["run"].update(id=number, head_sha=revision)
+            for row in provider.pages[0]["jobs"]:
+                row.update(run_id=number, head_sha=revision, conclusion="success")
+            rows = collect(request(workflow_run_id=number), provider)["evidence_records"]
+            row = next(item for item in rows if item["source_check_name"] == "Python")
+            selector = check(dict(row, provenance="user_supplied"))
+            copied = collect(request(workflow_run_id=number, required_check_policy=selector), provider)
+            self.assertEqual(copied["report"]["required_checks"][0]["status"], "MISSING")
+            snapshots.append(make_snapshot(copied))
+        result = compare(*snapshots)
+        self.assertEqual(result["comparison_status"], "INCOMPLETE")
+        self.assertEqual(result["transition_counts"]["MISSING"], 1)
 
     def test_denial_and_partial_collection_are_not_success(self):
         provider = FixtureProvider()

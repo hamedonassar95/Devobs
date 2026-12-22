@@ -50,8 +50,10 @@ commit SHA nor insertion order is used as an execution clock.
 
 The distribution counts distinct execution IDs **per repository, evidence
 unit, environment, origin, workflow and policy scope**. Unnamed workflows
-are split by run. The rate is PASS divided by PASS plus FAIL within that
-distribution. An empty denominator produces null. Skipped, blocked,
+are split by run. When that scope has comparable checks and no known
+coverage or evidence loss, the rate is PASS divided by PASS plus FAIL.
+The rate is null for an empty denominator, zero comparable checks, or
+an incomplete or conflicted scope. Skipped, blocked,
 pending, cancelled, unknown and conflicted results stay visible outside
 the denominator. Missing checks are counted as transitions. They cannot
 increase the passing-observation total. The comparable-check count is

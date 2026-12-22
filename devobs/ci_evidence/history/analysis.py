@@ -66,8 +66,12 @@ def _index(snapshot, conflicts):
             continue
         row = dict(check, execution_id=None)
         check_id = digest_payload({key: check[key] for key in LOGICAL_FIELDS})
-        if check_id not in checks:
+        present = checks.get(check_id, ())
+        if not present:
             checks[check_id].append((row, None))
+        elif not any(variant["provenance"] == check["provenance"] or result == "CONFLICT"
+                     for variant, result in present):
+            checks[check_id] = [(row, None)]
     return checks
 
 
@@ -134,6 +138,9 @@ def compare(baseline, candidate, *, conflicts=(), distinct_executions=False):
                                 or snap["diagnostics"] for snap in (baseline, candidate))
     if incomplete_collection:
         limits.append("At least one snapshot has incomplete collection evidence.")
+    missing_policy = any(snap["quality_assessment"]["missing_required_checks"] for snap in (baseline, candidate))
+    if missing_policy:
+        limits.append("At least one recorded policy requires observations missing from its scope.")
     transitions = []
     for cid in sorted(old.keys() | new.keys()):
         a, b = old.get(cid, ()), new.get(cid, ())
@@ -148,7 +155,7 @@ def compare(baseline, candidate, *, conflicts=(), distinct_executions=False):
     comparable = sum(counts[name] for name in TRANSITIONS.values())
     if restriction or (not comparable and counts["INCOMPARABLE"]):
         status = "INCOMPARABLE"
-    elif (incomplete_collection or not comparable
+    elif (incomplete_collection or missing_policy or not comparable
           or any(counts[name] for name in ("MISSING", "CONFLICT", "INCOMPARABLE", "INCOMPLETE"))):
         status = "INCOMPLETE"
     else:
@@ -164,24 +171,43 @@ def compare(baseline, candidate, *, conflicts=(), distinct_executions=False):
     }
 
 
-def _distributions(snapshots, conflicts):
+def _distributions(snapshots, conflicts, comparisons):
     scopes = defaultdict(lambda: defaultdict(list))
+    within_snapshot_conflicts = defaultdict(set)
     descriptors = {}
     for snapshot in snapshots:
         descriptor = _group_scope(snapshot)
         scope_id = digest_payload(descriptor)
         descriptors[scope_id] = descriptor
+        within_snapshot_conflicts[scope_id].update(item["execution_id"] for item in snapshot["conflicts"])
         for row in snapshot["evidence_records"]:
             # IDs with no source execution identity cannot count as distinct attempts.
             scopes[scope_id][row["execution_id"]].append(row)
     results = []
+    covered_scopes, partial_scopes = set(), set()
+    for before, comparison in zip(snapshots, comparisons):
+        if comparison["comparison_scope"] is None:
+            continue
+        scope_id = digest_payload(_group_scope(before))
+        counts = comparison["transition_counts"]
+        if comparison["comparison_status"] == "COMPARABLE" and not (counts["COVERAGE_LOSS"] or counts["EVIDENCE_LOSS"]):
+            covered_scopes.add(scope_id)
+        else:
+            partial_scopes.add(scope_id)
     for scope_id, jobs in sorted(scopes.items()):
-        counts = Counter("CONFLICT" if eid in conflicts else execution_outcome(variants)
-                         for eid, variants in jobs.items())
+        outcomes = []
+        for eid, variants in jobs.items():
+            if eid in conflicts or eid in within_snapshot_conflicts[scope_id]:
+                outcomes.append("CONFLICT")
+            else:
+                outcome = execution_outcome(variants)
+                outcomes.append("UNKNOWN" if outcome == "CONFLICT" else outcome)
+        counts = Counter(outcomes)
         decisive = counts["PASS"] + counts["FAIL"]
+        has_rate = decisive and scope_id in covered_scopes - partial_scopes and not counts["CONFLICT"]
         results.append(descriptors[scope_id] | {
             "total": len(jobs), "results": {key: counts[key] for key in (*RESULTS, "CONFLICT")},
-            "pass_rate_denominator": decisive, "pass_rate": counts["PASS"] / decisive if decisive else None,
+            "pass_rate_denominator": decisive, "pass_rate": counts["PASS"] / decisive if has_rate else None,
         })
     return results
 
@@ -225,7 +251,11 @@ def trends(snapshots, *, conflicts=()):
         counts.update(report["transition_counts"])
     times = [time_key(item["observed_at"]) for item in selected]
     chronological = len(times) > 1 and None not in times and all(a < b for a, b in zip(times, times[1:]))
-    limits = [ACKNOWLEDGEMENT, "Distributions are scoped by repository, unit, environment, origin, workflow and policy."]
+    limits = [
+        ACKNOWLEDGEMENT,
+        "Distributions are scoped by repository, unit, environment, origin, workflow and policy.",
+        "Pass rates require comparable observations without known coverage or evidence loss.",
+    ]
     if not chronological:
         limits.append("Chronology is not established. Transitions follow the caller-selected order.")
     if any(report["comparison_scope"] is None for report in reports):
@@ -233,7 +263,7 @@ def trends(snapshots, *, conflicts=()):
     return {
         "schema_version": 1, "report_kind": "trend", "snapshots": [_ref(item, conflicts) for item in selected],
         "chronology_established": chronological, "comparisons": reports,
-        "observation_counts": _distributions(selected, conflicts),
+        "observation_counts": _distributions(selected, conflicts, reports),
         "provenance_summary": dict(sorted(Counter(item["provenance"]["origin"] for item in selected).items())),
         "transition_counts": {name: counts[name] for name in COUNTS},
         "comparable_checks": sum(counts[name] for name in TRANSITIONS.values()),

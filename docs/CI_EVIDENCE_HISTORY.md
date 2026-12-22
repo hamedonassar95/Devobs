@@ -2,7 +2,7 @@
 
 **VERIFIED source baseline** `5c394ebe5896d8868934d2671b14d17d0741aacd`
 contains [PR #869](https://github.com/hamedonassar95/Devobs/pull/869) at
-`b481e8d2b0b171653b296a09f416836b16a06927) and
+`b481e8d2b0b171653b296a09f416836b16a06927` and
 [PR #870](https://github.com/hamedonassar95/Devobs/pull/870) at
 `673528c9851d79100f8bc57a5140ca6fb4d54117`.
 Mission 06 live acceptance remains **BLOCKED**. The authorized public Devobs
@@ -67,7 +67,10 @@ and duplicate counts. `CONFLICT` means observations of the same canonical
 execution disagree and the variants were retained. It is an advisory
 result, so ingestion can succeed while returning it. Original quality
 assessments remain available with historical conflict flags. No comparison
-promotes a conflicted execution to a passing check.
+promotes a conflicted execution to a passing check. Canonical conflicts
+within a snapshot remain visible even if its source execution ID is
+missing. Across unidentified browser executions, differing observations
+remain unknown instead of establishing a conflict in one execution.
 
 The main database defaults to 64 MiB. Initialization accepts 64 KiB through
 256 MiB, rounded down to 4 KiB pages. On every writable open SQLite's

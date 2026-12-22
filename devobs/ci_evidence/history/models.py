@@ -127,6 +127,7 @@ def make_snapshot(document, *, policy=None, workflow_name=None, imported_at=None
                     for check in checks), "policy_scope_mismatch")
     policy = {"schema_version": 1, "required_checks": checks} if policy is not None else None
     assessment = {"quality_assessment": "UNKNOWN", "required_checks": [], "missing_required_checks": []}
+    conflicts = []
     if rows or diagnostics:
         derived = summarize([batch], policy)
         if collected:
@@ -137,6 +138,7 @@ def make_snapshot(document, *, policy=None, workflow_name=None, imported_at=None
             require(derived == document["report"] and derived["quality_assessment"] == document["quality_assessment"],
                     "collection_report_mismatch")
         assessment = {key: derived[key] for key in assessment}
+        conflicts = derived["conflicts"]
     elif collected:
         assessment["quality_assessment"] = document["quality_assessment"]
     times = [row["observed_at"] for row in rows]
@@ -146,6 +148,7 @@ def make_snapshot(document, *, policy=None, workflow_name=None, imported_at=None
         limits.append("The collector did not retain a required-check policy.")
     snapshot = {"schema_version": 1, **metadata, "observed_at": observed, "evidence_records": rows,
                 "diagnostics": diagnostics, "required_check_policy": policy, "quality_assessment": assessment,
+                "conflicts": conflicts,
                 "limitations": limits}
     imported = datetime.now(timezone.utc).isoformat() if imported_at is None else imported_at
     return {**snapshot, "snapshot_id": digest_payload(snapshot), "imported_at": timestamp(imported)}

@@ -117,3 +117,29 @@ class StorageTests(unittest.TestCase):
                 store.list({"after": "invalid"})
             with self.assertRaises(EvidenceError):
                 store.list(limit=101)
+
+    def test_browser_conflict_without_execution_id_is_preserved_in_snapshot(self):
+        document = normalize("noor_browser", {"records": [
+            {"schema_version": 1, "source_revision": "a" * 40, "test_identifier": "Demo.startup",
+             "component": "startup", "result": result, "failure_category": failure,
+             "evidence_summary": summary, "browser_engine": "chromium", "duration_ms": 1}
+            for result, failure, summary in (("PASS", None, "expected_behavior_observed"),
+                                              ("FAIL", "ASSERTION_FAILURE", "expectation_failed"))
+        ]}, provenance="synthetic")
+        HistoryStore.initialize(self.path)
+        with HistoryStore(self.path, write=True) as store:
+            inserted = store.ingest([document])
+            self.assertEqual(inserted["status"], "CONFLICT")
+            self.assertEqual(store.list()[0]["snapshot_conflict_count"], 1)
+            self.assertFalse(store.list()[0]["historical_conflict"])
+            self.assertEqual(len(store.load(inserted["snapshot_ids"])[0]["conflicts"]), 1)
+
+    def test_corrupt_summary_returns_structured_storage_error(self):
+        HistoryStore.initialize(self.path)
+        with HistoryStore(self.path, write=True) as store:
+            store.ingest([batch()])
+            with store.connection:
+                store.connection.execute("UPDATE snapshots SET summary = 'invalid fixture JSON'")
+        with HistoryStore(self.path) as store:
+            with self.assertRaisesRegex(StorageError, "invalid_stored_summary"):
+                store.list()
