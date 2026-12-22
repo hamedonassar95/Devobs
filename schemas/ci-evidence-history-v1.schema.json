@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Devobs CI evidence historical snapshot v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "snapshot_id", "source_repository", "source_revision", "source_run_id",
+    "source_run_attempt", "source_kind", "execution_environment", "workflow_name", "source_execution_id",
+    "requested_attempt", "collection_status", "collection_diagnostics", "completeness", "provenance",
+    "observed_at", "imported_at", "evidence_records", "diagnostics", "required_check_policy",
+    "quality_assessment", "conflicts", "limitations"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "snapshot_id": {"$ref": "#/$defs/id"},
+    "source_repository": {"$ref": "#/$defs/repository"},
+    "source_revision": {"$ref": "#/$defs/revision"},
+    "source_run_id": {"$ref": "#/$defs/run"},
+    "source_run_attempt": {"$ref": "#/$defs/run"},
+    "source_kind": {"enum": ["github_actions", "noor_browser"]},
+    "execution_environment": {"enum": ["hosted:github_actions", "local:chromium", "local:firefox", "local:webkit"]},
+    "workflow_name": {"type": ["string", "null"], "maxLength": 160},
+    "source_execution_id": {"type": ["string", "null"], "maxLength": 128},
+    "requested_attempt": {"$ref": "#/$defs/run"},
+    "collection_status": {"$ref": "#/$defs/collectionStatus"},
+    "collection_diagnostics": {"type": "array", "maxItems": 8, "items": {"type": "string", "maxLength": 64}},
+    "completeness": {
+      "anyOf": [
+        {"type": "null"},
+        {"type": "object", "additionalProperties": false, "required": ["pages_read", "expected_jobs", "collected_jobs"],
+         "properties": {"pages_read": {"type": "integer", "minimum": 0, "maximum": 4},
+                        "expected_jobs": {"type": ["integer", "null"], "minimum": 0},
+                        "collected_jobs": {"type": "integer", "minimum": 0, "maximum": 80}}}
+      ]
+    },
+    "provenance": {"$ref": "#/$defs/provenance"},
+    "observed_at": {"$ref": "#/$defs/observedAt"},
+    "imported_at": {"type": "string", "format": "date-time"},
+    "evidence_records": {"type": "array", "maxItems": 10000, "items": {"$ref": "ci-evidence-v1.schema.json"}},
+    "diagnostics": {"type": "array", "maxItems": 10000, "items": {"$ref": "ci-evidence-report-v1.schema.json#/$defs/diagnostic"}},
+    "conflicts": {"$ref": "ci-evidence-report-v1.schema.json#/properties/conflicts"},
+    "required_check_policy": {"anyOf": [{"type": "null"}, {"$ref": "ci-evidence-report-v1.schema.json#/$defs/policy"}]},
+    "quality_assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["quality_assessment", "required_checks", "missing_required_checks"],
+      "properties": {
+        "quality_assessment": {"$ref": "#/$defs/assessment"},
+        "required_checks": {"type": "array", "maxItems": 100, "items": {
+          "type": "object", "additionalProperties": false, "required": ["check", "status"],
+          "properties": {"check": {"$ref": "ci-evidence-report-v1.schema.json#/$defs/selector"},
+                         "status": {"enum": ["PASS", "FAIL", "INCOMPLETE", "MISSING"]}}}},
+        "missing_required_checks": {"type": "array", "maxItems": 100,
+                                    "items": {"$ref": "ci-evidence-report-v1.schema.json#/$defs/selector"}}
+      }
+    },
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "repository": {"type": ["string", "null"], "pattern": "^[a-z0-9][a-z0-9-]{0,38}/[a-z0-9_.-]{1,100}$"},
+    "revision": {"type": ["string", "null"], "pattern": "^[a-f0-9]{40}$"},
+    "run": {"type": ["integer", "null"], "minimum": 1, "maximum": 9223372036854775807},
+    "observedAt": {"type": ["string", "null"], "format": "date-time"},
+    "assessment": {"enum": ["PASS", "FAIL", "INCOMPLETE", "UNKNOWN"]},
+    "collectionStatus": {"enum": ["NOT_COLLECTED", "COMPLETE", "PARTIAL", "UNAVAILABLE", "DENIED", "INVALID"]},
+    "origin": {"enum": ["synthetic", "imported", "provider_observed", "not_observed"]},
+    "provenance": {
+      "type": "object", "additionalProperties": false, "required": ["origin", "authentication"],
+      "properties": {"origin": {"$ref": "#/$defs/origin"}, "authentication": {"const": "unverified"}}
+    }
+  }
+}

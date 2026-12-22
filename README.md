@@ -261,6 +261,14 @@ For on-demand public GitHub Actions metadata, use `python3 -m devobs.ci_evidence
 with an explicit repository, run ID and local authorization policy. Collection status
 is separate from the advisory quality assessment. [Collection runbook](docs/CI_EVIDENCE_COLLECTION.md)
 
+### Engineering memory
+
+Use `python3 -m devobs.ci_evidence history` to initialize an explicit local
+SQLite store, retain canonical CI observations, compare revisions, and report
+advisory quality trends offline. [History contract](docs/CI_EVIDENCE_HISTORY.md)
+· [Comparison policy](docs/CI_EVIDENCE_TRENDS.md)
+· [Synthetic example and recovery runbook](docs/CI_EVIDENCE_HISTORY_RUNBOOK.md)
+
 ## AI Provider Evaluation (offline harness)
 
 [AI Provider Evaluation](docs/ai/AI_PROVIDER_EVALUATION.md) is a deterministic,
