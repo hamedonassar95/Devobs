@@ -24,8 +24,8 @@ def render_markdown(report):
     _section(lines, "Transition counts", (f"{_literal(key)} {value}" for key, value in report["transition_counts"].items()))
     for index, pair in enumerate(pairs, 1):
         scope = pair["comparison_scope"]
-        _section(lines, f"Comparison {index} scope",
-                 (f"{key} {_literal(value)}" for key, value in scope.items()) if scope else ["Incomparable scope"])
+        scope_items = [f"{key} {_literal(value)}" for key, value in scope.items()] if scope else []
+        _section(lines, f"Comparison {index} scope", [f"Status {_literal(pair['comparison_status'])}", *scope_items])
         _section(lines, f"Comparison {index} observations", (
             f"{_literal(row['check_name'])} ({_literal(row['component'])}) "
             f"{_literal(row['baseline_result'])} → {_literal(row['candidate_result'])} "

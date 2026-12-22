@@ -79,6 +79,9 @@ def main(argv, stdout, stderr):
         output = (render_markdown(result) if getattr(args, "format", "json") == "markdown"
                   else canonical_json(result) + "\n")
     except EvidenceError as exc:
+        if str(exc).endswith("unsupported_schema_version"):
+            print(canonical_json({"error": "UNSUPPORTED_SCHEMA", "diagnostic": str(exc)}), file=stderr)
+            return 8
         print(canonical_json({"error": "INVALID", "diagnostic": str(exc)}), file=stderr)
         return 2
     except StorageError as exc:

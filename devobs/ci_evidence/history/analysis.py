@@ -6,7 +6,7 @@ from devobs.integration_control.security import digest_payload
 
 from ..models import LOGICAL_FIELDS, RESULTS, require
 from ..report import execution_outcome
-from .models import time_key
+from .models import SCOPE, time_key
 
 TRANSITIONS = {
     ("PASS", "FAIL"): "REGRESSION",
@@ -36,11 +36,19 @@ def _scope(snapshot):
     }
 
 
-def _ref(snapshot):
+def _group_scope(snapshot):
+    scope = _scope(snapshot)
+    if scope["workflow_name"] is None and snapshot["source_kind"] == "github_actions":
+        scope["source_run_id"] = snapshot["source_run_id"]
+    return scope
+
+
+def _ref(snapshot, conflicts):
     return {key: snapshot[key] for key in ("snapshot_id", "source_repository", "source_revision", "source_run_id",
             "source_run_attempt", "source_execution_id", "observed_at", "collection_status", "provenance")} | {
                 "recorded_assessment": snapshot["quality_assessment"]["quality_assessment"],
                 "required_check_policy_id": digest_payload(snapshot["required_check_policy"]),
+                "historical_conflict": any(row["execution_id"] in conflicts for row in snapshot["evidence_records"]),
             }
 
 
@@ -54,6 +62,8 @@ def _index(snapshot, conflicts):
         for check_id, row in by_check.items():
             checks[check_id].append((row, outcome))
     for check in (snapshot["required_check_policy"] or {}).get("required_checks", []):
+        if any(check[field] != snapshot[field] for field in SCOPE):
+            continue
         row = dict(check, execution_id=None)
         check_id = digest_payload({key: check[key] for key in LOGICAL_FIELDS})
         if check_id not in checks:
@@ -120,8 +130,9 @@ def compare(baseline, candidate, *, conflicts=(), distinct_executions=False):
         limits.append("Source chronology is unavailable for one or both snapshots.")
     elif time_key(baseline["observed_at"]) >= time_key(candidate["observed_at"]):
         limits.append("Selected order is not established by strictly increasing source observation times.")
-    if any(snap["collection_status"] in ("PARTIAL", "DENIED", "UNAVAILABLE", "INVALID")
-           or snap["diagnostics"] for snap in (baseline, candidate)):
+    incomplete_collection = any(snap["collection_status"] in ("PARTIAL", "DENIED", "UNAVAILABLE", "INVALID")
+                                or snap["diagnostics"] for snap in (baseline, candidate))
+    if incomplete_collection:
         limits.append("At least one snapshot has incomplete collection evidence.")
     transitions = []
     for cid in sorted(old.keys() | new.keys()):
@@ -134,11 +145,20 @@ def compare(baseline, candidate, *, conflicts=(), distinct_executions=False):
                             "baseline_result": before, "candidate_result": after,
                             "transition": _classify(before, after, restriction is None, same_execution)})
     counts = Counter(row["transition"] for row in transitions)
+    comparable = sum(counts[name] for name in TRANSITIONS.values())
+    if restriction or (not comparable and counts["INCOMPARABLE"]):
+        status = "INCOMPARABLE"
+    elif (incomplete_collection or not comparable
+          or any(counts[name] for name in ("MISSING", "CONFLICT", "INCOMPARABLE", "INCOMPLETE"))):
+        status = "INCOMPLETE"
+    else:
+        status = "COMPARABLE"
     return {
-        "schema_version": 1, "report_kind": "comparison", "baseline": _ref(baseline), "candidate": _ref(candidate),
+        "schema_version": 1, "report_kind": "comparison", "baseline": _ref(baseline, conflicts),
+        "candidate": _ref(candidate, conflicts),
         "repository": baseline["source_repository"] if baseline["source_repository"] == candidate["source_repository"] else None,
         "comparison_scope": _scope(baseline) if restriction is None else None,
-        "comparable_checks": sum(counts[name] for name in TRANSITIONS.values()),
+        "comparison_status": status, "comparable_checks": comparable,
         "quality_transitions": transitions, "transition_counts": {name: counts[name] for name in COUNTS},
         "limitations": limits,
     }
@@ -146,17 +166,20 @@ def compare(baseline, candidate, *, conflicts=(), distinct_executions=False):
 
 def _distributions(snapshots, conflicts):
     scopes = defaultdict(lambda: defaultdict(list))
+    descriptors = {}
     for snapshot in snapshots:
+        descriptor = _group_scope(snapshot)
+        scope_id = digest_payload(descriptor)
+        descriptors[scope_id] = descriptor
         for row in snapshot["evidence_records"]:
             # IDs with no source execution identity cannot count as distinct attempts.
-            scope = tuple(snapshot[key] for key in SCOPE_FIELDS) + (snapshot["provenance"]["origin"],)
-            scopes[scope][row["execution_id"]].append(row)
+            scopes[scope_id][row["execution_id"]].append(row)
     results = []
-    for scope, jobs in sorted(scopes.items()):
+    for scope_id, jobs in sorted(scopes.items()):
         counts = Counter("CONFLICT" if eid in conflicts else execution_outcome(variants)
                          for eid, variants in jobs.items())
         decisive = counts["PASS"] + counts["FAIL"]
-        results.append(dict(zip((*SCOPE_FIELDS, "origin"), scope)) | {
+        results.append(descriptors[scope_id] | {
             "total": len(jobs), "results": {key: counts[key] for key in (*RESULTS, "CONFLICT")},
             "pass_rate_denominator": decisive, "pass_rate": counts["PASS"] / decisive if decisive else None,
         })
@@ -166,16 +189,14 @@ def _distributions(snapshots, conflicts):
 def _repeated_failures(snapshots, conflicts):
     observations = defaultdict(dict)
     for snapshot in snapshots:
-        scope = _scope(snapshot)
-        if scope["workflow_name"] is None and snapshot["source_kind"] == "github_actions":
-            scope = {**scope, "source_run_id": snapshot["source_run_id"]}
+        scope_id = digest_payload(_group_scope(snapshot))
         for check_id, variants in _index(snapshot, conflicts).items():
             if _result(variants) != "FAIL":
                 continue
             row = variants[0][0]
             if row["source_run_id"] is None and row["source_execution_id"] is None:
                 continue
-            observations[(digest_payload(scope), check_id)][row["execution_id"]] = {
+            observations[(scope_id, check_id)][row["execution_id"]] = {
                 key: row[key] for key in ("execution_id", "source_revision", "source_run_id",
                                           "source_run_attempt", "source_execution_id", "source_check_name")}
     repeated = []
@@ -204,13 +225,13 @@ def trends(snapshots, *, conflicts=()):
         counts.update(report["transition_counts"])
     times = [time_key(item["observed_at"]) for item in selected]
     chronological = len(times) > 1 and None not in times and all(a < b for a, b in zip(times, times[1:]))
-    limits = [ACKNOWLEDGEMENT, "Counts are separate by repository, unit, environment and origin."]
+    limits = [ACKNOWLEDGEMENT, "Distributions are scoped by repository, unit, environment, origin, workflow and policy."]
     if not chronological:
         limits.append("Chronology is not established. Transitions follow the caller-selected order.")
     if any(report["comparison_scope"] is None for report in reports):
         limits.append("Incompatible adjacent scopes were excluded from comparable counts.")
     return {
-        "schema_version": 1, "report_kind": "trend", "snapshots": [_ref(item) for item in selected],
+        "schema_version": 1, "report_kind": "trend", "snapshots": [_ref(item, conflicts) for item in selected],
         "chronology_established": chronological, "comparisons": reports,
         "observation_counts": _distributions(selected, conflicts),
         "provenance_summary": dict(sorted(Counter(item["provenance"]["origin"] for item in selected).items())),

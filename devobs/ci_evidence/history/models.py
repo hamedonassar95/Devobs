@@ -94,6 +94,9 @@ def _collection(document, workflow_name):
     require(_scope(metadata) == _scope(derived_scope) and len(batch["records"]) == count and
             derived_scope["provenance"]["origin"] == ("synthetic" if origin == "synthetic" else "imported"),
             "collection_scope_mismatch")
+    require(expected is not None and all(issue["expected"] == expected and issue["observed"] == count
+            for issue in batch["diagnostics"]) and (expected == count) == (not batch["diagnostics"]),
+            "collection_count_mismatch")
     require(status != "COMPLETE" or (expected == count and not codes and
             all(row["source_run_status"] == "completed" for row in rows)), "invalid_complete_collection")
     details = report["required_checks"]
@@ -118,9 +121,10 @@ def make_snapshot(document, *, policy=None, workflow_name=None, imported_at=None
         batch, metadata = _normalized(document, workflow_name)
     rows, diagnostics = batch["records"], batch["diagnostics"]
     checks = validate_policy(policy)
-    require(all(_scope(check) == _scope(metadata) and check["provenance"] ==
-                ("synthetic" if metadata["provenance"]["origin"] == "synthetic" else "user_supplied")
-                for check in checks), "policy_scope_mismatch")
+    if not collected:
+        require(all(_scope(check) == _scope(metadata) and check["provenance"] ==
+                    ("synthetic" if metadata["provenance"]["origin"] == "synthetic" else "user_supplied")
+                    for check in checks), "policy_scope_mismatch")
     policy = {"schema_version": 1, "required_checks": checks} if policy is not None else None
     assessment = {"quality_assessment": "UNKNOWN", "required_checks": [], "missing_required_checks": []}
     if rows or diagnostics:

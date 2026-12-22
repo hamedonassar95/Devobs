@@ -127,9 +127,12 @@ class HistoryStore:
         require(isinstance(documents, list) and 0 < len(documents) <= MAX_INPUTS, "invalid_batch_count")
         snapshots, count = [], 0
         for document in documents:
+            if type(document) is dict:
+                records = document.get("evidence_records", document.get("records"))
+                issues = document.get("diagnostics")
+                count += sum(len(value) for value in (records, issues) if isinstance(value, list))
+                require(count <= MAX_RECORDS, "too_many_records")
             snapshot = make_snapshot(document, policy=policy, workflow_name=workflow_name, imported_at=imported_at)
-            count += len(snapshot["evidence_records"]) + len(snapshot["diagnostics"])
-            require(count <= MAX_RECORDS, "too_many_records")
             snapshots.append(snapshot)
         ids = sorted({snapshot["snapshot_id"] for snapshot in snapshots})
         inserted = 0
@@ -160,19 +163,19 @@ class HistoryStore:
         return cursor.rowcount
 
     def conflicts(self, snapshot_ids):
-        if not snapshot_ids:
-            return set()
-        placeholders = ",".join("?" for _ in snapshot_ids)
+        conflicts = set()
         with _database_errors():
-            records = self.connection.execute(
-                "SELECT DISTINCT execution_id, check_id, result, source_conclusion FROM observations "
-                "WHERE identified = 1 AND execution_id IN (SELECT execution_id FROM observations "
-                f"WHERE snapshot_id IN ({placeholders}) AND identified = 1)", snapshot_ids,
-            )
-            groups = defaultdict(list)
-            for row in records:
-                groups[row["execution_id"]].append(row)
-            return {eid for eid, rows in groups.items() if execution_outcome(rows) == "CONFLICT"}
+            for sid in set(snapshot_ids):
+                records = self.connection.execute(
+                    "SELECT DISTINCT execution_id, check_id, result, source_conclusion FROM observations "
+                    "WHERE identified = 1 AND execution_id IN (SELECT execution_id FROM observations "
+                    "WHERE snapshot_id = ? AND identified = 1)", (sid,),
+                )
+                groups = defaultdict(list)
+                for row in records:
+                    groups[row["execution_id"]].append(row)
+                conflicts.update(eid for eid, rows in groups.items() if execution_outcome(rows) == "CONFLICT")
+        return conflicts
 
     def load(self, ids):
         from .query import load_snapshots
