@@ -44,3 +44,30 @@ fixtures. A real installation or permission change needs separate approval.
 No runtime integration, deployment, paid services or permission changes in this
 proposal. Local test execution and live CI verification are not performed by
 this documentation-only change.
+
+## Existing source findings (default branch 0f48bb3d8317f6375403e568d1469cdf9cfc8ca6)
+
+VERIFIED source: [repository audit](REPO_AUDIT.md) already proposes read-only
+customer onboarding with installation/uninstallation, repository restrictions,
+per-tenant credentials and revocation. This proposal extends that work; do not
+build a second onboarding subsystem.
+
+VERIFIED source: [SaaS readiness](PRODUCT_SAAS_READINESS.md) describes current
+read-only evidence collection and local demonstrations, not a sellable hosted
+multi-tenant service. [OIDC API gate](AI_INTELLIGENCE_OIDC_API_GATE.md) exposes
+read-only operations, not PR writing or build execution. Preserve that boundary.
+
+VERIFIED source: [integration inventory](integrations/README.md) distinguishes
+installed apps from verified repository grants. Do not infer that an installed
+app has access to a particular repository or that a live service is running.
+
+Next implementation candidate: a local, synthetic, deny-by-default registration
+contract for one explicitly selected repository, with tenant identity, immutable
+repository ID, allowed read operations and revocation. Test cross-tenant denial,
+unknown repository denial, missing scope and revoked access. First inspect the
+existing service registry and tests for reuse; this is not authorization to add
+live GitHub credentials, webhooks or write access. No hosted onboarding until
+the existing tenant-isolation and P01 gates are independently satisfied.
+
+UNVERIFIED: actual GitHub App installation, effective permissions, live tenant
+isolation, CI results for this branch, and runtime access to CineForge-AI.
