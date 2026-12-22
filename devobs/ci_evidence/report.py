@@ -110,6 +110,14 @@ def _assessment(policy, executions, diagnostics):
     return decision, details, missing
 
 
+def execution_outcome(variants):
+    """Apply the canonical outcome rule to observations of one execution."""
+    outcomes = {row["result"] for row in variants}
+    names = {row["check_id"] for row in variants}
+    conclusions = {row["source_conclusion"] for row in variants if row["source_conclusion"] is not None}
+    return variants[0]["result"] if len(outcomes) == len(names) == 1 and len(conclusions) <= 1 else "CONFLICT"
+
+
 def summarize(batches, policy=None):
     """Count executions separately from observations and keep all conflict variants."""
     combined = combine(batches)
@@ -124,10 +132,7 @@ def summarize(batches, policy=None):
     executions, conflicts = [], []
     for execution, variants in sorted(by_execution.items()):
         first = variants[0]
-        outcomes = {row["result"] for row in variants}
-        names = {row["check_id"] for row in variants}
-        conclusions = {row["source_conclusion"] for row in variants if row["source_conclusion"] is not None}
-        outcome = first["result"] if len(outcomes) == len(names) == 1 and len(conclusions) <= 1 else "CONFLICT"
+        outcome = execution_outcome(variants)
         if outcome == "CONFLICT":
             conflicts.append({
                 "execution_id": execution,
