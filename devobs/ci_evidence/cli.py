@@ -103,7 +103,11 @@ def main(argv=None, *, stdout=None, stderr=None, provider=None):
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "collect":
         return _collect_main(argv[1:], stdout, stderr, provider)
-    parser = argparse.ArgumentParser(description=__doc__, epilog="Use collect --help for live Actions metadata.")
+    if argv and argv[0] == "history":
+        from .history.cli import main as history_main
+
+        return history_main(argv[1:], stdout, stderr)
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Use collect --help or history --help for more commands.")
     parser.add_argument("command", choices=("validate", "normalize", "summarize", "report"))
     parser.add_argument("inputs", nargs="+", metavar="JSON")
     parser.add_argument("--policy", metavar="JSON")
