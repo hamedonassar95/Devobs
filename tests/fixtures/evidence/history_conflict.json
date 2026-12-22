@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "source_kind": "github_actions",
+  "provenance": "synthetic",
+  "payload": {
+    "run": {
+      "id": 1,
+      "run_attempt": 1,
+      "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "completed",
+      "conclusion": "failure",
+      "repository": {
+        "full_name": "example/engineering-memory"
+      }
+    },
+    "jobs": {
+      "total_count": 2,
+      "jobs": [
+        {
+          "id": 1,
+          "name": "Build",
+          "status": "completed",
+          "conclusion": "failure",
+          "started_at": "2026-01-01T00:00:00Z",
+          "completed_at": "2026-01-01T00:01:00Z"
+        },
+        {
+          "id": 2,
+          "name": "Tests",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-01-01T00:00:00Z",
+          "completed_at": "2026-01-01T00:01:00Z"
+        }
+      ]
+    }
+  }
+}

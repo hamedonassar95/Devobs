@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Devobs CI evidence comparison and trend report v1",
+  "oneOf": [{"$ref": "#/$defs/comparison"}, {"$ref": "#/$defs/trend"}],
+  "$defs": {
+    "count": {"type": "integer", "minimum": 0},
+    "id": {"$ref": "ci-evidence-history-v1.schema.json#/$defs/id"},
+    "repository": {"$ref": "ci-evidence-history-v1.schema.json#/$defs/repository"},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "reference": {
+      "type": "object", "additionalProperties": false,
+      "required": ["snapshot_id", "source_repository", "source_revision", "source_run_id", "source_run_attempt",
+                   "source_execution_id", "observed_at", "collection_status", "provenance", "recorded_assessment",
+                   "required_check_policy_id", "historical_conflict"],
+      "properties": {
+        "snapshot_id": {"$ref": "#/$defs/id"}, "source_repository": {"$ref": "#/$defs/repository"},
+        "source_revision": {"$ref": "ci-evidence-history-v1.schema.json#/$defs/revision"},
+        "source_run_id": {"$ref": "ci-evidence-history-v1.schema.json#/$defs/run"},
+        "source_run_attempt": {"$ref": "ci-evidence-history-v1.schema.json#/$defs/run"},
+        "source_execution_id": {"type": ["string", "null"], "maxLength": 128},
+        "observed_at": {"$ref": "ci-evidence-history-v1.schema.json#/$defs/observedAt"},
+        "collection_status": {"$ref": "ci-evidence-history-v1.schema.json#/$defs/collectionStatus"},
+        "provenance": {"$ref": "ci-evidence-history-v1.schema.json#/$defs/provenance"},
+        "recorded_assessment": {"$ref": "ci-evidence-history-v1.schema.json#/$defs/assessment"},
+        "required_check_policy_id": {"$ref": "#/$defs/id"}, "historical_conflict": {"type": "boolean"}
+      }
+    },
+    "scope": {
+      "type": "object",
+      "required": ["source_repository", "source_kind", "execution_environment", "origin", "workflow_name", "policy_scope_id"],
+      "properties": {"source_repository": {"$ref": "#/$defs/repository"},
+                     "source_kind": {"enum": ["github_actions", "noor_browser"]},
+                     "execution_environment": {"enum": ["hosted:github_actions", "local:chromium", "local:firefox", "local:webkit"]},
+                     "origin": {"$ref": "ci-evidence-history-v1.schema.json#/$defs/origin"},
+                     "workflow_name": {"type": ["string", "null"], "maxLength": 160},
+                     "policy_scope_id": {"$ref": "#/$defs/id"}}
+    },
+    "transition": {
+      "enum": ["REGRESSION", "RECOVERY", "COVERAGE_LOSS", "EVIDENCE_LOSS", "PERSISTENT_FAILURE", "STABLE_PASS",
+               "MISSING", "NEW", "CONFLICT", "INCOMPARABLE", "INCOMPLETE", "SAME_EXECUTION"]
+    },
+    "outcome": {"enum": ["PASS", "FAIL", "SKIPPED", "BLOCKED", "CANCELLED", "PENDING", "UNKNOWN", "CONFLICT", "AMBIGUOUS", null]},
+    "transitionCounts": {
+      "type": "object", "minProperties": 12, "maxProperties": 12,
+      "propertyNames": {"$ref": "#/$defs/transition"}, "additionalProperties": {"$ref": "#/$defs/count"}
+    },
+    "transitionRow": {
+      "type": "object", "additionalProperties": false,
+      "required": ["check_id", "check_name", "component", "baseline_result", "candidate_result", "transition"],
+      "properties": {"check_id": {"$ref": "#/$defs/id"}, "check_name": {"type": "string", "maxLength": 160},
+                     "component": {"enum": ["workflow_job", "startup", "avatar", "voice"]},
+                     "baseline_result": {"$ref": "#/$defs/outcome"}, "candidate_result": {"$ref": "#/$defs/outcome"},
+                     "transition": {"$ref": "#/$defs/transition"}}
+    },
+    "comparison": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "report_kind", "repository", "baseline", "candidate", "comparison_scope", "comparison_status",
+                   "comparable_checks", "quality_transitions", "transition_counts", "limitations"],
+      "properties": {
+        "schema_version": {"const": 1}, "report_kind": {"const": "comparison"}, "repository": {"$ref": "#/$defs/repository"},
+        "baseline": {"$ref": "#/$defs/reference"}, "candidate": {"$ref": "#/$defs/reference"},
+        "comparison_scope": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/scope", "unevaluatedProperties": false}]},
+        "comparison_status": {"enum": ["COMPARABLE", "INCOMPLETE", "INCOMPARABLE"]},
+        "comparable_checks": {"$ref": "#/$defs/count"},
+        "quality_transitions": {"type": "array", "items": {"$ref": "#/$defs/transitionRow"}},
+        "transition_counts": {"$ref": "#/$defs/transitionCounts"}, "limitations": {"$ref": "#/$defs/limitations"}
+      }
+    },
+    "distribution": {
+      "$ref": "#/$defs/scope", "unevaluatedProperties": false,
+      "required": ["total", "results", "pass_rate_denominator", "pass_rate"],
+      "properties": {
+        "source_run_id": {"$ref": "ci-evidence-history-v1.schema.json#/$defs/run"},
+        "total": {"$ref": "#/$defs/count"}, "pass_rate_denominator": {"$ref": "#/$defs/count"},
+        "pass_rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "results": {"type": "object", "minProperties": 8, "maxProperties": 8,
+                    "propertyNames": {"enum": ["PASS", "FAIL", "SKIPPED", "BLOCKED", "CANCELLED", "PENDING", "UNKNOWN", "CONFLICT"]},
+                    "additionalProperties": {"$ref": "#/$defs/count"}}
+      }
+    },
+    "repeatedFailure": {
+      "type": "object", "additionalProperties": false,
+      "required": ["scope_id", "check_id", "failures", "across_revisions", "across_attempts"],
+      "properties": {
+        "scope_id": {"$ref": "#/$defs/id"}, "check_id": {"$ref": "#/$defs/id"},
+        "across_revisions": {"type": "boolean"}, "across_attempts": {"type": "boolean"},
+        "failures": {"type": "array", "minItems": 2, "items": {
+          "type": "object", "additionalProperties": false,
+          "required": ["execution_id", "source_revision", "source_run_id", "source_run_attempt", "source_execution_id", "source_check_name"],
+          "properties": {"execution_id": {"$ref": "#/$defs/id"},
+                         "source_revision": {"$ref": "ci-evidence-history-v1.schema.json#/$defs/revision"},
+                         "source_run_id": {"$ref": "ci-evidence-history-v1.schema.json#/$defs/run"},
+                         "source_run_attempt": {"$ref": "ci-evidence-history-v1.schema.json#/$defs/run"},
+                         "source_execution_id": {"type": ["string", "null"], "maxLength": 128},
+                         "source_check_name": {"type": "string", "maxLength": 160}}
+        }}
+      }
+    },
+    "trend": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "report_kind", "snapshots", "chronology_established", "comparisons",
+                   "observation_counts", "provenance_summary", "transition_counts", "comparable_checks",
+                   "repeated_failures", "limitations"],
+      "properties": {
+        "schema_version": {"const": 1}, "report_kind": {"const": "trend"},
+        "snapshots": {"type": "array", "minItems": 1, "maxItems": 32, "items": {"$ref": "#/$defs/reference"}},
+        "chronology_established": {"type": "boolean"},
+        "comparisons": {"type": "array", "maxItems": 31, "items": {"$ref": "#/$defs/comparison"}},
+        "observation_counts": {"type": "array", "items": {"$ref": "#/$defs/distribution"}},
+        "provenance_summary": {"type": "object", "propertyNames": {"$ref": "ci-evidence-history-v1.schema.json#/$defs/origin"},
+                               "additionalProperties": {"$ref": "#/$defs/count"}},
+        "transition_counts": {"$ref": "#/$defs/transitionCounts"}, "comparable_checks": {"$ref": "#/$defs/count"},
+        "repeated_failures": {"type": "array", "items": {"$ref": "#/$defs/repeatedFailure"}},
+        "limitations": {"$ref": "#/$defs/limitations"}
+      }
+    }
+  }
+}
