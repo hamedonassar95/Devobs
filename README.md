@@ -640,6 +640,25 @@ python3 -m venv .venv
 python -m pip install --disable-pip-version-check --require-hashes -r requirements-api.lock -r requirements-dev.lock
 ```
 
+### Keeping API dependencies in sync
+
+[PR #879](https://github.com/hamedonassar95/Devobs/pull/879) bumped
+`psycopg[binary]` to 3.3.11 in `requirements-api.txt` while the generated
+lock still pinned both packages at 3.3.10. Update the source file first.
+Use Python 3.12 and pip-tools 7.6.2 in a separate tooling environment
+as described in [CI](docs/CI.md). Run from the repository root:
+
+```sh
+pip-compile --generate-hashes --strip-extras --resolver=backtracking --output-file=requirements-api.lock requirements-api.txt
+python3 -m unittest tests.test_python_dependency_automation
+```
+
+Review the generated hashes and version diff, audit the lock and commit
+both files together. The tests check direct pins and hash coverage, and
+require exactly one matching pin each for `psycopg` and `psycopg-binary`.
+Static checks cannot confirm wheel availability for every platform.
+Use the hash-checked installation above and run the full suite below.
+
 بعدها شغّل الأوامر التالية. اختبارات PostgreSQL تتخطى نفسها ما لم تُضبط قواعد بيانات اختبار معزولة عبر متغيرات DSN الموثقة في CI.
 
 ```sh
