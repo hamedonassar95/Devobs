@@ -57,6 +57,27 @@ class PythonDependencyAutomationTests(unittest.TestCase):
         self.assertIn("pip-audit --requirement requirements-dev.lock", workflow)
         self.assertIn("pip-audit --requirement requirements-api.lock", workflow)
 
+    def assert_psycopg_pair(self, source, lock):
+        pin = re.search(r"^psycopg\[binary\]==(\S+)$", source, re.MULTILINE)
+        self.assertIsNotNone(pin, "Expected an exact psycopg[binary] pin")
+        for package in ("psycopg", "psycopg-binary"):
+            versions = re.findall(rf"^{package}==(\S+)", lock, re.MULTILINE)
+            self.assertEqual(versions, [pin.group(1)], package)
+
+    def test_api_lock_matches_psycopg_binary_extra(self):
+        self.assert_psycopg_pair(
+            (ROOT / "requirements-api.txt").read_text(encoding="utf-8"),
+            (ROOT / "requirements-api.lock").read_text(encoding="utf-8"),
+        )
+
+    def test_psycopg_pair_rejects_missing_or_stale_binary(self):
+        source = "psycopg[binary]==3.3.11"
+        driver = "psycopg==3.3.11\n"
+        self.assert_psycopg_pair(source, driver + "psycopg-binary==3.3.11")
+        for binary in ("", "psycopg-binary==3.3.10"):
+            with self.subTest(binary=binary), self.assertRaisesRegex(AssertionError, "psycopg-binary"):
+                self.assert_psycopg_pair(source, driver + binary)
+
     def test_api_and_security_locks_cover_direct_dependencies_with_hashes(self):
         for source_name, lock_name in (
             ("requirements-api.txt", "requirements-api.lock"),
